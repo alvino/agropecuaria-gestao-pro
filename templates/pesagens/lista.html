@@ -1,0 +1,75 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Pesagens dos Animais</h2>
+        <a href="{% url 'pesagens:nova' %}" class="btn btn-primary">
+            Nova pesagem
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body table-responsive">
+
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Animal</th>
+                        <th>Propriedade</th>
+                        <th>Data</th>
+                        <th>Peso (kg)</th>
+                        <th>Responsável</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for pesagem in pesagens %}
+                    <tr>
+                        <td>{{ pesagem.animal.identificacao }}</td>
+                        <td>{{ pesagem.propriedade.nome }}</td>
+                        <td>{{ pesagem.data|date:"d/m/Y" }}</td>
+                        <td>{{ pesagem.peso_kg }}</td>
+                        <td>{{ pesagem.responsavel }}</td>
+                        <td>
+                            <a
+                                href="{% url 'pesagens:historico' pesagem.animal_id %}"
+                                class="btn btn-sm btn-outline-primary"
+                            >
+                                Histórico
+                            </a>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+
+                                <a href="{% url 'pesagens:editar' pesagem.pk %}"
+                                class="btn btn-outline-primary">
+                                    Editar
+                                </a>
+
+                                <a href="{% url 'pesagens:excluir' pesagem.pk %}"
+                                class="btn btn-outline-danger">
+                                    Excluir
+                                </a>
+
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4">
+                            Nenhuma pesagem cadastrada.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

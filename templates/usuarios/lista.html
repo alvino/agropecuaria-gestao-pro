@@ -1,0 +1,343 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Gerenciamento de usuários{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/usuarios.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb">
+
+    <ol class="breadcrumb small">
+
+        <li class="breadcrumb-item">
+            <a href="{% url 'dashboard' %}">
+                Dashboard
+            </a>
+        </li>
+
+        <li class="breadcrumb-item">
+            Configurações
+        </li>
+
+        <li class="breadcrumb-item active">
+            Usuários
+        </li>
+
+    </ol>
+
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+    <div>
+
+        <h2 class="mb-1">
+            <i class="bi bi-people me-2"></i>
+            Gerenciamento de usuários
+        </h2>
+
+        <p class="text-muted mb-0">
+            Cliente ativo: {{ cliente.nome }}
+        </p>
+
+    </div>
+
+    <a href="{% url 'usuarios:novo' %}"
+       class="btn btn-success">
+
+        <i class="bi bi-person-plus me-1"></i>
+        Novo usuário
+
+    </a>
+
+</div>
+
+{% include "usuarios/includes/indicadores.html" %}
+
+{% include "usuarios/includes/grafico.html" %}
+
+<div class="card mb-4">
+
+    <div class="card-header bg-transparent py-3">
+
+        <h6 class="mb-0">
+            <i class="bi bi-funnel me-2"></i>
+            Filtros de pesquisa
+        </h6>
+
+    </div>
+
+    <div class="card-body">
+
+        <form method="get">
+
+            {% if form.errors %}
+
+                <div class="alert alert-danger">
+                    Verifique os filtros informados.
+                </div>
+
+            {% endif %}
+
+            <div class="row">
+
+                <div class="col-lg-6">
+                    {% include "usuarios/includes/campo.html" with campo=form.busca %}
+                </div>
+
+                <div class="col-lg-3">
+                    {% include "usuarios/includes/campo.html" with campo=form.papel %}
+                </div>
+
+                <div class="col-lg-3">
+                    {% include "usuarios/includes/campo.html" with campo=form.situacao %}
+                </div>
+
+            </div>
+
+            <div class="d-flex gap-2">
+
+                <button type="submit"
+                        class="btn btn-success">
+
+                    <i class="bi bi-search me-1"></i>
+                    Pesquisar
+
+                </button>
+
+                <a href="{% url 'usuarios:lista' %}"
+                   class="btn btn-outline-secondary">
+
+                    Limpar filtros
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <div class="card-header bg-transparent py-3">
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <h6 class="mb-0">
+                Usuários cadastrados
+            </h6>
+
+            <small class="text-muted">
+                {{ pagina.paginator.count }} registro(s)
+            </small>
+
+        </div>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+
+                <tr>
+
+                    <th>Usuário</th>
+                    <th>Contato</th>
+                    <th>Perfil</th>
+                    <th>Situação</th>
+                    <th>Vinculado em</th>
+                    <th class="text-end">Ações</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for vinculo in vinculos %}
+
+                    <tr>
+
+                        <td>
+
+                            <div class="d-flex align-items-center gap-3">
+
+                                <div class="usuario-avatar">
+
+                                    {{ vinculo.usuario.username|slice:":1"|upper }}
+
+                                </div>
+
+                                <div>
+
+                                    <div class="fw-semibold">
+
+                                        {{ vinculo.usuario }}
+
+                                    </div>
+
+                                    <small class="text-muted">
+
+                                        @{{ vinculo.usuario.username }}
+
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            {{ vinculo.usuario.email }}
+
+                            {% if vinculo.usuario.telefone %}
+
+                                <div class="small text-muted">
+                                    {{ vinculo.usuario.telefone }}
+                                </div>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <span class="perfil-badge perfil-{{ vinculo.papel }}">
+
+                                {{ vinculo.get_papel_display }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {% if not vinculo.usuario.is_active %}
+
+                                <span class="badge text-bg-secondary">
+                                    Conta desativada
+                                </span>
+
+                            {% elif vinculo.ativo %}
+
+                                <span class="badge text-bg-success">
+                                    Ativo
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge text-bg-danger">
+                                    Inativo
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {{ vinculo.criado_em|date:"d/m/Y" }}
+
+                        </td>
+
+                        <td class="text-end text-nowrap">
+
+                            {% if vinculo.usuario_id == request.user.pk %}
+
+                                <a href="{% url 'usuarios:meu_perfil' %}"
+                                   class="btn btn-sm btn-outline-secondary">
+
+                                    Meu perfil
+
+                                </a>
+
+                            {% else %}
+
+                                <a href="{% url 'usuarios:editar_papel' vinculo.pk %}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Alterar perfil"
+                                   aria-label="Alterar perfil">
+
+                                    <i class="bi bi-pencil-square"></i>
+
+                                </a>
+
+                                {% if vinculo.ativo %}
+
+                                    <a href="{% url 'usuarios:desativar' vinculo.pk %}"
+                                       class="btn btn-sm btn-outline-danger"
+                                       title="Desativar vínculo"
+                                       aria-label="Desativar vínculo">
+
+                                        <i class="bi bi-person-x"></i>
+
+                                    </a>
+
+                                {% elif vinculo.usuario.is_active %}
+
+                                    <a href="{% url 'usuarios:ativar' vinculo.pk %}"
+                                       class="btn btn-sm btn-outline-success"
+                                       title="Ativar vínculo"
+                                       aria-label="Ativar vínculo">
+
+                                        <i class="bi bi-person-check"></i>
+
+                                    </a>
+
+                                {% endif %}
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="6" class="text-center py-5">
+
+                            <i class="bi bi-people fs-1 text-muted"></i>
+
+                            <p class="text-muted mt-3 mb-0">
+                                Nenhum usuário encontrado.
+                            </p>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% include "usuarios/includes/paginacao.html" %}
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script src="{% static 'js/usuarios.js' %}"></script>
+
+{% endblock %}

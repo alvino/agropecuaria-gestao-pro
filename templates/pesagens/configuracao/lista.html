@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <h3>Configuração de Unidade Animal</h3>
+
+    <p class="text-muted">
+        Gerenciamento dos coeficientes de peso
+        estimado por faixa etária.
+    </p>
+
+    <div class="card mb-3">
+
+        <div class="card-body">
+
+            <form method="get">
+
+                <label class="form-label">
+                    Cliente
+                </label>
+
+                <select name="cliente"
+                        class="form-select"
+                        onchange="this.form.submit()">
+
+                    {% for cliente in clientes %}
+
+                    <option value="{{ cliente.pk }}"
+                        {% if cliente.pk == cliente_selecionado.pk %}
+                            selected
+                        {% endif %}>
+
+                        {{ cliente.nome }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% if cliente_selecionado %}
+
+    <div class="row mb-3">
+
+        <div class="col-md-4 mb-2">
+
+            <div class="card">
+
+                <div class="card-body">
+
+                    <small>Referência de 1 UA</small>
+
+                    <h3>450 kg</h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4 mb-2">
+
+            <div class="card">
+
+                <div class="card-body">
+
+                    <small>Faixas ativas</small>
+
+                    <h3 class="text-success">
+                        {{ total_ativas }}
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4 mb-2">
+
+            <div class="card">
+
+                <div class="card-body">
+
+                    <small>Faixas inativas</small>
+
+                    <h3 class="text-secondary">
+                        {{ total_inativas }}
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+
+        <a href="{% url 'pesagens:nova_faixa_ua' cliente_selecionado.pk %}"
+           class="btn btn-success">
+
+            Nova faixa
+
+        </a>
+
+        {% if not faixas %}
+
+        <form method="post"
+              action="{% url 'pesagens:inicializar_faixas_ua' cliente_selecionado.pk %}">
+
+            {% csrf_token %}
+
+            <button class="btn btn-outline-primary"
+                    type="submit">
+
+                Inicializar tabela padrão
+
+            </button>
+
+        </form>
+
+        {% endif %}
+
+    </div>
+
+    <div class="card">
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-striped align-middle">
+
+                    <thead>
+
+                        <tr>
+                            <th>Faixa etária</th>
+                            <th>UA macho</th>
+                            <th>Peso macho</th>
+                            <th>UA fêmea</th>
+                            <th>Peso fêmea</th>
+                            <th>Situação</th>
+                            <th>Ações</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for faixa in faixas %}
+
+                        <tr>
+
+                            <td>{{ faixa }}</td>
+
+                            <td>
+                                {{ faixa.ua_macho|floatformat:3 }}
+                            </td>
+
+                            <td>
+                                {{ faixa.peso_macho_kg|floatformat:2 }} kg
+                            </td>
+
+                            <td>
+                                {{ faixa.ua_femea|floatformat:3 }}
+                            </td>
+
+                            <td>
+                                {{ faixa.peso_femea_kg|floatformat:2 }} kg
+                            </td>
+
+                            <td>
+
+                                {% if faixa.ativo %}
+
+                                <span class="badge bg-success">
+                                    Ativo
+                                </span>
+
+                                {% else %}
+
+                                <span class="badge bg-secondary">
+                                    Inativo
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <div class="d-flex gap-2">
+
+                                    <a href="{% url 'pesagens:editar_faixa_ua' faixa.pk %}"
+                                       class="btn btn-sm btn-outline-primary">
+
+                                        Editar
+
+                                    </a>
+
+                                    <form method="post"
+                                          action="{% url 'pesagens:alternar_faixa_ua' faixa.pk %}">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-secondary">
+
+                                            {% if faixa.ativo %}
+                                                Desativar
+                                            {% else %}
+                                                Ativar
+                                            {% endif %}
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="7"
+                                class="text-center text-muted">
+
+                                Nenhuma faixa personalizada cadastrada.
+
+                                O sistema está utilizando
+                                a tabela padrão.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="alert alert-info mt-3">
+
+        O peso real possui prioridade sobre o
+        peso estimado.
+
+        Quando não existir uma faixa personalizada
+        ativa para a idade do animal, será utilizada
+        a tabela padrão do sistema.
+
+    </div>
+
+    {% else %}
+
+    <div class="alert alert-warning">
+
+        Você não possui clientes disponíveis
+        para configuração.
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

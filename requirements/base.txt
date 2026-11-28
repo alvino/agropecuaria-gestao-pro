@@ -1,0 +1,4 @@
+Django>=5.2,<6.0
+mysqlclient>=2.2.1
+django-environ>=0.12,<1.0
+Pillow>=11.0

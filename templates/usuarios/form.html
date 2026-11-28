@@ -1,0 +1,204 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/usuarios.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="usuario-form-container">
+
+    <nav aria-label="breadcrumb">
+
+        <ol class="breadcrumb small">
+
+            <li class="breadcrumb-item">
+
+                <a href="{% url 'usuarios:lista' %}">
+                    Usuários
+                </a>
+
+            </li>
+
+            <li class="breadcrumb-item active">
+                Novo usuário
+            </li>
+
+        </ol>
+
+    </nav>
+
+    <h2 class="mb-4">
+
+        <i class="bi bi-person-plus me-2"></i>
+        {{ titulo }}
+
+    </h2>
+
+    <div class="alert alert-light border">
+
+        <small class="text-muted">
+            Cliente ativo
+        </small>
+
+        <div class="fw-semibold">
+            {{ cliente.nome }}
+        </div>
+
+    </div>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+
+        {% endif %}
+
+        <div class="card mb-4">
+
+            <div class="card-header bg-transparent">
+
+                <h6 class="mb-0 py-2">
+                    <i class="bi bi-person me-2"></i>
+                    Dados pessoais
+                </h6>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row">
+
+                    <div class="col-md-6">
+                        {% include "usuarios/includes/campo.html" with campo=form.first_name %}
+                    </div>
+
+                    <div class="col-md-6">
+                        {% include "usuarios/includes/campo.html" with campo=form.last_name %}
+                    </div>
+
+                    <div class="col-md-6">
+                        {% include "usuarios/includes/campo.html" with campo=form.email %}
+                    </div>
+
+                    <div class="col-md-6">
+                        {% include "usuarios/includes/campo.html" with campo=form.telefone %}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card mb-4">
+
+            <div class="card-header bg-transparent">
+
+                <h6 class="mb-0 py-2">
+
+                    <i class="bi bi-lock me-2"></i>
+                    Dados de acesso
+
+                </h6>
+
+            </div>
+
+            <div class="card-body">
+
+                {% include "usuarios/includes/campo.html" with campo=form.username %}
+
+                <div class="row">
+
+                    <div class="col-md-6">
+
+                        {% include "usuarios/includes/campo.html" with campo=form.senha %}
+
+                        <button type="button"
+                                class="btn btn-sm btn-outline-secondary"
+                                data-password-toggle="id_senha">
+
+                            <i class="bi bi-eye"></i>
+                            Mostrar senha
+
+                        </button>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        {% include "usuarios/includes/campo.html" with campo=form.confirmar_senha %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card mb-4">
+
+            <div class="card-header bg-transparent">
+
+                <h6 class="mb-0 py-2">
+
+                    <i class="bi bi-shield-check me-2"></i>
+                    Perfil de acesso
+
+                </h6>
+
+            </div>
+
+            <div class="card-body">
+
+                {% include "usuarios/includes/campo.html" with campo=form.papel %}
+
+                <div id="descricaoPerfil"
+                     class="alert alert-light border mb-0"
+                     aria-live="polite">
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+
+            <a href="{% url 'usuarios:lista' %}"
+               class="btn btn-outline-secondary">
+
+                Cancelar
+
+            </a>
+
+            <button type="submit"
+                    class="btn btn-success">
+
+                <i class="bi bi-save me-1"></i>
+                {{ texto_botao }}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="{% static 'js/usuarios.js' %}"></script>
+
+{% endblock %}

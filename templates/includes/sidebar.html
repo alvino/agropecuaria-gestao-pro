@@ -1,0 +1,51 @@
+<aside id="sidebar" class="sistema-sidebar">
+
+    {% if menu_principal %}
+
+        <div class="menu-titulo">
+
+            GERENCIAMENTO
+
+        </div>
+
+        <nav class="nav flex-column">
+
+            {% include "includes/menu_itens.html" with itens=menu_principal %}
+
+        </nav>
+
+    {% endif %}
+
+
+    {% if menu_administracao %}
+
+        <hr>
+
+        <div class="menu-titulo">
+
+            ADMINISTRAÇÃO
+
+        </div>
+
+        <nav class="nav flex-column">
+
+            {% include "includes/menu_itens.html" with itens=menu_administracao %}
+
+        </nav>
+
+    {% endif %}
+
+
+    {% if not menu_principal and not menu_administracao %}
+
+        <div class="p-3 text-white-50">
+
+            Nenhum módulo disponível.
+
+            Entre em contato com o administrador.
+
+        </div>
+
+    {% endif %}
+
+</aside>

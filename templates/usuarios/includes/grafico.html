@@ -1,0 +1,87 @@
+
+<div class="card mb-4">
+
+    <div class="card-header bg-transparent py-3">
+
+        <h6 class="mb-0">
+            <i class="bi bi-pie-chart me-2"></i>
+            Distribuição dos usuários ativos
+        </h6>
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="row align-items-center">
+
+            <div class="col-md-6">
+
+                {% if resumo.ativos %}
+
+                    <div class="usuarios-grafico">
+                        <canvas id="graficoUsuarios"
+                                role="img"
+                                aria-label="Distribuição dos usuários ativos por perfil">
+                        </canvas>
+                    </div>
+
+                {% else %}
+
+                    <p class="text-muted text-center py-4">
+                        Nenhum usuário ativo.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <div class="col-md-6">
+
+                <table class="table align-middle">
+
+                    <tbody>
+
+                        <tr>
+                            <td>Administradores</td>
+                            <td class="text-end fw-bold">
+                                {{ resumo.administradores }}
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Gerentes</td>
+                            <td class="text-end fw-bold">
+                                {{ resumo.gerentes }}
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Operadores</td>
+                            <td class="text-end fw-bold">
+                                {{ resumo.operadores }}
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Somente consulta</td>
+                            <td class="text-end fw-bold">
+                                {{ resumo.consultas }}
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{{ resumo.administradores|json_script:"usuarios-administradores" }}
+{{ resumo.gerentes|json_script:"usuarios-gerentes" }}
+{{ resumo.operadores|json_script:"usuarios-operadores" }}
+{{ resumo.consultas|json_script:"usuarios-consultas" }}

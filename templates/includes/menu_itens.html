@@ -1,0 +1,61 @@
+{% for item in itens %}
+
+    {% if item.filhos %}
+
+        <a class="menu-link {% if item.ativo %}active{% endif %}"
+
+           data-bs-toggle="collapse"
+
+           href="#{{ item.id }}"
+
+           role="button"
+
+           aria-controls="{{ item.id }}"
+
+           aria-expanded="{% if item.ativo %}true{% else %}false{% endif %}">
+
+            <i class="bi {{ item.icone }}"></i>
+
+            {{ item.titulo }}
+
+            <i class="bi bi-chevron-down ms-auto"></i>
+
+        </a>
+
+        <div class="collapse {% if item.ativo %}show{% endif %}"
+
+             id="{{ item.id }}">
+
+            <div class="submenu">
+
+                {% for filho in item.filhos %}
+
+                    <a href="{{ filho.href }}"
+
+                       class="{% if filho.ativo %}active{% endif %}">
+
+                        {{ filho.titulo }}
+
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <a href="{{ item.href }}"
+
+           class="menu-link {% if item.ativo %}active{% endif %}">
+
+            <i class="bi {{ item.icone }}"></i>
+
+            {{ item.titulo }}
+
+        </a>
+
+    {% endif %}
+
+{% endfor %}

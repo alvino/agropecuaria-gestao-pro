@@ -1,0 +1,113 @@
+
+{% if contexto_ativo.cliente %}
+
+<div class="d-flex flex-wrap align-items-center gap-2">
+
+    <form method="post"
+          action="{% url 'propriedades:selecionar_cliente' %}">
+
+        {% csrf_token %}
+
+        <label for="seletorCliente"
+               class="visually-hidden">
+
+            Cliente ativo
+
+        </label>
+
+        <select name="cliente_id"
+                id="seletorCliente"
+                class="form-select form-select-sm"
+                onchange="this.form.submit()">
+
+            {% for cliente in contexto_ativo.clientes %}
+
+                <option value="{{ cliente.pk }}"
+                    {% if cliente.pk == contexto_ativo.cliente.pk %}
+                        selected
+                    {% endif %}>
+
+                    {{ cliente.nome }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <noscript>
+            <button type="submit"
+                    class="btn btn-sm btn-secondary">
+                Selecionar
+            </button>
+        </noscript>
+
+    </form>
+
+    <form method="post"
+          action="{% url 'propriedades:selecionar_propriedade' %}">
+
+        {% csrf_token %}
+
+        <label for="seletorPropriedade"
+               class="visually-hidden">
+
+            Propriedade ativa
+
+        </label>
+
+        <select name="propriedade_id"
+                id="seletorPropriedade"
+                class="form-select form-select-sm"
+                onchange="this.form.submit()">
+
+            <option value=""
+                {% if not contexto_ativo.propriedade %}
+                    selected
+                {% endif %}>
+
+                Todas as propriedades autorizadas
+
+            </option>
+
+            {% for propriedade in contexto_ativo.propriedades %}
+
+                <option value="{{ propriedade.pk }}"
+                    {% if propriedade.pk == contexto_ativo.propriedade.pk %}
+                        selected
+                    {% endif %}>
+
+                    {{ propriedade.nome }}
+
+                </option>
+
+            {% empty %}
+
+                <option disabled>
+                    Nenhuma propriedade autorizada
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <noscript>
+            <button type="submit"
+                    class="btn btn-sm btn-secondary">
+                Selecionar
+            </button>
+        </noscript>
+
+    </form>
+
+</div>
+
+{% else %}
+
+    <span class="text-muted small">
+
+        Nenhum cliente autorizado
+
+    </span>
+
+{% endif %}

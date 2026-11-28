@@ -1,0 +1,169 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Painel de Pesagens</h2>
+            <p class="text-muted mb-0">
+                Indicadores de peso e desempenho do rebanho.
+            </p>
+        </div>
+
+        <a href="{% url 'pesagens:nova' %}" class="btn btn-primary">
+            Nova pesagem
+        </a>
+    </div>
+
+    {% if erro %}
+        <div class="alert alert-warning">{{ erro }}</div>
+    {% endif %}
+
+    <form method="get" class="card card-body mb-4">
+        <div class="row align-items-end">
+            <div class="col-md-5">
+                <label class="form-label">Propriedade</label>
+                <select name="propriedade" class="form-select">
+                    <option value="">Todas as propriedades</option>
+
+                    {% for item in propriedades %}
+                    <option
+                        value="{{ item.id }}"
+                        {% if propriedade_selecionada.id == item.id %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ item.nome }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3 mt-3 mt-md-0">
+                <button class="btn btn-dark w-100" type="submit">
+                    Filtrar
+                </button>
+            </div>
+        </div>
+    </form>
+
+    {% for resumo in resumos %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <strong>{{ resumo.propriedade.nome }}</strong>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <div class="border rounded p-3 h-100">
+                        <h6 class="text-muted">Animais ativos</h6>
+                        <h3>{{ resumo.quantidade_animais }}</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="border rounded p-3 h-100">
+                        <h6 class="text-muted">Peso total</h6>
+                        <h3>{{ resumo.peso_total_kg|floatformat:2 }} kg</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="border rounded p-3 h-100">
+                        <h6 class="text-muted">UA total</h6>
+                        <h3>{{ resumo.ua_total|floatformat:4 }}</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="border rounded p-3 h-100">
+                        <h6 class="text-muted">Peso médio</h6>
+                        <h3>
+                            {% if resumo.peso_medio_kg %}
+                                {{ resumo.peso_medio_kg|floatformat:2 }} kg
+                            {% else %}
+                                -
+                            {% endif %}
+                        </h3>
+                    </div>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <span class="text-success">Pesos reais:</span>
+                    <strong>{{ resumo.pesos_reais }}</strong>
+                </div>
+
+                <div class="col-md-4">
+                    <span class="text-primary">Pesos estimados:</span>
+                    <strong>{{ resumo.pesos_estimados }}</strong>
+                </div>
+
+                <div class="col-md-4">
+                    <span class="text-danger">Sem peso disponível:</span>
+                    <strong>{{ resumo.pesos_pendentes }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+        <div class="alert alert-info">
+            Nenhuma propriedade disponível para consulta.
+        </div>
+    {% endfor %}
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <strong>Últimas 20 pesagens</strong>
+        </div>
+
+        <div class="card-body table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Animal</th>
+                        <th>Propriedade</th>
+                        <th>Peso</th>
+                        <th>Histórico</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for pesagem in pesagens %}
+                    <tr>
+                        <td>{{ pesagem.data|date:"d/m/Y" }}</td>
+                        <td>{{ pesagem.animal.identificacao }}</td>
+                        <td>{{ pesagem.propriedade.nome }}</td>
+                        <td>{{ pesagem.peso_kg }} kg</td>
+                        <td>
+                            <a
+                                href="{% url 'pesagens:historico' pesagem.animal_id %}"
+                                class="btn btn-sm btn-outline-primary"
+                            >
+                                Consultar
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">
+                            Nenhuma pesagem registrada.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
