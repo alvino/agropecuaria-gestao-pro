@@ -1,0 +1,122 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Alterar perfil{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/usuarios.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="usuario-form-container">
+
+    <h2 class="mb-4">
+
+        <i class="bi bi-shield-check me-2"></i>
+        Alterar perfil de acesso
+
+    </h2>
+
+    <div class="card mb-4">
+
+        <div class="card-body">
+
+            <div class="d-flex align-items-center gap-3 mb-4">
+
+                <div class="usuario-avatar">
+
+                    {{ vinculo.usuario.username|slice:":1"|upper }}
+
+                </div>
+
+                <div>
+
+                    <h5 class="mb-1">
+                        {{ vinculo.usuario }}
+                    </h5>
+
+                    <small class="text-muted">
+                        {{ vinculo.usuario.email }}
+                    </small>
+
+                </div>
+
+            </div>
+
+            <p>
+                <strong>Cliente:</strong>
+                {{ cliente.nome }}
+            </p>
+
+            <p>
+
+                <strong>Perfil atual:</strong>
+
+                <span class="perfil-badge perfil-{{ vinculo.papel }}">
+                    {{ vinculo.get_papel_display }}
+                </span>
+
+            </p>
+
+            <hr>
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+
+                {% endif %}
+
+                {% include "usuarios/includes/campo.html" with campo=form.papel %}
+
+                <div id="descricaoPerfil"
+                     class="alert alert-light border"
+                     aria-live="polite">
+                </div>
+
+                <div class="alert alert-warning">
+
+                    A alteração será aplicada somente
+                    ao cliente {{ cliente.nome }}.
+
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a href="{% url 'usuarios:lista' %}"
+                       class="btn btn-outline-secondary">
+
+                        Cancelar
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-success">
+
+                        <i class="bi bi-save me-1"></i>
+                        Salvar alteração
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/usuarios.js' %}"></script>
+{% endblock %}

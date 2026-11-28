@@ -1,0 +1,51 @@
+{% include "includes/seletor_contexto.html" %}
+
+<nav class="navbar sistema-navbar navbar-dark">
+
+    <div class="container-fluid gap-3">
+
+        <div class="d-flex align-items-center gap-3">
+
+            <button type="button"
+                    id="btn-menu"
+                    class="btn btn-outline-light"
+                    aria-label="Alternar menu"
+                    aria-controls="sidebar">
+
+                <i class="bi bi-list"></i>
+
+            </button>
+
+            <a class="navbar-brand"
+               href="{% url 'dashboard' %}">
+
+                AgroPecuária Gestão Pro
+
+            </a>
+
+        </div>
+
+        {% include "includes/seletor_contexto.html" %}
+
+
+    <li>
+
+        <a class="dropdown-item"
+        href="{% url 'usuarios:meu_perfil' %}">
+
+            <i class="bi bi-person-circle me-2"></i>
+            Meu perfil
+
+        </a>
+
+    </li>
+
+    <li>
+        <hr class="dropdown-divider">
+    </li>
+
+        <!-- Manter aqui o dropdown de usuário existente -->
+
+    </div>
+
+</nav>

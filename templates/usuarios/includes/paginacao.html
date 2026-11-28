@@ -1,0 +1,77 @@
+
+{% if pagina.has_other_pages %}
+
+<nav class="mt-4" aria-label="Paginação de usuários">
+
+    <ul class="pagination justify-content-center flex-wrap">
+
+        {% if pagina.has_previous %}
+
+            <li class="page-item">
+
+                <a class="page-link"
+                   href="?{{ parametros_filtro }}&amp;page=1">
+
+                    <i class="bi bi-chevron-double-left"></i>
+                    Primeira
+
+                </a>
+
+            </li>
+
+            <li class="page-item">
+
+                <a class="page-link"
+                   href="?{{ parametros_filtro }}&amp;page={{ pagina.previous_page_number }}">
+
+                    Anterior
+
+                </a>
+
+            </li>
+
+        {% endif %}
+
+        <li class="page-item disabled">
+
+            <span class="page-link">
+
+                {{ pagina.number }} de
+                {{ pagina.paginator.num_pages }}
+
+            </span>
+
+        </li>
+
+        {% if pagina.has_next %}
+
+            <li class="page-item">
+
+                <a class="page-link"
+                   href="?{{ parametros_filtro }}&amp;page={{ pagina.next_page_number }}">
+
+                    Próxima
+
+                </a>
+
+            </li>
+
+            <li class="page-item">
+
+                <a class="page-link"
+                   href="?{{ parametros_filtro }}&amp;page={{ pagina.paginator.num_pages }}">
+
+                    Última
+                    <i class="bi bi-chevron-double-right"></i>
+
+                </a>
+
+            </li>
+
+        {% endif %}
+
+    </ul>
+
+</nav>
+
+{% endif %}

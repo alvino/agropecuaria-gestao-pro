@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <h4 class="mb-0">
+                {{ titulo }}
+            </h4>
+
+        </div>
+
+        <div class="card-body">
+
+            <p>
+                <strong>Cliente:</strong>
+                {{ cliente.nome }}
+            </p>
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+
+                <div class="alert alert-danger">
+
+                    {{ form.non_field_errors }}
+
+                </div>
+
+                {% endif %}
+
+                <div class="row">
+
+                    {% for campo in form %}
+
+                    <div class="col-md-6 mb-3">
+
+                        {% if campo.name == "ativo" %}
+
+                        <div class="form-check">
+
+                            {{ campo }}
+
+                            <label class="form-check-label"
+                                   for="{{ campo.id_for_label }}">
+
+                                {{ campo.label }}
+
+                            </label>
+
+                        </div>
+
+                        {% else %}
+
+                        <label class="form-label"
+                               for="{{ campo.id_for_label }}">
+
+                            {{ campo.label }}
+
+                        </label>
+
+                        {{ campo }}
+
+                        {% endif %}
+
+                        {% if campo.help_text %}
+
+                        <div class="form-text">
+                            {{ campo.help_text }}
+                        </div>
+
+                        {% endif %}
+
+                        {% for erro in campo.errors %}
+
+                        <div class="text-danger">
+
+                            {{ erro }}
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="alert alert-light border">
+
+                    <strong>Referência de peso</strong>
+
+                    <p class="mb-1">
+                        Peso estimado = UA × 450 kg
+                    </p>
+
+                    <p class="mb-0">
+
+                        Exemplo: 0,750 UA = 337,50 kg.
+
+                    </p>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-success">
+
+                    Salvar
+
+                </button>
+
+                <a href="{% url 'pesagens:faixas_ua' %}?cliente={{ cliente.pk }}"
+                   class="btn btn-secondary">
+
+                    Cancelar
+
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

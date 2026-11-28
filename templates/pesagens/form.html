@@ -1,0 +1,62 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h4>{{ titulo|default:"Nova pesagem" }}</h4>
+        </div>
+
+        <div class="card-body">
+
+            <form method="post">
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                <div class="mb-3">
+                    <label class="form-label">Animal</label>
+                    {{ form.animal }}
+                    {{ form.animal.errors }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Data da pesagem</label>
+                    {{ form.data }}
+                    {{ form.data.errors }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Peso em kg</label>
+                    {{ form.peso_kg }}
+                    {{ form.peso_kg.errors }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Observações</label>
+                    {{ form.observacoes }}
+                    {{ form.observacoes.errors }}
+                </div>
+
+                <button type="submit" class="btn btn-success">
+
+                    {% if edicao %}
+                        Salvar alterações
+                    {% else %}
+                        Registrar pesagem
+                    {% endif %}
+
+                </button>
+
+                <a href="{% url 'pesagens:lista' %}" class="btn btn-secondary">
+                    Voltar
+                </a>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

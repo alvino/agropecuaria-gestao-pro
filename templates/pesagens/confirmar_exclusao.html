@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="card border-danger">
+
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0">
+                Excluir pesagem
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <p>
+                Deseja realmente excluir esta pesagem?
+            </p>
+
+            <table class="table table-bordered">
+
+                <tr>
+                    <th>Animal</th>
+                    <td>{{ pesagem.animal.identificacao }}</td>
+                </tr>
+
+                <tr>
+                    <th>Propriedade</th>
+                    <td>{{ pesagem.propriedade.nome }}</td>
+                </tr>
+
+                <tr>
+                    <th>Data</th>
+                    <td>{{ pesagem.data|date:"d/m/Y" }}</td>
+                </tr>
+
+                <tr>
+                    <th>Peso</th>
+                    <td>{{ pesagem.peso_kg }} kg</td>
+                </tr>
+
+            </table>
+
+            <div class="alert alert-warning">
+                Esta operação não poderá ser desfeita.
+            </div>
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <a href="{% url 'pesagens:lista' %}"
+                   class="btn btn-secondary">
+                    Cancelar
+                </a>
+
+                <button type="submit"
+                        class="btn btn-danger">
+                    Confirmar exclusão
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

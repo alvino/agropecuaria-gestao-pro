@@ -1,0 +1,147 @@
+/* =========================================
+   AGROPECUÁRIA GESTÃO PRO
+   MÓDULO DE USUÁRIOS
+   ========================================= */
+
+.usuario-indicador {
+    border: 1px solid #e5e9e6;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    transition: transform 0.2s ease;
+}
+
+.usuario-indicador:hover {
+    transform: translateY(-2px);
+}
+
+.usuario-icone {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.usuario-avatar {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: #e5f0e9;
+    color: #173e30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.usuario-avatar-lg {
+    width: 76px;
+    height: 76px;
+    font-size: 30px;
+}
+
+.usuario-form-container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.usuarios-grafico {
+    position: relative;
+    width: 100%;
+    height: 250px;
+}
+
+.perfil-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.perfil-administrador {
+    background: #e5f0e9;
+    color: #173e30;
+}
+
+.perfil-gerente {
+    background: #e1ecff;
+    color: #174b9a;
+}
+
+.perfil-operador {
+    background: #fff2d6;
+    color: #805500;
+}
+
+.perfil-consulta {
+    background: #eceff1;
+    color: #455a64;
+}
+
+.usuario-form-container .card {
+    border-radius: 12px;
+}
+
+.usuario-form-container .form-label {
+    font-size: 14px;
+}
+
+.usuario-form-container .form-control,
+.usuario-form-container .form-select {
+    min-height: 42px;
+}
+
+.usuario-form-container .form-text {
+    font-size: 12px;
+}
+
+.usuario-form-container .errorlist {
+    margin-bottom: 0;
+}
+
+@media (max-width: 767px) {
+
+    .usuario-icone {
+        width: 34px;
+        height: 34px;
+        font-size: 17px;
+    }
+
+    .usuario-indicador h2 {
+        font-size: 24px;
+    }
+
+    .usuario-indicador small {
+        font-size: 11px;
+    }
+
+    .usuarios-grafico {
+        height: 220px;
+    }
+
+    .usuario-avatar-lg {
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .usuario-indicador {
+        transition: none;
+    }
+
+    .usuario-indicador:hover {
+        transform: none;
+    }
+
+}
