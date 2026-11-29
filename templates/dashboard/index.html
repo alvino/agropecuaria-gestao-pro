@@ -6,6 +6,13 @@
     Dashboard | AgroPecuária Gestão Pro
 {% endblock %}
 
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/dashboard.css' %}">
+
+{% endblock %}
+
 {% block content %}
 
 <div class="container-fluid">
@@ -26,6 +33,77 @@
         </p>
 
     </div>
+
+
+<div class="dashboard-contexto mb-4">
+
+    <div class="d-flex align-items-center
+                flex-wrap gap-3">
+
+        <div class="dashboard-indicador-icone">
+
+            <i class="bi bi-building"></i>
+
+        </div>
+
+        <div>
+
+            <small class="text-muted">
+                Cliente ativo
+            </small>
+
+            <div class="fw-bold">
+
+                {{ cliente.nome|default:"Nenhum cliente selecionado" }}
+
+            </div>
+
+        </div>
+
+        <div class="ms-md-4">
+
+            <small class="text-muted">
+
+                Contexto operacional
+
+            </small>
+
+            <div class="fw-semibold">
+
+                {% if propriedade_selecionada %}
+
+                    {{ propriedade_selecionada.nome }}
+
+                {% elif possui_propriedades %}
+
+                    Todas as propriedades autorizadas
+
+                {% else %}
+
+                    Nenhuma propriedade operacional
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% if not possui_propriedades %}
+
+    <div class="alert alert-warning">
+
+        <i class="bi bi-info-circle me-2"></i>
+
+        Nenhuma propriedade ativa está disponível
+        para o contexto atual.
+
+    </div>
+
+{% endif %}
 
     {% include "dashboard/includes/atalhos.html" %}
 
@@ -49,7 +127,7 @@
                                 class="form-select">
 
                             <option value="">
-                                Todas as propriedades autorizadas
+                                 Todas do contexto operacional
                             </option>
 
                             {% for propriedade in propriedades %}
@@ -100,199 +178,105 @@
 
     <!-- INDICADORES PRINCIPAIS -->
 
-    <div class="row g-3 mb-4">
+<div class="row g-3 mb-4">
 
-        <div class="col-xl-3 col-md-6">
+    <div class="col-6 col-xl-3">
 
-            <div class="card dashboard-card">
-
-                <div class="card-body">
-
-                    <i class="bi bi-geo-alt dashboard-icon"></i>
-
-                    <div class="text-muted">
-                        Propriedades
-                    </div>
-
-                    <h2>
-                        {{ indicadores.total_propriedades }}
-                    </h2>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-
-            <div class="card dashboard-card">
-
-                <div class="card-body">
-
-                    <i class="bi bi-database dashboard-icon"></i>
-
-                    <div class="text-muted">
-                        Total de animais
-                    </div>
-
-                    <h2>
-                        {{ indicadores.total_animais }}
-                    </h2>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-
-            <div class="card dashboard-card">
-
-                <div class="card-body">
-
-                    <i class="bi bi-gender-male dashboard-icon"></i>
-
-                    <div class="text-muted">
-                        Machos
-                    </div>
-
-                    <h2>
-                        {{ indicadores.total_machos }}
-                    </h2>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-
-            <div class="card dashboard-card">
-
-                <div class="card-body">
-
-                    <i class="bi bi-gender-female dashboard-icon"></i>
-
-                    <div class="text-muted">
-                        Fêmeas
-                    </div>
-
-                    <h2>
-                        {{ indicadores.total_femeas }}
-                    </h2>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-
-            <div class="card dashboard-card">
-
-                <div class="card-body">
-
-                    <i class="bi bi-speedometer dashboard-icon"></i>
-
-                    <div class="text-muted">
-                        Peso total conhecido
-                    </div>
-
-                    <h2>
-                        {{ indicadores.peso_total|floatformat:"2g" }}
-                        <small>kg</small>
-                    </h2>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-
-            <div class="card dashboard-card">
-
-                <div class="card-body">
-
-                    <i class="bi bi-calculator dashboard-icon"></i>
-
-                    <div class="text-muted">
-                        Unidade Animal
-                    </div>
-
-                    <h2>
-                        {{ indicadores.total_ua|floatformat:"3g" }}
-                        <small>UA</small>
-                    </h2>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-
-            <div class="card dashboard-card">
-
-                <div class="card-body">
-
-                    <i class="bi bi-activity dashboard-icon"></i>
-
-                    <div class="text-muted">
-                        Peso médio
-                    </div>
-
-                    <h2>
-
-                        {% if indicadores.peso_medio is not None %}
-
-                            {{ indicadores.peso_medio|floatformat:"2g" }}
-
-                            <small>kg</small>
-
-                        {% else %}
-
-                            —
-
-                        {% endif %}
-
-                    </h2>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-
-            <div class="card dashboard-card">
-
-                <div class="card-body">
-
-                    <i class="bi bi-calendar-check dashboard-icon"></i>
-
-                    <div class="text-muted">
-                        Pesagens no mês
-                    </div>
-
-                    <h2>
-                        {{ indicadores.pesagens_mes }}
-                    </h2>
-
-                </div>
-
-            </div>
-
-        </div>
+        {% include "dashboard/includes/indicador.html" with titulo="Propriedades" valor=indicadores.total_propriedades icone="bi-geo-alt" descricao="Propriedades operacionais" only %}
 
     </div>
+
+    <div class="col-6 col-xl-3">
+
+        {% include "dashboard/includes/indicador.html" with titulo="Área total cadastrada" valor=indicadores.area_total_propriedades|floatformat:"2g" unidade="ha" icone="bi-map" descricao="Área das propriedades selecionadas" only %}
+
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+        {% include "dashboard/includes/indicador.html" with titulo="Animais ativos" valor=indicadores.total_animais icone="bi-database" descricao="Rebanho atual" only %}
+
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+        {% include "dashboard/includes/indicador.html" with titulo="Lotes ativos" valor=indicadores.total_lotes icone="bi-collection" descricao="Lotes em operação" only %}
+
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+        {% include "dashboard/includes/indicador.html" with titulo="Machos" valor=indicadores.total_machos icone="bi-gender-male" descricao="Animais ativos" only %}
+
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+        {% include "dashboard/includes/indicador.html" with titulo="Fêmeas" valor=indicadores.total_femeas icone="bi-gender-female" descricao="Animais ativos" only %}
+
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+        {% include "dashboard/includes/indicador.html" with titulo="Unidade Animal" valor=indicadores.total_ua|floatformat:"3g" unidade="UA" icone="bi-calculator" descricao="Peso real ou estimado" only %}
+
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+        {% include "dashboard/includes/indicador.html" with titulo="Peso total" valor=indicadores.peso_total|floatformat:"2g" unidade="kg" icone="bi-speedometer" descricao="Peso disponível do rebanho" only %}
+
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+        {% if indicadores.peso_medio is not None %}
+
+            {% include "dashboard/includes/indicador.html" with titulo="Peso médio" valor=indicadores.peso_medio|floatformat:"2g" unidade="kg" icone="bi-activity" descricao="Animais com peso disponível" only %}
+
+        {% else %}
+
+            {% include "dashboard/includes/indicador.html" with titulo="Peso médio" valor=None icone="bi-activity" descricao="Peso indisponível" only %}
+
+        {% endif %}
+
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+        {% include "dashboard/includes/indicador.html" with titulo="Pesagens no mês" valor=indicadores.pesagens_mes icone="bi-calendar-check" descricao="Mês atual" only %}
+
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+        {% include "dashboard/includes/indicador.html" with titulo="Peso real" valor=indicadores.animais_peso_real icone="bi-check-circle" descricao="Animais com pesagem" only %}
+
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+        {% include "dashboard/includes/indicador.html" with titulo="Peso estimado" valor=indicadores.animais_peso_estimado icone="bi-calculator" descricao="Estimativa por idade e sexo" only %}
+
+    </div>
+
+</div>
+
+{% if indicadores.propriedades_sem_area %}
+
+    <div class="alert alert-warning">
+
+        <i class="bi bi-exclamation-triangle me-2"></i>
+
+        Existem {{ indicadores.propriedades_sem_area }}
+        propriedades sem área informada.
+
+        A área total cadastrada pode estar incompleta.
+
+    </div>
+
+{% endif %}
+
 
     <!-- ALERTA DE PESO INDISPONÍVEL -->
 

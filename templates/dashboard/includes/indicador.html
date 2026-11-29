@@ -1,0 +1,49 @@
+
+<div class="card dashboard-card h-100">
+
+    <div class="card-body">
+
+        <div class="d-flex
+                    justify-content-between
+                    align-items-start gap-2">
+
+            <div class="dashboard-indicador-label">
+
+                {{ titulo }}
+
+            </div>
+
+            <div class="dashboard-indicador-icone">
+
+                <i class="bi {{ icone }}"
+                   aria-hidden="true"></i>
+
+            </div>
+
+        </div>
+
+        <div class="dashboard-indicador-valor">
+
+            {{ valor|default_if_none:"—" }}
+
+            {% if unidade and valor is not None %}
+
+                <small>{{ unidade }}</small>
+
+            {% endif %}
+
+        </div>
+
+        {% if descricao %}
+
+            <div class="dashboard-indicador-descricao">
+
+                {{ descricao }}
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
