@@ -35,14 +35,47 @@ MENU_PRINCIPAL = [
             },
         ],
     },
-
     {
         "titulo": "Animais",
         "icone": "bi-database",
-        "url": "animais:lista",
-        "permissao": "animais.view_animal",
-        "namespace": "animais",
+        "id": "menuAnimais",
+        "filhos": [
+            {
+                "titulo": "Painel do rebanho",
+                "icone": "bi-bar-chart-line",
+                "url": "animais:painel",
+                "permissao": "animais.view_animal",
+                "atalho": True,
+            },
+            {
+                "titulo": "Listar animais",
+                "icone": "bi-list-ul",
+                "url": "animais:lista",
+                "permissao": "animais.view_animal",
+                "rotas_ativas": (
+                    "animais:detalhe",
+                    "animais:editar",
+                    "animais:baixar",
+                    "animais:reativar",
+                ),
+            },
+            {
+                "titulo": "Novo animal",
+                "icone": "bi-plus-circle",
+                "url": "animais:novo",
+                "permissao": "animais.add_animal",
+                "atalho": True,
+            },
+            {
+                "titulo": "Cadastro coletivo",
+                "icone": "bi-collection",
+                "url": "animais:coletivo",
+                "permissao": "animais.add_animal",
+                "atalho": True,
+            },
+        ],
     },
+
     {
         "titulo": "Lotes",
         "icone": "bi-collection",
