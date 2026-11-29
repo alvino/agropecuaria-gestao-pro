@@ -30,15 +30,31 @@
 
                     {% if movimento.tipo == "nascimento" %}
 
-                        <i class="bi bi-calendar-plus"></i>
+                        <i class="bi bi-heart"></i>
 
                     {% elif movimento.tipo == "compra" %}
 
                         <i class="bi bi-cart-plus"></i>
 
+                    {% elif movimento.tipo == "entrada" %}
+
+                        <i class="bi bi-box-arrow-in-right"></i>
+
                     {% elif movimento.tipo == "transferencia" %}
 
-                        <i class="bi bi-truck"></i>
+                        <i class="bi bi-arrow-left-right"></i>
+
+                    {% elif movimento.tipo == "entrada_lote" %}
+
+                        <i class="bi bi-collection"></i>
+
+                    {% elif movimento.tipo == "saida_lote" %}
+
+                        <i class="bi bi-box-arrow-right"></i>
+
+                    {% elif movimento.tipo == "mudanca_lote" %}
+
+                        <i class="bi bi-arrow-repeat"></i>
 
                     {% elif movimento.tipo == "venda" %}
 
@@ -46,18 +62,25 @@
 
                     {% elif movimento.tipo == "morte" %}
 
-                        <i class="bi bi-exclamation-circle"></i>
+                        <i class="bi bi-x-circle"></i>
+
+                    {% elif movimento.tipo == "saida_transferencia" %}
+
+                        <i class="bi bi-truck"></i>
+
+                    {% elif movimento.tipo == "reativacao" %}
+
+                        <i class="bi bi-arrow-counterclockwise"></i>
 
                     {% elif movimento.tipo == "ajuste" %}
 
-                        <i class="bi bi-pencil"></i>
+                        <i class="bi bi-pencil-square"></i>
 
                     {% else %}
 
-                        <i class="bi bi-arrow-left-right"></i>
+                        <i class="bi bi-clock-history"></i>
 
                     {% endif %}
-
                 </div>
 
                 <div class="animal-timeline-conteudo">
@@ -188,13 +211,14 @@
             </p>
 
         </div>
-        {% elif movimento.tipo == "saida_transferencia" %}
-
-                <i class="bi bi-truck"></i>
-
+                        
+            {% if movimento.tipo == "venda" %}
+                Venda
             {% elif movimento.tipo == "reativacao" %}
-
-                <i class="bi bi-arrow-counterclockwise"></i>
+                Reativação
+            {% else %}
+                Outros
+            {% endif %}
 
         {% endif %}
 

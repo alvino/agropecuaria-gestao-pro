@@ -24,6 +24,10 @@ from .movimentacao_services import (
     listar_movimentacoes_animal,
 )
 
+from apps.pesagens.desenvolvimento_services import (
+    resumir_desenvolvimento,
+)
+
 
 # ==========================================
 # GENEALOGIA AUTORIZADA
@@ -118,35 +122,51 @@ def obter_pesagens_ficha(
         )
     )
 
+    if not propriedades.filter(
+        pk=animal.propriedade_id,
+    ).exists():
+
+        return None
+
     pesagens = (
-        Pesagem.objects.filter(
+
+        Pesagem.objects
+
+        .filter(
+
             animal=animal,
+
             propriedade__in=propriedades,
+
             data__lte=referencia,
+
             peso_kg__gt=0,
+
         )
+
         .order_by("-data", "-pk")
+
     )
 
     total = pesagens.count()
 
-    ultimas = list(
-        pesagens[:10]
+    ultimas = list(pesagens[:10])
+
+    desenvolvimento = (
+        resumir_desenvolvimento(
+            pesagens
+        )
     )
 
-    ultima = (
-        ultimas[0]
-        if ultimas
-        else None
-    )
+    ultima = desenvolvimento["ultima"]
 
-    anterior = (
-        ultimas[1]
-        if len(ultimas) >= 2
-        else None
-    )
+    anterior = desenvolvimento["anterior"]
 
-    variacao_peso = None
+    peso = None
+
+    origem = "INDISPONIVEL"
+
+    data_pesagem = None
 
     if ultima is not None:
 
@@ -156,34 +176,24 @@ def obter_pesagens_ficha(
 
         data_pesagem = ultima.data
 
-        if anterior is not None:
+    elif animal.esta_ativo:
 
-            variacao_peso = (
-                ultima.peso_kg
-                - anterior.peso_kg
-            )
-
-    else:
-
-        # Não estimar peso atual de animais
-        # que já saíram do rebanho.
-
-        peso = (
-            obter_peso_estimado(
-                animal,
-                referencia,
-            )
-            if animal.esta_ativo
-            else None
+        peso = obter_peso_estimado(
+            animal,
+            referencia,
         )
 
-        origem = (
-            "ESTIMADO"
-            if peso is not None
-            else "INDISPONIVEL"
-        )
+        if peso is not None:
 
-        data_pesagem = None
+            origem = "ESTIMADO"
+
+    dias_sem_pesagem = None
+
+    if data_pesagem is not None:
+
+        dias_sem_pesagem = (
+            referencia - data_pesagem
+        ).days
 
     return {
 
@@ -205,9 +215,18 @@ def obter_pesagens_ficha(
             peso
         ),
 
-        "variacao_peso": variacao_peso,
+        "variacao_peso": (
+            desenvolvimento[
+                "variacao_ultimo_intervalo"
+            ]
+        ),
+
+        "dias_sem_pesagem": dias_sem_pesagem,
+
+        "desenvolvimento": desenvolvimento,
 
     }
+
 
 
 # ==========================================

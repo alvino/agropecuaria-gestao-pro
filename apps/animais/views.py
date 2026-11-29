@@ -21,6 +21,7 @@ from apps.usuarios.decorators import (
 
 from apps.usuarios.permissions import (
     possui_permissao,
+    administrador_de_cliente,
 )
 
 from .models import Animal

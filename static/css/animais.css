@@ -1191,3 +1191,64 @@
     background: #e4f3e9;
     color: #198754;
 }
+
+
+/* ==========================================
+   DESENVOLVIMENTO PONDERAL
+   ========================================== */
+
+.animal-ponderal-indicador {
+    height: 100%;
+    padding: 16px;
+    background: #f7faf8;
+    border: 1px solid #e0e9e3;
+    border-radius: 8px;
+}
+
+.animal-ponderal-indicador span {
+    display: block;
+    font-size: 0.82rem;
+    color: #6c757d;
+    margin-bottom: 8px;
+}
+
+.animal-ponderal-indicador strong {
+    display: block;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #24543b;
+}
+
+.animal-ponderal-indicador small {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #6c757d;
+}
+
+.animal-ponderal-grafico {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    min-width: 0;
+}
+
+.animal-ponderal-grafico canvas {
+    max-width: 100%;
+}
+
+@media (max-width: 576px) {
+
+    .animal-ponderal-grafico {
+        height: 240px;
+    }
+
+    .animal-ponderal-indicador {
+        padding: 12px;
+    }
+
+    .animal-ponderal-indicador strong {
+        font-size: 1.15rem;
+    }
+
+}
+

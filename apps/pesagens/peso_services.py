@@ -97,19 +97,30 @@ def obter_peso_estimado(animal, data_referencia=None):
     )
 
 
-def obter_ultima_pesagem(animal, data_referencia=None):
+def obter_ultima_pesagem(
+    animal,
+    data_referencia=None,
+):
+
     data_referencia = (
-        data_referencia or timezone.localdate()
+        data_referencia
+        or timezone.localdate()
     )
 
     return (
+
         Pesagem.objects
+
         .filter(
             animal=animal,
             data__lte=data_referencia,
+            peso_kg__gt=0,
         )
+
         .order_by("-data", "-id")
+
         .first()
+
     )
 
 
