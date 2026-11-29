@@ -1,117 +1,619 @@
 
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Propriedades{% endblock %}
+{% block title %}
+    Propriedades | AgroPecuária Gestão Pro
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/propriedades.css' %}">
+
+{% endblock %}
 
 {% block content %}
 
-<h2>Propriedades rurais</h2>
+<div class="pagina-modulo">
 
-<p>Cliente: {{ cliente.nome }}</p>
+    <!-- NAVEGAÇÃO -->
 
-{% if pode_cadastrar %}
-    <a href="{% url 'propriedades:nova' %}"
-       class="btn btn-success mb-3">
-        Nova propriedade
-    </a>
-{% endif %}
+    <nav aria-label="breadcrumb">
 
-<form method="get" class="mb-3">
+        <ol class="breadcrumb small mb-3">
 
-    {{ form.as_p }}
+            <li class="breadcrumb-item">
 
-    <button class="btn btn-primary" type="submit">
-        Pesquisar
-    </button>
+                <a href="{% url 'dashboard' %}"
+                   class="text-success text-decoration-none">
+                    Dashboard
+                </a>
 
-</form>
+            </li>
 
-<div class="table-responsive">
+            <li class="breadcrumb-item active"
+                aria-current="page">
+                Propriedades
+            </li>
 
-    <table class="table table-striped">
+        </ol>
 
-        <thead>
-            <tr>
-                <th>Nome</th>
-                <th>Município</th>
-                <th>Área (ha)</th>
-                <th>Situação</th>
-                <th>Ações</th>
-            </tr>
-        </thead>
+    </nav>
 
-        <tbody>
+    <!-- CABEÇALHO -->
 
-            {% for propriedade in propriedades %}
+    <div class="pagina-cabecalho">
 
-            <tr>
+        <div>
 
-                <td>{{ propriedade.nome }}</td>
+            <h1 class="pagina-titulo">
 
-                <td>
-                    {{ propriedade.municipio }}/{{ propriedade.estado }}
-                </td>
+                Propriedades rurais
 
-                <td>
-                    {{ propriedade.area_hectares|default_if_none:"—" }}
-                </td>
+            </h1>
 
-                <td>
-                    {% if propriedade.ativa %}
-                        Ativa
-                    {% else %}
-                        Inativa
-                    {% endif %}
-                </td>
+            <p class="pagina-descricao">
 
-                <td>
+                Gerencie as propriedades rurais de
+                {{ cliente.nome }}.
 
-                    <a href="{% url 'propriedades:detalhe' propriedade.pk %}"
-                       class="btn btn-sm btn-outline-primary">
-                        Visualizar
-                    </a>
+            </p>
 
-                    {% if pode_editar %}
+        </div>
 
-                        <a href="{% url 'propriedades:editar' propriedade.pk %}"
-                           class="btn btn-sm btn-outline-success">
-                            Editar
-                        </a>
+        {% if pode_cadastrar %}
 
-                    {% endif %}
+        <div class="pagina-acoes">
 
-                </td>
+            <a href="{% url 'propriedades:nova' %}"
+               class="btn btn-success px-3">
 
-            </tr>
+                <i class="bi bi-plus-lg me-1"></i>
 
-            {% empty %}
+                Nova propriedade
 
-            <tr>
-                <td colspan="5">
-                    Nenhuma propriedade encontrada.
-                </td>
-            </tr>
+            </a>
 
-            {% endfor %}
+        </div>
 
-        </tbody>
+        {% endif %}
 
-    </table>
+    </div>
+
+    <!-- INDICADORES -->
+
+    <div class="row g-3 mb-4">
+
+        <!-- TOTAL -->
+
+        <div class="col-6 col-xl-3">
+
+            <div class="card propriedade-indicador">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between
+                                align-items-start gap-2">
+
+                        <div class="indicador-label">
+                            Propriedades
+                        </div>
+
+                        <div class="indicador-icone">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+
+                    </div>
+
+                    <div class="indicador-valor">
+                        {{ resumo.total }}
+                    </div>
+
+                    <small class="text-muted">
+                        Total de registros
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ATIVAS -->
+
+        <div class="col-6 col-xl-3">
+
+            <div class="card propriedade-indicador">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between
+                                align-items-start gap-2">
+
+                        <div class="indicador-label">
+                            Ativas
+                        </div>
+
+                        <div class="indicador-icone">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+
+                    </div>
+
+                    <div class="indicador-valor">
+                        {{ resumo.ativas }}
+                    </div>
+
+                    <small class="text-muted">
+                        Em operação
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- INATIVAS -->
+
+        <div class="col-6 col-xl-3">
+
+            <div class="card propriedade-indicador
+                        indicador-inativo">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between
+                                align-items-start gap-2">
+
+                        <div class="indicador-label">
+                            Inativas
+                        </div>
+
+                        <div class="indicador-icone">
+                            <i class="bi bi-pause-circle"></i>
+                        </div>
+
+                    </div>
+
+                    <div class="indicador-valor">
+                        {{ resumo.inativas }}
+                    </div>
+
+                    <small class="text-muted">
+                        Fora de operação
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ÁREA TOTAL -->
+
+        <div class="col-6 col-xl-3">
+
+            <div class="card propriedade-indicador">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between
+                                align-items-start gap-2">
+
+                        <div class="indicador-label">
+                            Área total
+                        </div>
+
+                        <div class="indicador-icone">
+                            <i class="bi bi-map"></i>
+                        </div>
+
+                    </div>
+
+                    <div class="indicador-valor">
+
+                        {{ resumo.area_total|floatformat:2 }}
+
+                        <small class="fs-6">ha</small>
+
+                    </div>
+
+                    <small class="text-muted">
+                        Área cadastrada
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FILTROS -->
+
+    <div class="card propriedade-filtros">
+
+        <div class="card-body">
+
+            <form method="get">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-12 col-lg-5">
+
+                        <label for="{{ form.busca.id_for_label }}"
+                               class="form-label">
+                            Pesquisar propriedade
+                        </label>
+
+                        {{ form.busca }}
+
+                        {{ form.busca.errors }}
+
+                    </div>
+
+                    <div class="col-6 col-lg-2">
+
+                        <label for="{{ form.estado.id_for_label }}"
+                               class="form-label">
+                            Estado
+                        </label>
+
+                        {{ form.estado }}
+
+                        {{ form.estado.errors }}
+
+                    </div>
+
+                    <div class="col-6 col-lg-2">
+
+                        <label for="{{ form.situacao.id_for_label }}"
+                               class="form-label">
+                            Situação
+                        </label>
+
+                        {{ form.situacao }}
+
+                        {{ form.situacao.errors }}
+
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+
+                        <div class="d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-success flex-grow-1">
+
+                                <i class="bi bi-search me-1"></i>
+
+                                Pesquisar
+
+                            </button>
+
+                            <a href="{% url 'propriedades:lista' %}"
+                               class="btn btn-outline-secondary"
+                               title="Limpar filtros"
+                               aria-label="Limpar filtros">
+
+                                <i class="bi bi-x-lg"></i>
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {{ form.non_field_errors }}
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- LISTAGEM -->
+
+    <div class="card propriedade-tabela">
+
+        <div class="card-header">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-2">
+
+                <h2 class="h6 fw-semibold mb-0">
+
+                    <i class="bi bi-list-ul me-2 text-success"></i>
+
+                    Propriedades cadastradas
+
+                </h2>
+
+                <span class="text-muted small">
+
+                    {{ pagina.paginator.count }}
+                    registro{{ pagina.paginator.count|pluralize:"s" }}
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+
+                    <tr>
+                        <th>Propriedade</th>
+                        <th>Município / UF</th>
+                        <th class="text-end">Área (ha)</th>
+                        <th>Situação</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for propriedade in propriedades %}
+
+                    <tr>
+
+                        <!-- IDENTIFICAÇÃO -->
+
+                        <td>
+
+                            <div class="d-flex align-items-center gap-3">
+
+                                <div class="propriedade-avatar">
+
+                                    <i class="bi bi-geo-alt"></i>
+
+                                </div>
+
+                                <div>
+
+                                    <a class="propriedade-nome"
+                                       href="{% url 'propriedades:detalhe' propriedade.pk %}">
+
+                                        {{ propriedade.nome }}
+
+                                    </a>
+
+                                    {% if propriedade.codigo %}
+
+                                        <div class="small text-muted">
+
+                                            Código: {{ propriedade.codigo }}
+
+                                        </div>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                        <!-- LOCALIZAÇÃO -->
+
+                        <td>
+
+                            {{ propriedade.municipio }}/{{ propriedade.estado }}
+
+                        </td>
+
+                        <!-- ÁREA -->
+
+                        <td class="text-end">
+
+                            {% if propriedade.area_hectares is not None %}
+
+                                {{ propriedade.area_hectares|floatformat:2 }}
+
+                            {% else %}
+
+                                <span class="text-muted">—</span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- SITUAÇÃO -->
+
+                        <td>
+
+                            {% if propriedade.ativa %}
+
+                                <span class="propriedade-status ativa">
+
+                                    <i class="bi bi-check-circle-fill"></i>
+
+                                    Ativa
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="propriedade-status inativa">
+
+                                    <i class="bi bi-pause-circle-fill"></i>
+
+                                    Inativa
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- AÇÕES -->
+
+                        <td>
+
+                            <div class="propriedade-acoes">
+
+                                <a href="{% url 'propriedades:detalhe' propriedade.pk %}"
+                                   class="btn btn-sm btn-outline-secondary"
+                                   title="Visualizar propriedade"
+                                   aria-label="Visualizar propriedade">
+
+                                    <i class="bi bi-eye"></i>
+
+                                </a>
+
+                                {% if pode_editar %}
+
+                                    <a href="{% url 'propriedades:editar' propriedade.pk %}"
+                                       class="btn btn-sm btn-outline-success"
+                                       title="Editar propriedade"
+                                       aria-label="Editar propriedade">
+
+                                        <i class="bi bi-pencil-square"></i>
+
+                                    </a>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="5">
+
+                            <div class="propriedade-vazia">
+
+                                <i class="bi bi-geo-alt"></i>
+
+                                <h3 class="h6 mt-3">
+                                    Nenhuma propriedade encontrada
+                                </h3>
+
+                                <p class="small">
+
+                                    Verifique os filtros ou cadastre
+                                    uma nova propriedade, se autorizado.
+
+                                </p>
+
+                                {% if pode_cadastrar %}
+
+                                    <a href="{% url 'propriedades:nova' %}"
+                                       class="btn btn-success btn-sm">
+
+                                        <i class="bi bi-plus-lg"></i>
+
+                                        Nova propriedade
+
+                                    </a>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- PAGINAÇÃO -->
+
+        <div class="card-footer">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-3">
+
+                <small class="text-muted">
+
+                    Exibindo {{ pagina.start_index }}
+                    a {{ pagina.end_index }}
+                    de {{ pagina.paginator.count }}
+                    registros.
+
+                </small>
+
+                {% if pagina.paginator.num_pages > 1 %}
+
+                <nav aria-label="Paginação">
+
+                    <ul class="pagination pagination-sm mb-0">
+
+                        {% if pagina.has_previous %}
+
+                        <li class="page-item">
+
+                            <a class="page-link"
+                               href="?{{ parametros_filtro }}&page={{ pagina.previous_page_number }}">
+
+                                Anterior
+
+                            </a>
+
+                        </li>
+
+                        {% endif %}
+
+                        <li class="page-item active"
+                            aria-current="page">
+
+                            <span class="page-link">
+
+                                {{ pagina.number }}
+                                de {{ pagina.paginator.num_pages }}
+
+                            </span>
+
+                        </li>
+
+                        {% if pagina.has_next %}
+
+                        <li class="page-item">
+
+                            <a class="page-link"
+                               href="?{{ parametros_filtro }}&page={{ pagina.next_page_number }}">
+
+                                Próxima
+
+                            </a>
+
+                        </li>
+
+                        {% endif %}
+
+                    </ul>
+
+                </nav>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
 
 </div>
-
-{% if pagina.has_previous %}
-    <a href="?{{ parametros_filtro }}&page={{ pagina.previous_page_number }}">
-        Anterior
-    </a>
-{% endif %}
-
-Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}
-
-{% if pagina.has_next %}
-    <a href="?{{ parametros_filtro }}&page={{ pagina.next_page_number }}">
-        Próxima
-    </a>
-{% endif %}
 
 {% endblock %}

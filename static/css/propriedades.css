@@ -1,0 +1,167 @@
+
+/* ==========================================
+   MÓDULO PROPRIEDADES
+   ========================================== */
+
+.propriedade-indicador {
+    height: 100%;
+    border-left: 4px solid #198754;
+}
+
+.propriedade-indicador.indicador-inativo {
+    border-left-color: #84918a;
+}
+
+.propriedade-indicador .card-body {
+    padding: 18px;
+}
+
+.indicador-label {
+    font-size: 0.85rem;
+    color: #68796f;
+    font-weight: 500;
+}
+
+.indicador-valor {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #173e30;
+    margin-top: 8px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.indicador-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background-color: #e8f5ed;
+    color: #198754;
+    font-size: 1.25rem;
+}
+
+.indicador-inativo .indicador-icone {
+    background-color: #eef1ef;
+    color: #68796f;
+}
+
+.propriedade-filtros {
+    margin-bottom: 20px;
+}
+
+.propriedade-tabela {
+    overflow: hidden;
+}
+
+.propriedade-tabela .card-header {
+    background: #ffffff;
+    padding: 17px 20px;
+    border-bottom: 1px solid #e0e7e3;
+}
+
+.propriedade-tabela .table {
+    margin-bottom: 0;
+}
+
+.propriedade-tabela tbody tr:hover {
+    background-color: #f6faf7;
+}
+
+.propriedade-nome {
+    font-weight: 600;
+    color: #173e30;
+    text-decoration: none;
+}
+
+.propriedade-nome:hover {
+    color: #198754;
+    text-decoration: underline;
+}
+
+.propriedade-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+    background-color: #e8f5ed;
+    color: #198754;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.2rem;
+}
+
+.propriedade-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 30px;
+    padding: 5px 11px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.propriedade-status.ativa {
+    background-color: #e3f3e9;
+    color: #146c43;
+}
+
+.propriedade-status.inativa {
+    background-color: #ecefed;
+    color: #606c65;
+}
+
+.propriedade-acoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.propriedade-acoes .btn {
+    min-width: 34px;
+}
+
+.propriedade-vazia {
+    text-align: center;
+    padding: 45px 20px;
+    color: #68796f;
+}
+
+.propriedade-vazia i {
+    font-size: 2.8rem;
+    color: #a3b6aa;
+}
+
+.propriedade-tabela .card-footer {
+    background-color: #ffffff;
+    border-top: 1px solid #e0e7e3;
+    padding: 15px 20px;
+}
+
+.pagination .page-link {
+    color: #198754;
+}
+
+.pagination .active .page-link {
+    background-color: #198754;
+    border-color: #198754;
+    color: #ffffff;
+}
+
+@media (max-width: 768px) {
+
+    .indicador-valor {
+        font-size: 1.45rem;
+    }
+
+    .indicador-icone {
+        width: 34px;
+        height: 34px;
+        font-size: 1rem;
+    }
+
+}
