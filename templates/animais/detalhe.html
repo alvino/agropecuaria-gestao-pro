@@ -113,6 +113,35 @@
 
             </a>
 
+            {% if pode_alterar_situacao %}
+
+                {% if animal.esta_ativo %}
+
+                <a href="{% url 'animais:baixar' animal.pk %}"
+                class="btn btn-outline-danger">
+
+                    <i class="bi bi-box-arrow-right"></i>
+
+                    Registrar baixa
+
+                </a>
+
+                {% else %}
+
+                <a href="{% url 'animais:reativar' animal.pk %}"
+                class="btn btn-outline-success">
+
+                    <i class="bi bi-arrow-counterclockwise"></i>
+
+                    Reativar animal
+
+                </a>
+
+                {% endif %}
+
+            {% endif %}
+
+
             {% endif %}
 
         </div>
@@ -723,7 +752,7 @@
             {% endif %}
 
             {% include "animais/includes/movimentacoes.html" with ficha=ficha only %}
-            
+
             <!-- OBSERVAÇÕES -->
 
             <section class="card animal-form-card mb-4">

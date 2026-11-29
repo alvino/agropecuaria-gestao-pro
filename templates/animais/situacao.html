@@ -1,0 +1,268 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+
+    {{ titulo }}
+
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/animais.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="pagina-modulo modulo-animais">
+
+    <nav aria-label="breadcrumb">
+
+        <ol class="breadcrumb small">
+
+            <li class="breadcrumb-item">
+
+                <a href="{% url 'animais:lista' %}">
+                    Animais
+                </a>
+
+            </li>
+
+            <li class="breadcrumb-item">
+
+                <a href="{% url 'animais:detalhe' animal.pk %}">
+                    {{ animal.identificacao }}
+                </a>
+
+            </li>
+
+            <li class="breadcrumb-item active">
+
+                {{ titulo }}
+
+            </li>
+
+        </ol>
+
+    </nav>
+
+    <div class="mb-4">
+
+        <h1 class="animal-ficha-titulo">
+
+            {{ titulo }}
+
+        </h1>
+
+        <p class="text-muted">
+
+            Alteração da situação operacional do animal.
+
+        </p>
+
+    </div>
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8 col-xl-7">
+
+            <div class="card animal-form-card mb-4">
+
+                <div class="card-header">
+
+                    <i class="bi bi-tag"></i>
+
+                    Animal selecionado
+
+                </div>
+
+                <div class="card-body">
+
+                    <h5>
+
+                        {{ animal.identificacao }}
+
+                        {{ animal.nome }}
+
+                    </h5>
+
+                    <p class="text-muted">
+
+                        {{ animal.propriedade.nome }}
+
+                        · {{ animal.raca }}
+
+                        · {{ animal.get_sexo_display }}
+
+                    </p>
+
+                    {% include "animais/includes/situacao.html" with animal=animal only %}
+
+                </div>
+
+            </div>
+
+            {% if reativando %}
+
+            <div class="alert alert-warning">
+
+                <strong>Atenção!</strong>
+
+                O animal retornará ao rebanho ativo.
+
+                A reativação não restaura automaticamente
+                os vínculos anteriores com lotes.
+
+                {% if animal.situacao == "morto" %}
+
+                <hr>
+
+                Utilize esta operação somente para
+                corrigir um registro de morte indevido.
+
+                {% endif %}
+
+            </div>
+
+            {% else %}
+
+            <div class="alert alert-warning">
+
+                <strong>Atenção!</strong>
+
+                O animal será retirado do rebanho ativo.
+
+                Os vínculos ativos com lotes serão encerrados.
+
+                Os registros históricos serão preservados.
+
+            </div>
+
+            {% endif %}
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <div class="card animal-form-card">
+
+                    <div class="card-header">
+
+                        <i class="bi bi-clipboard-check"></i>
+
+                        Dados da operação
+
+                    </div>
+
+                    <div class="card-body">
+
+                        {% if form.non_field_errors %}
+
+                        <div class="alert alert-danger">
+
+                            {{ form.non_field_errors }}
+
+                        </div>
+
+                        {% endif %}
+
+                        {% for campo in form %}
+
+                            {% if campo.name == "confirmar" %}
+
+                            <div class="form-check mt-4">
+
+                                {{ campo }}
+
+                                <label class="form-check-label"
+                                       for="{{ campo.id_for_label }}">
+
+                                    {{ campo.label }}
+
+                                </label>
+
+                            </div>
+
+                            {% else %}
+
+                            <div class="mb-3">
+
+                                <label class="form-label"
+                                       for="{{ campo.id_for_label }}">
+
+                                    {{ campo.label }}
+
+                                    <span class="text-danger">*</span>
+
+                                </label>
+
+                                {{ campo }}
+
+                            </div>
+
+                            {% endif %}
+
+                            {% for erro in campo.errors %}
+
+                            <div class="text-danger small mb-2">
+
+                                {{ erro }}
+
+                            </div>
+
+                            {% endfor %}
+
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="card-footer d-flex
+                                justify-content-end gap-2">
+
+                        <a href="{% url 'animais:detalhe' animal.pk %}"
+                           class="btn btn-outline-secondary">
+
+                            Cancelar
+
+                        </a>
+
+                        {% if reativando %}
+
+                        <button type="submit"
+                                class="btn btn-success">
+
+                            <i class="bi bi-arrow-counterclockwise"></i>
+
+                            Confirmar reativação
+
+                        </button>
+
+                        {% else %}
+
+                        <button type="submit"
+                                class="btn btn-danger">
+
+                            <i class="bi bi-check-circle"></i>
+
+                            Confirmar baixa
+
+                        </button>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -828,6 +828,8 @@ class MovimentacaoAnimal(models.Model):
 
         AJUSTE = "ajuste", "Ajuste cadastral"
 
+        SAIDA_TRANSFERENCIA = "saida_transferencia", "Saída por transferência"
+
     animal = models.ForeignKey(
         Animal,
         on_delete=models.PROTECT,
@@ -1031,6 +1033,7 @@ class MovimentacaoAnimal(models.Model):
         if self.tipo in (
             self.Tipo.VENDA,
             self.Tipo.MORTE,
+            self.Tipo.SAIDA_TRANSFERENCIA,
         ):
 
             if not self.propriedade_origem_id:
