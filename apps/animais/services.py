@@ -22,7 +22,11 @@ from .models import Animal
 from .forms import AnimalForm
 
 from .selectors import animais_autorizados
-
+from .movimentacao_services import (
+    capturar_dados_animal,
+    registrar_cadastro_animal,
+    registrar_ajuste_animal,
+)
 
 # ==========================================
 # CONTROLE DE ACESSO E CONCORRÊNCIA
@@ -231,7 +235,14 @@ def cadastrar_animal(
         Animal.Situacao.ATIVO
     )
 
-    return salvar_animal_validado(form)
+    animal = salvar_animal_validado(form)
+
+    registrar_cadastro_animal(
+        animal=animal,
+        responsavel=responsavel,
+    )
+
+    return animal
 
 
 # ==========================================
@@ -285,6 +296,13 @@ def editar_animal(
         animal.situacao
     )
 
+    # Capturar antes de o ModelForm
+    # modificar a instância.
+
+    dados_anteriores = capturar_dados_animal(
+        animal
+    )
+
     form = AnimalForm(
         data=dados,
         instance=animal,
@@ -295,8 +313,6 @@ def editar_animal(
 
     validar_formulario(form)
 
-    # Preservar propriedade e situação.
-
     form.instance.propriedade_id = (
         propriedade_original
     )
@@ -305,4 +321,13 @@ def editar_animal(
         situacao_original
     )
 
-    return salvar_animal_validado(form)
+    animal = salvar_animal_validado(form)
+
+    registrar_ajuste_animal(
+        animal=animal,
+        responsavel=responsavel,
+        dados_anteriores=dados_anteriores,
+    )
+
+    return animal
+

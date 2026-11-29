@@ -20,6 +20,10 @@ from .models import Animal
 
 from .selectors import obter_animal
 
+from .movimentacao_services import (
+    listar_movimentacoes_animal,
+)
+
 
 # ==========================================
 # GENEALOGIA AUTORIZADA
@@ -241,6 +245,19 @@ def obter_ficha_animal(
         data_referencia=referencia,
     )
 
+    movimentacoes = listar_movimentacoes_animal(
+        usuario=usuario,
+        cliente_id=cliente_id,
+        animal_id=animal.pk,
+        propriedade_id=propriedade_id,
+    )
+
+    total_movimentacoes = movimentacoes.count()
+
+    ultimas_movimentacoes = list(
+        movimentacoes[:20]
+    )
+
     return {
 
         "animal": animal,
@@ -280,5 +297,9 @@ def obter_ficha_animal(
         "pode_visualizar_pesagens": (
             pesagens is not None
         ),
+
+        "total_movimentacoes": total_movimentacoes,
+
+        "movimentacoes": ultimas_movimentacoes,
 
     }

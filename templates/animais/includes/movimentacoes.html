@@ -1,0 +1,196 @@
+
+<section class="card animal-form-card mb-4">
+
+    <div class="card-header">
+
+        <i class="bi bi-clock-history"></i>
+
+        Histórico de movimentações
+
+        <span class="ms-auto small text-muted">
+
+            {{ ficha.total_movimentacoes }} registro(s)
+
+        </span>
+
+    </div>
+
+    <div class="card-body">
+
+        {% if ficha.movimentacoes %}
+
+        <div class="animal-timeline">
+
+            {% for movimento in ficha.movimentacoes %}
+
+            <div class="animal-timeline-item">
+
+                <div class="animal-timeline-icone
+                            movimento-{{ movimento.tipo }}">
+
+                    {% if movimento.tipo == "nascimento" %}
+
+                        <i class="bi bi-calendar-plus"></i>
+
+                    {% elif movimento.tipo == "compra" %}
+
+                        <i class="bi bi-cart-plus"></i>
+
+                    {% elif movimento.tipo == "transferencia" %}
+
+                        <i class="bi bi-truck"></i>
+
+                    {% elif movimento.tipo == "venda" %}
+
+                        <i class="bi bi-currency-dollar"></i>
+
+                    {% elif movimento.tipo == "morte" %}
+
+                        <i class="bi bi-exclamation-circle"></i>
+
+                    {% elif movimento.tipo == "ajuste" %}
+
+                        <i class="bi bi-pencil"></i>
+
+                    {% else %}
+
+                        <i class="bi bi-arrow-left-right"></i>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="animal-timeline-conteudo">
+
+                    <div class="animal-timeline-cabecalho">
+
+                        <strong>
+
+                            {{ movimento.get_tipo_display }}
+
+                        </strong>
+
+                        <span class="small text-muted">
+
+                            {{ movimento.data|date:"d/m/Y" }}
+
+                        </span>
+
+                    </div>
+
+                    {% if movimento.propriedade_origem %}
+
+                    <div class="small">
+
+                        Origem:
+
+                        {{ movimento.propriedade_origem.nome }}
+
+                    </div>
+
+                    {% endif %}
+
+                    {% if movimento.propriedade_destino %}
+
+                    <div class="small">
+
+                        Destino:
+
+                        {{ movimento.propriedade_destino.nome }}
+
+                    </div>
+
+                    {% endif %}
+
+                    {% if movimento.lote_origem %}
+
+                    <div class="small">
+
+                        Lote anterior:
+
+                        {{ movimento.lote_origem.nome }}
+
+                    </div>
+
+                    {% endif %}
+
+                    {% if movimento.lote_destino %}
+
+                    <div class="small">
+
+                        Lote destino:
+
+                        {{ movimento.lote_destino.nome }}
+
+                    </div>
+
+                    {% endif %}
+
+                    {% if movimento.observacoes %}
+
+                    <p class="small mt-2 mb-2">
+
+                        {{ movimento.observacoes }}
+
+                    </p>
+
+                    {% endif %}
+
+                    <div class="small text-muted">
+
+                        <i class="bi bi-person"></i>
+
+                        {{ movimento.responsavel.get_username }}
+
+                    </div>
+
+                    <div class="small text-muted">
+
+                        Registrado em:
+
+                        {{ movimento.criado_em|date:"d/m/Y H:i" }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="small text-muted mt-3">
+
+            Exibindo até as 20 últimas
+            movimentações autorizadas.
+
+        </div>
+
+        {% else %}
+
+        <div class="animal-lista-vazia">
+
+            <i class="bi bi-clock-history"></i>
+
+            <h5>
+
+                Nenhuma movimentação registrada
+
+            </h5>
+
+            <p>
+
+                As movimentações serão registradas
+                automaticamente durante as operações
+                realizadas no sistema.
+
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
