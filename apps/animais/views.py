@@ -40,7 +40,7 @@ from .services import (
     cadastrar_animal,
     editar_animal,
 )
-
+from .ficha_services import obter_ficha_animal
 
 # ==========================================
 # CONTEXTO OPERACIONAL
@@ -294,6 +294,7 @@ def novo_animal(request):
 # ==========================================
 
 
+
 @permissao_necessaria("animais.view_animal")
 @require_GET
 def detalhe_animal(request, pk):
@@ -302,12 +303,14 @@ def detalhe_animal(request, pk):
         request
     )
 
-    animal = obter_animal(
+    ficha = obter_ficha_animal(
         usuario=request.user,
         cliente_id=cliente.pk,
-        propriedade_id=propriedade_id,
         animal_id=pk,
+        propriedade_id=propriedade_id,
     )
+
+    animal = ficha["animal"]
 
     permissoes = obter_permissoes(
         request,
@@ -325,6 +328,8 @@ def detalhe_animal(request, pk):
 
         "animal": animal,
 
+        "ficha": ficha,
+
         **permissoes,
 
     }
@@ -334,6 +339,7 @@ def detalhe_animal(request, pk):
         "animais/detalhe.html",
         contexto,
     )
+
 
 
 # ==========================================

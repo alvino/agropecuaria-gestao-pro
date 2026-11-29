@@ -1,38 +1,103 @@
 
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}
     Animal {{ animal.identificacao }}
 {% endblock %}
 
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/animais.css' %}">
+
+{% endblock %}
+
 {% block content %}
 
-<div class="pagina-modulo">
+<div class="pagina-modulo modulo-animais">
 
-    <div class="pagina-cabecalho">
+    <!-- NAVEGAÇÃO -->
 
-        <div>
+    <nav aria-label="breadcrumb">
 
-            <h1 class="pagina-titulo">
+        <ol class="breadcrumb small">
 
-                Animal {{ animal.identificacao }}
+            <li class="breadcrumb-item">
 
-            </h1>
+                <a href="{% url 'dashboard' %}">
+                    Dashboard
+                </a>
 
-            <p class="pagina-descricao">
+            </li>
 
-                {{ animal.propriedade.nome }}
+            <li class="breadcrumb-item">
 
-            </p>
+                <a href="{% url 'animais:lista' %}">
+                    Animais
+                </a>
+
+            </li>
+
+            <li class="breadcrumb-item active">
+
+                {{ animal.identificacao }}
+
+            </li>
+
+        </ol>
+
+    </nav>
+
+    <!-- CABEÇALHO -->
+
+    <div class="animal-ficha-cabecalho mb-4">
+
+        <div class="animal-ficha-identidade">
+
+            <div class="animal-ficha-avatar">
+
+                <i class="bi bi-tag"></i>
+
+            </div>
+
+            <div>
+
+                <h1 class="animal-ficha-titulo">
+
+                    {{ animal.identificacao }}
+
+                    {% if animal.nome %}
+
+                        — {{ animal.nome }}
+
+                    {% endif %}
+
+                </h1>
+
+                <p class="text-muted mb-2">
+
+                    {{ animal.propriedade.nome }}
+
+                    · {{ animal.raca }}
+
+                    · {{ animal.get_sexo_display }}
+
+                </p>
+
+                {% include "animais/includes/situacao.html" with animal=animal only %}
+
+            </div>
 
         </div>
 
-        <div class="pagina-acoes">
+        <div class="animal-ficha-acoes">
 
             <a href="{% url 'animais:lista' %}"
                class="btn btn-outline-secondary">
 
                 <i class="bi bi-arrow-left"></i>
+
                 Voltar
 
             </a>
@@ -43,6 +108,7 @@
                class="btn btn-success">
 
                 <i class="bi bi-pencil"></i>
+
                 Editar animal
 
             </a>
@@ -53,89 +119,790 @@
 
     </div>
 
-    <div class="card">
+    <!-- AVISO DE ANIMAL INATIVO -->
 
-        <div class="card-header">
+    {% if not animal.esta_ativo %}
 
-            <strong>Dados cadastrais</strong>
+    <div class="alert alert-warning">
+
+        <i class="bi bi-info-circle me-1"></i>
+
+        Este animal não integra o rebanho ativo.
+
+        Os dados são mantidos para consulta histórica.
+
+    </div>
+
+    {% endif %}
+
+    <!-- INDICADORES -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+
+            {% include "animais/includes/indicador.html" with titulo="Idade calculada" valor=ficha.idade_formatada icone="bi-calendar" classe="icone-verde" %}
 
         </div>
 
-        <div class="card-body">
+        <div class="col-6 col-xl-3">
 
-            <dl class="row mb-0">
+            {% include "animais/includes/indicador.html" with titulo="Categoria" valor=ficha.categoria_descricao icone="bi-clipboard-data" classe="icone-azul" descricao=ficha.origem_categoria|capfirst %}
 
-                <dt class="col-md-4">Identificação</dt>
-                <dd class="col-md-8">
-                    {{ animal.identificacao }}
-                </dd>
+        </div>
 
-                <dt class="col-md-4">Nome</dt>
-                <dd class="col-md-8">
-                    {{ animal.nome|default:"—" }}
-                </dd>
+        {% if ficha.pode_visualizar_pesagens %}
 
-                <dt class="col-md-4">Brinco visual</dt>
-                <dd class="col-md-8">
-                    {{ animal.brinco_visual|default:"—" }}
-                </dd>
+        <div class="col-6 col-xl-3">
 
-                <dt class="col-md-4">Brinco eletrônico</dt>
-                <dd class="col-md-8">
-                    {{ animal.brinco_eletronico|default:"—" }}
-                </dd>
+            <div class="card animal-indicador h-100">
 
-                <dt class="col-md-4">Número SISBOV</dt>
-                <dd class="col-md-8">
-                    {{ animal.numero_sisbov|default:"—" }}
-                </dd>
+                <div class="card-body">
 
-                <dt class="col-md-4">Propriedade</dt>
-                <dd class="col-md-8">
-                    {{ animal.propriedade.nome }}
-                </dd>
+                    <div class="d-flex justify-content-between
+                                align-items-center">
 
-                <dt class="col-md-4">Sexo</dt>
-                <dd class="col-md-8">
-                    {{ animal.get_sexo_display }}
-                </dd>
+                        <span class="animal-indicador-label">
 
-                <dt class="col-md-4">Raça</dt>
-                <dd class="col-md-8">
-                    {{ animal.raca }}
-                </dd>
+                            {% if ficha.pesagens.origem == "REAL" %}
 
-                <dt class="col-md-4">Pelagem</dt>
-                <dd class="col-md-8">
-                    {{ animal.pelagem|default:"—" }}
-                </dd>
+                                Último peso real
 
-                <dt class="col-md-4">Nascimento</dt>
-                <dd class="col-md-8">
-                    {{ animal.data_nascimento|date:"d/m/Y"|default:"—" }}
-                </dd>
+                            {% else %}
 
-                <dt class="col-md-4">Origem</dt>
-                <dd class="col-md-8">
-                    {{ animal.get_origem_display }}
-                </dd>
+                                Peso estimado
 
-                <dt class="col-md-4">Data de entrada</dt>
-                <dd class="col-md-8">
-                    {{ animal.data_entrada|date:"d/m/Y"|default:"—" }}
-                </dd>
+                            {% endif %}
 
-                <dt class="col-md-4">Situação</dt>
-                <dd class="col-md-8">
-                    {{ animal.get_situacao_display }}
-                </dd>
+                        </span>
 
-                <dt class="col-md-4">Observações</dt>
-                <dd class="col-md-8">
-                    {{ animal.observacoes|default:"—"|linebreaksbr }}
-                </dd>
+                        <div class="animal-indicador-icone
+                                    icone-verde">
 
-            </dl>
+                            <i class="bi bi-speedometer2"></i>
+
+                        </div>
+
+                    </div>
+
+                    <div class="animal-indicador-valor">
+
+                        {% if ficha.pesagens.peso_kg is not None %}
+
+                            {{ ficha.pesagens.peso_kg|floatformat:2 }}
+
+                            <small>kg</small>
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </div>
+
+                    {% if ficha.pesagens.origem == "REAL" %}
+
+                        <span class="animal-peso-real">
+
+                            Peso real
+
+                        </span>
+
+                        <div class="small text-muted mt-1">
+
+                            {{ ficha.pesagens.data_pesagem|date:"d/m/Y" }}
+
+                        </div>
+
+                    {% elif ficha.pesagens.origem == "ESTIMADO" %}
+
+                        <span class="animal-peso-estimado">
+
+                            Peso estimado
+
+                        </span>
+
+                    {% else %}
+
+                        <span class="small text-muted">
+
+                            Peso indisponível
+
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            <div class="card animal-indicador h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center">
+
+                        <span class="animal-indicador-label">
+
+                            Unidade Animal
+
+                        </span>
+
+                        <div class="animal-indicador-icone
+                                    icone-neutro">
+
+                            <i class="bi bi-calculator"></i>
+
+                        </div>
+
+                    </div>
+
+                    <div class="animal-indicador-valor">
+
+                        {% if ficha.pesagens.ua is not None %}
+
+                            {{ ficha.pesagens.ua|floatformat:3 }}
+
+                            <small>UA</small>
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="animal-indicador-descricao">
+
+                        Referência: 450 kg/UA
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- COLUNA PRINCIPAL -->
+
+        <div class="col-xl-8">
+
+            <!-- IDENTIFICAÇÃO -->
+
+            <section class="card animal-form-card mb-4">
+
+                <div class="card-header">
+
+                    <i class="bi bi-tag"></i>
+
+                    Identificação e rastreabilidade
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+
+                            {% include "animais/includes/dado.html" with titulo="Identificação interna" valor=animal.identificacao only %}
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            {% include "animais/includes/dado.html" with titulo="Nome do animal" valor=animal.nome only %}
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            {% include "animais/includes/dado.html" with titulo="Brinco visual" valor=animal.brinco_visual only %}
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            {% include "animais/includes/dado.html" with titulo="Brinco eletrônico" valor=animal.brinco_eletronico only %}
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            {% include "animais/includes/dado.html" with titulo="Número SISBOV" valor=animal.numero_sisbov only %}
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            {% include "animais/includes/dado.html" with titulo="Propriedade" valor=animal.propriedade.nome only %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- CARACTERÍSTICAS -->
+
+            <section class="card animal-form-card mb-4">
+
+                <div class="card-header">
+
+                    <i class="bi bi-clipboard-data"></i>
+
+                    Características e classificação
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row g-4">
+
+                        <div class="col-md-4">
+
+                            {% include "animais/includes/dado.html" with titulo="Sexo" valor=animal.get_sexo_display only %}
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            {% include "animais/includes/dado.html" with titulo="Raça" valor=animal.raca only %}
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            {% include "animais/includes/dado.html" with titulo="Pelagem" valor=animal.pelagem only %}
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            {% include "animais/includes/dado.html" with titulo="Nascimento" valor=animal.data_nascimento|date:"d/m/Y" only %}
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            {% include "animais/includes/dado.html" with titulo="Categoria atual" valor=ficha.categoria_descricao only %}
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            {% include "animais/includes/dado.html" with titulo="Faixa etária" valor=ficha.faixa_etaria only %}
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            {% include "animais/includes/dado.html" with titulo="Origem da classificação" valor=ficha.origem_categoria|capfirst only %}
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            {% include "animais/includes/dado.html" with titulo="Idade atual" valor=ficha.idade_formatada only %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- GENEALOGIA -->
+
+            <section class="card animal-form-card mb-4">
+
+                <div class="card-header">
+
+                    <i class="bi bi-diagram-3"></i>
+
+                    Genealogia
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <div class="animal-ascendente
+                                        animal-ascendente-mae">
+
+                                <div class="small mb-2">
+
+                                    <i class="bi bi-gender-female"></i>
+
+                                    Mãe
+
+                                </div>
+
+                                {% if ficha.genealogia.mae %}
+
+                                    <strong>
+
+                                        {{ ficha.genealogia.mae.identificacao }}
+
+                                        {{ ficha.genealogia.mae.nome }}
+
+                                    </strong>
+
+                                    <div class="small mt-1">
+
+                                        {{ ficha.genealogia.mae.raca }}
+
+                                    </div>
+
+                                    {% if not contexto_ativo.propriedade or contexto_ativo.propriedade.pk == ficha.genealogia.mae.propriedade_id %}
+
+                                    <a href="{% url 'animais:detalhe' ficha.genealogia.mae.pk %}"
+                                       class="small d-block mt-2">
+
+                                        Visualizar ficha
+
+                                    </a>
+
+                                    {% endif %}
+
+                                {% elif ficha.genealogia.mae_protegida %}
+
+                                    <span>
+
+                                        <i class="bi bi-lock"></i>
+
+                                        Vínculo protegido
+
+                                    </span>
+
+                                {% else %}
+
+                                    Não informada
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="animal-ascendente
+                                        animal-ascendente-pai">
+
+                                <div class="small mb-2">
+
+                                    <i class="bi bi-gender-male"></i>
+
+                                    Pai
+
+                                </div>
+
+                                {% if ficha.genealogia.pai %}
+
+                                    <strong>
+
+                                        {{ ficha.genealogia.pai.identificacao }}
+
+                                        {{ ficha.genealogia.pai.nome }}
+
+                                    </strong>
+
+                                    <div class="small mt-1">
+
+                                        {{ ficha.genealogia.pai.raca }}
+
+                                    </div>
+
+                                    {% if not contexto_ativo.propriedade or contexto_ativo.propriedade.pk == ficha.genealogia.pai.propriedade_id %}
+
+                                    <a href="{% url 'animais:detalhe' ficha.genealogia.pai.pk %}"
+                                       class="small d-block mt-2">
+
+                                        Visualizar ficha
+
+                                    </a>
+
+                                    {% endif %}
+
+                                {% elif ficha.genealogia.pai_protegido %}
+
+                                    <span>
+
+                                        <i class="bi bi-lock"></i>
+
+                                        Vínculo protegido
+
+                                    </span>
+
+                                {% else %}
+
+                                    Não informado
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="animal-genealogia-conector"></div>
+
+                    <div class="animal-genealogia-atual">
+
+                        <small>Animal</small>
+
+                        <strong>
+
+                            {{ animal.identificacao }}
+
+                            {{ animal.nome }}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- PESAGENS -->
+
+            {% if ficha.pode_visualizar_pesagens %}
+
+            <section class="card animal-form-card mb-4">
+
+                <div class="card-header">
+
+                    <i class="bi bi-graph-up"></i>
+
+                    Histórico de pesagens
+
+                    <span class="ms-auto small text-muted">
+
+                        {{ ficha.pesagens.total }} registro(s)
+
+                    </span>
+
+                </div>
+
+                <div class="card-body">
+
+                    {% if ficha.pesagens.variacao_peso is not None %}
+
+                    <div class="animal-form-orientacao mb-3">
+
+                        Variação entre as duas últimas pesagens:
+
+                        <strong>
+
+                            {{ ficha.pesagens.variacao_peso|floatformat:2 }} kg
+
+                        </strong>
+
+                    </div>
+
+                    {% endif %}
+
+                    {% if ficha.pesagens.ultimas %}
+
+                    <div class="table-responsive">
+
+                        <table class="table animal-tabela
+                                      align-middle mb-0">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Data</th>
+
+                                    <th class="text-end">
+                                        Peso (kg)
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                {% for pesagem in ficha.pesagens.ultimas %}
+
+                                <tr>
+
+                                    <td>
+
+                                        {{ pesagem.data|date:"d/m/Y" }}
+
+                                    </td>
+
+                                    <td class="text-end">
+
+                                        {{ pesagem.peso_kg|floatformat:2 }}
+
+                                    </td>
+
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="small text-muted mt-3">
+
+                        Exibindo até as 10 últimas pesagens autorizadas.
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="animal-lista-vazia">
+
+                        <i class="bi bi-speedometer2"></i>
+
+                        <h5>
+
+                            Nenhuma pesagem disponível
+
+                        </h5>
+
+                        {% if ficha.pesagens.origem == "ESTIMADO" %}
+
+                        <p>
+
+                            O peso apresentado foi estimado
+                            conforme sexo, idade e tabela de UA.
+
+                        </p>
+
+                        {% else %}
+
+                        <p>
+
+                            Não existem dados de peso disponíveis
+                            para apresentação.
+
+                        </p>
+
+                        {% endif %}
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+            {% endif %}
+
+            <!-- OBSERVAÇÕES -->
+
+            <section class="card animal-form-card mb-4">
+
+                <div class="card-header">
+
+                    <i class="bi bi-chat-left-text"></i>
+
+                    Observações
+
+                </div>
+
+                <div class="card-body">
+
+                    {% if animal.observacoes %}
+
+                        {{ animal.observacoes|linebreaksbr }}
+
+                    {% else %}
+
+                        <span class="text-muted">
+
+                            Nenhuma observação cadastrada.
+
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- COLUNA LATERAL -->
+
+        <div class="col-xl-4">
+
+            <!-- ENTRADA -->
+
+            <section class="card animal-form-card mb-4">
+
+                <div class="card-header">
+
+                    <i class="bi bi-calendar-check"></i>
+
+                    Entrada no rebanho
+
+                </div>
+
+                <div class="card-body">
+
+                    {% include "animais/includes/dado.html" with titulo="Origem" valor=animal.get_origem_display only %}
+
+                    <hr>
+
+                    {% include "animais/includes/dado.html" with titulo="Data de entrada" valor=animal.data_entrada|date:"d/m/Y" only %}
+
+                </div>
+
+            </section>
+
+            <!-- SITUAÇÃO -->
+
+            <section class="card animal-form-card mb-4">
+
+                <div class="card-header">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    Situação operacional
+
+                </div>
+
+                <div class="card-body">
+
+                    {% include "animais/includes/situacao.html" with animal=animal only %}
+
+                    <div class="small text-muted mt-3">
+
+                        {% if animal.esta_ativo %}
+
+                            Animal integrante do rebanho ativo.
+
+                        {% else %}
+
+                            Registro mantido para histórico.
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- HISTÓRICO CADASTRAL -->
+
+            <section class="card animal-form-card mb-4">
+
+                <div class="card-header">
+
+                    <i class="bi bi-clock-history"></i>
+
+                    Histórico cadastral
+
+                </div>
+
+                <div class="card-body">
+
+                    {% include "animais/includes/dado.html" with titulo="Cadastrado em" valor=animal.criado_em|date:"d/m/Y H:i" only %}
+
+                    <hr>
+
+                    {% include "animais/includes/dado.html" with titulo="Última atualização" valor=animal.atualizado_em|date:"d/m/Y H:i" only %}
+
+                    <hr>
+
+                    {% include "animais/includes/dado.html" with titulo="Data de referência" valor=ficha.data_referencia|date:"d/m/Y" only %}
+
+                </div>
+
+            </section>
+
+            <!-- INTEGRAÇÕES FUTURAS -->
+
+            <section class="card animal-form-card mb-4">
+
+                <div class="card-header">
+
+                    <i class="bi bi-grid"></i>
+
+                    Integrações
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="animal-integracao">
+
+                        <i class="bi bi-arrow-left-right"></i>
+
+                        Movimentações
+
+                        <small>Em desenvolvimento</small>
+
+                    </div>
+
+                    <div class="animal-integracao">
+
+                        <i class="bi bi-collection"></i>
+
+                        Lotes
+
+                        <small>Em desenvolvimento</small>
+
+                    </div>
+
+                    <div class="animal-integracao">
+
+                        <i class="bi bi-heart-pulse"></i>
+
+                        Reprodução / IATF
+
+                        <small>Em desenvolvimento</small>
+
+                    </div>
+
+                    <div class="animal-integracao">
+
+                        <i class="bi bi-shield-check"></i>
+
+                        Sanidade
+
+                        <small>Em desenvolvimento</small>
+
+                    </div>
+
+                </div>
+
+            </section>
 
         </div>
 
