@@ -317,9 +317,7 @@ body {
     transition: transform 0.2s ease;
 }
 
-.sistema-sidebar
-.menu-grupo[aria-expanded="true"]
-.menu-seta {
+.sistema-sidebar .menu-grupo[aria-expanded="true"] .menu-seta {
     transform: rotate(180deg);
 }
 
@@ -341,7 +339,7 @@ body {
     border-radius: 10px;
     text-decoration: none;
     transition: border-color 0.2s ease,
-                box-shadow 0.2s ease;
+        box-shadow 0.2s ease;
 }
 
 .dashboard-atalho:hover {
@@ -369,6 +367,186 @@ body {
     .sistema-sidebar .menu-seta,
     .dashboard-atalho {
         transition: none;
+    }
+
+}
+
+
+/* ==========================================
+   REFINAMENTO VISUAL DO SISTEMA
+   ========================================== */
+
+:root {
+    --cor-primaria: #173e30;
+    --cor-sidebar: #1c3028;
+    --cor-hover: #345c48;
+    --cor-fundo: #f3f6f5;
+    --largura-sidebar: 250px;
+}
+
+body {
+    font-family: system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    font-size: 0.92rem;
+    color: #26352e;
+}
+
+/* MENU LATERAL */
+
+.sistema-sidebar button.menu-link,
+.sistema-sidebar button.menu-grupo {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    border: 0;
+    background-color: transparent;
+    color: #e5eee9;
+    padding: 11px 12px;
+    border-radius: 6px;
+    text-align: left;
+    font-size: 0.92rem;
+    cursor: pointer;
+    box-shadow: none;
+}
+
+.sistema-sidebar button.menu-link:hover,
+.sistema-sidebar button.menu-link.active,
+.sistema-sidebar .menu-link.active {
+    background-color: #345c48;
+    color: #ffffff;
+}
+
+.sistema-sidebar .menu-grupo[aria-expanded="true"] {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.sistema-sidebar .menu-link:focus-visible {
+    outline: 2px solid #a4d4b8;
+    outline-offset: -2px;
+}
+
+.sistema-sidebar .menu-seta {
+    margin-left: auto;
+}
+
+.sistema-sidebar .sidebar-contexto {
+    margin: 0 0 14px;
+    padding: 14px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 9px;
+}
+
+.sistema-sidebar hr {
+    border-color: rgba(255, 255, 255, 0.2);
+    margin: 16px 0;
+}
+
+/* CONTEÚDO */
+
+.sistema-conteudo {
+    padding: 24px;
+}
+
+.pagina-modulo {
+    width: 100%;
+    min-width: 0;
+}
+
+.pagina-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.pagina-titulo {
+    color: #173e30;
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.pagina-descricao {
+    color: #6b7b72;
+    margin-bottom: 0;
+}
+
+.pagina-acoes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* COMPONENTES */
+
+.card {
+    border: 1px solid #e0e7e3;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.035);
+}
+
+.btn {
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+.form-control,
+.form-select {
+    border-color: #d6dfda;
+    border-radius: 6px;
+    min-height: 38px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #75b798;
+    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.12);
+}
+
+.form-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #45584e;
+}
+
+.table {
+    vertical-align: middle;
+}
+
+.table thead th {
+    background-color: #edf2ef;
+    color: #244535;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    padding: 13px 16px;
+}
+
+.table tbody td {
+    padding: 14px 16px;
+}
+
+@media (max-width: 768px) {
+
+    .sistema-conteudo {
+        padding: 15px;
+    }
+
+    .pagina-titulo {
+        font-size: 1.4rem;
+    }
+
+    .pagina-acoes {
+        width: 100%;
+    }
+
+    .pagina-acoes .btn {
+        width: 100%;
     }
 
 }
