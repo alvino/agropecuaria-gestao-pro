@@ -1,4 +1,4 @@
-
+from django.conf import settings
 from django.db import models
 from django.core.exceptions import ValidationError
 from django.utils import timezone
@@ -801,3 +801,335 @@ class RacaBovina(models.Model):
             **kwargs,
         )
 
+
+class MovimentacaoAnimal(models.Model):
+
+    class Tipo(models.TextChoices):
+
+        NASCIMENTO = "nascimento", "Nascimento"
+
+        COMPRA = "compra", "Compra"
+
+        ENTRADA = "entrada", "Entrada"
+
+        TRANSFERENCIA = "transferencia", "Transferência"
+
+        ENTRADA_LOTE = "entrada_lote", "Entrada em lote"
+
+        SAIDA_LOTE = "saida_lote", "Saída de lote"
+
+        MUDANCA_LOTE = "mudanca_lote", "Mudança de lote"
+
+        VENDA = "venda", "Venda"
+
+        MORTE = "morte", "Morte"
+
+        REATIVACAO = "reativacao", "Reativação"
+
+        AJUSTE = "ajuste", "Ajuste cadastral"
+
+    animal = models.ForeignKey(
+        Animal,
+        on_delete=models.PROTECT,
+        related_name="movimentacoes",
+    )
+
+    tipo = models.CharField(
+        max_length=25,
+        choices=Tipo.choices,
+    )
+
+    data = models.DateField(
+        default=timezone.localdate,
+        verbose_name="Data da movimentação",
+    )
+
+    propriedade_origem = models.ForeignKey(
+        Propriedade,
+        on_delete=models.PROTECT,
+        related_name="movimentacoes_animais_origem",
+        null=True,
+        blank=True,
+    )
+
+    propriedade_destino = models.ForeignKey(
+        Propriedade,
+        on_delete=models.PROTECT,
+        related_name="movimentacoes_animais_destino",
+        null=True,
+        blank=True,
+    )
+
+    lote_origem = models.ForeignKey(
+        "lotes.Lote",
+        on_delete=models.PROTECT,
+        related_name="movimentacoes_animais_origem",
+        null=True,
+        blank=True,
+    )
+
+    lote_destino = models.ForeignKey(
+        "lotes.Lote",
+        on_delete=models.PROTECT,
+        related_name="movimentacoes_animais_destino",
+        null=True,
+        blank=True,
+    )
+
+    responsavel = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="movimentacoes_animais",
+    )
+
+    observacoes = models.TextField(
+        blank=True,
+    )
+
+    dados_anteriores = models.JSONField(
+        default=dict,
+        blank=True,
+    )
+
+    dados_posteriores = models.JSONField(
+        default=dict,
+        blank=True,
+    )
+
+    criado_em = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+
+        verbose_name = "Movimentação de animal"
+
+        verbose_name_plural = "Movimentações de animais"
+
+        ordering = [
+            "-data",
+            "-pk",
+        ]
+
+        indexes = [
+
+            models.Index(
+                fields=["animal", "data"],
+            ),
+
+            models.Index(
+                fields=["tipo", "data"],
+            ),
+
+            models.Index(
+                fields=["propriedade_origem", "data"],
+            ),
+
+            models.Index(
+                fields=["propriedade_destino", "data"],
+            ),
+
+        ]
+
+    def __str__(self):
+
+        return (
+            f"{self.animal.identificacao} - "
+            f"{self.get_tipo_display()} - "
+            f"{self.data:%d/%m/%Y}"
+        )
+
+    def clean(self):
+
+        super().clean()
+
+        erros = {}
+
+        if self.data and self.data > timezone.localdate():
+
+            erros["data"] = (
+                "A movimentação não pode "
+                "possuir data futura."
+            )
+
+        if (
+            not self.propriedade_origem_id
+            and not self.propriedade_destino_id
+        ):
+
+            erros["propriedade_destino"] = (
+                "Informe a propriedade de origem "
+                "ou destino."
+            )
+
+        if self.animal_id:
+
+            cliente_id = (
+                self.animal.propriedade.cliente_id
+            )
+
+            for campo in (
+                "propriedade_origem",
+                "propriedade_destino",
+            ):
+
+                propriedade = getattr(
+                    self,
+                    campo,
+                    None,
+                )
+
+                if (
+                    propriedade is not None
+                    and propriedade.cliente_id
+                    != cliente_id
+                ):
+
+                    erros[campo] = (
+                        "A propriedade deve pertencer "
+                        "ao mesmo cliente do animal."
+                    )
+
+        if self.tipo == self.Tipo.TRANSFERENCIA:
+
+            if not self.propriedade_origem_id:
+
+                erros["propriedade_origem"] = (
+                    "Informe a propriedade de origem."
+                )
+
+            if not self.propriedade_destino_id:
+
+                erros["propriedade_destino"] = (
+                    "Informe a propriedade de destino."
+                )
+
+            if (
+                self.propriedade_origem_id
+                and self.propriedade_origem_id
+                == self.propriedade_destino_id
+            ):
+
+                erros["propriedade_destino"] = (
+                    "Origem e destino devem "
+                    "ser diferentes."
+                )
+
+        if self.tipo in (
+            self.Tipo.NASCIMENTO,
+            self.Tipo.COMPRA,
+            self.Tipo.ENTRADA,
+            self.Tipo.REATIVACAO,
+        ):
+
+            if not self.propriedade_destino_id:
+
+                erros["propriedade_destino"] = (
+                    "Informe a propriedade de destino."
+                )
+
+        if self.tipo in (
+            self.Tipo.VENDA,
+            self.Tipo.MORTE,
+        ):
+
+            if not self.propriedade_origem_id:
+
+                erros["propriedade_origem"] = (
+                    "Informe a propriedade de origem."
+                )
+
+        if self.tipo == self.Tipo.AJUSTE:
+
+            if (
+                not self.propriedade_origem_id
+                or self.propriedade_origem_id
+                != self.propriedade_destino_id
+            ):
+
+                erros["propriedade_destino"] = (
+                    "O ajuste cadastral não pode "
+                    "alterar a propriedade."
+                )
+
+        for lado in ("origem", "destino"):
+
+            campo_lote = f"lote_{lado}"
+
+            lote = getattr(
+                self,
+                campo_lote,
+                None,
+            )
+
+            propriedade_id = getattr(
+                self,
+                f"propriedade_{lado}_id",
+            )
+
+            if (
+                lote is not None
+                and lote.propriedade_id
+                != propriedade_id
+            ):
+
+                erros[campo_lote] = (
+                    "O lote não pertence "
+                    "à propriedade informada."
+                )
+
+        if self.tipo in (
+            self.Tipo.ENTRADA_LOTE,
+            self.Tipo.MUDANCA_LOTE,
+        ) and not self.lote_destino_id:
+
+            erros["lote_destino"] = (
+                "Informe o lote de destino."
+            )
+
+        if self.tipo in (
+            self.Tipo.SAIDA_LOTE,
+            self.Tipo.MUDANCA_LOTE,
+        ) and not self.lote_origem_id:
+
+            erros["lote_origem"] = (
+                "Informe o lote de origem."
+            )
+
+        if (
+            self.tipo == self.Tipo.MUDANCA_LOTE
+            and self.lote_origem_id
+            and self.lote_origem_id
+            == self.lote_destino_id
+        ):
+
+            erros["lote_destino"] = (
+                "Os lotes devem ser diferentes."
+            )
+
+        if erros:
+
+            raise ValidationError(erros)
+
+    def save(self, *args, **kwargs):
+
+        if not self._state.adding:
+
+            raise ValidationError(
+                "Movimentações registradas "
+                "não podem ser alteradas."
+            )
+
+        self.full_clean()
+
+        return super().save(
+            *args,
+            **kwargs,
+        )
+
+    def delete(self, *args, **kwargs):
+
+        raise ValidationError(
+            "Movimentações registradas "
+            "não podem ser excluídas."
+        )

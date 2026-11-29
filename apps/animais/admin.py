@@ -1,7 +1,7 @@
 
 from django.contrib import admin
 
-from .models import Animal, RacaBovina
+from .models import Animal, RacaBovina, MovimentacaoAnimal
 
 
 @admin.register(Animal)
@@ -216,5 +216,117 @@ class RacaBovinaAdmin(admin.ModelAdmin):
         return request.user.is_superuser
 
     def has_delete_permission(self, request, obj=None):
+
+        return False
+
+
+@admin.register(MovimentacaoAnimal)
+class MovimentacaoAnimalAdmin(admin.ModelAdmin):
+
+    list_display = (
+
+        "animal",
+
+        "tipo",
+
+        "data",
+
+        "propriedade_origem",
+
+        "propriedade_destino",
+
+        "responsavel",
+
+    )
+
+    list_filter = (
+
+        "tipo",
+
+        "data",
+
+    )
+
+    search_fields = (
+
+        "animal__identificacao",
+
+        "animal__nome",
+
+        "animal__brinco_visual",
+
+    )
+
+    date_hierarchy = "data"
+
+    list_select_related = (
+
+        "animal",
+
+        "propriedade_origem",
+
+        "propriedade_destino",
+
+        "responsavel",
+
+    )
+
+    readonly_fields = (
+
+        "animal",
+
+        "tipo",
+
+        "data",
+
+        "propriedade_origem",
+
+        "propriedade_destino",
+
+        "lote_origem",
+
+        "lote_destino",
+
+        "responsavel",
+
+        "observacoes",
+
+        "dados_anteriores",
+
+        "dados_posteriores",
+
+        "criado_em",
+
+    )
+
+    def has_module_permission(self, request):
+
+        return request.user.is_superuser
+
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+
+        return False
+
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return False
+
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
 
         return False
