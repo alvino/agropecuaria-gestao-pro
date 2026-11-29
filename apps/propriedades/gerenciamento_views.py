@@ -45,7 +45,9 @@ from .services import (
     inativar_propriedade,
     reativar_propriedade,
 )
-
+from .indicadores_services import (
+    obter_indicadores_propriedade,
+)
 
 # ==========================================
 # FUNÇÕES AUXILIARES
@@ -296,9 +298,16 @@ def detalhe_propriedade(request, pk):
         propriedade_id=pk,
     )
 
+    indicadores = obter_indicadores_propriedade(
+        usuario=request.user,
+        cliente_id=cliente.pk,
+        propriedade_id=propriedade.pk,
+    )
+
     contexto = {
         "cliente": cliente,
         "propriedade": propriedade,
+        "indicadores": indicadores,
         **obter_permissoes(request, cliente),
     }
 
@@ -307,6 +316,7 @@ def detalhe_propriedade(request, pk):
         "propriedades/detalhe.html",
         contexto,
     )
+
 
 
 # ==========================================

@@ -311,3 +311,115 @@
 
 }
 
+
+/* ==========================================
+   DETALHAMENTO DA PROPRIEDADE
+   ========================================== */
+
+.propriedade-detalhe .card-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e0e7e3;
+    padding: 18px 20px;
+}
+
+.propriedade-detalhe .card-header h2 {
+    color: #173e30;
+}
+
+.propriedade-detalhe .card-body {
+    padding: 20px;
+}
+
+.propriedade-dados {
+    margin: 0;
+}
+
+.propriedade-dados > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #edf1ee;
+}
+
+.propriedade-dados > div:first-child {
+    padding-top: 0;
+}
+
+.propriedade-dados > div:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.propriedade-dados dt {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #68796f;
+}
+
+.propriedade-dados dd {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #173e30;
+    text-align: right;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* ORIGEM DOS PESOS */
+
+.peso-origem {
+    height: 100%;
+    padding: 18px;
+    border: 1px solid;
+    border-radius: 9px;
+}
+
+.peso-origem-valor {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 5px 0;
+}
+
+.peso-real {
+    background-color: #edf7f0;
+    border-color: #d5e9db;
+    color: #146c43;
+}
+
+.peso-estimado {
+    background-color: #fff8e8;
+    border-color: #f0e2bb;
+    color: #856404;
+}
+
+.peso-indisponivel {
+    background-color: #f3f5f4;
+    border-color: #e0e5e2;
+    color: #606c65;
+}
+
+.peso-origem hr {
+    opacity: 0.15;
+}
+
+@media (max-width: 576px) {
+
+    .propriedade-detalhe .card-body {
+        padding: 15px;
+    }
+
+    .propriedade-dados > div {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .propriedade-dados dd {
+        text-align: left;
+    }
+
+}
+

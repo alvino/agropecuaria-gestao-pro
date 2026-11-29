@@ -1,67 +1,532 @@
 
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}{{ propriedade.nome }}{% endblock %}
+{% block title %}
+    {{ propriedade.nome }} | AgroPecuária Gestão Pro
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/propriedades.css' %}">
+
+{% endblock %}
 
 {% block content %}
 
-<h2>{{ propriedade.nome }}</h2>
+<div class="pagina-modulo">
 
-<div class="card shadow-sm">
+    <!-- NAVEGAÇÃO -->
 
-    <div class="card-body">
+    <nav aria-label="breadcrumb">
 
-        <p>
-            <strong>Cliente:</strong>
-            {{ cliente.nome }}
-        </p>
+        <ol class="breadcrumb small mb-3">
 
-        <p>
-            <strong>Código:</strong>
-            {{ propriedade.codigo|default:"—" }}
-        </p>
+            <li class="breadcrumb-item">
 
-        <p>
-            <strong>Município:</strong>
-            {{ propriedade.municipio }}
-        </p>
+                <a href="{% url 'dashboard' %}"
+                   class="text-success text-decoration-none">
 
-        <p>
-            <strong>Estado:</strong>
-            {{ propriedade.estado }}
-        </p>
+                    Dashboard
 
-        <p>
-            <strong>Área:</strong>
-            {{ propriedade.area_hectares|default_if_none:"—" }} ha
-        </p>
+                </a>
 
-        <p>
-            <strong>Situação:</strong>
+            </li>
 
-            {% if propriedade.ativa %}
-                Ativa
-            {% else %}
-                Inativa
-            {% endif %}
+            <li class="breadcrumb-item">
 
-        </p>
+                <a href="{% url 'propriedades:lista' %}"
+                   class="text-success text-decoration-none">
 
-        {% if pode_editar %}
+                    Propriedades
 
-            <a href="{% url 'propriedades:editar' propriedade.pk %}"
-               class="btn btn-success">
-                Editar
+                </a>
+
+            </li>
+
+            <li class="breadcrumb-item active"
+                aria-current="page">
+
+                {{ propriedade.nome }}
+
+            </li>
+
+        </ol>
+
+    </nav>
+
+    <!-- CABEÇALHO -->
+
+    <div class="pagina-cabecalho">
+
+        <div>
+
+            <div class="d-flex align-items-center
+                        flex-wrap gap-3 mb-2">
+
+                <h1 class="pagina-titulo mb-0">
+
+                    {{ propriedade.nome }}
+
+                </h1>
+
+                {% if propriedade.ativa %}
+
+                    <span class="propriedade-status ativa">
+
+                        <i class="bi bi-check-circle-fill"></i>
+
+                        Ativa
+
+                    </span>
+
+                {% else %}
+
+                    <span class="propriedade-status inativa">
+
+                        <i class="bi bi-pause-circle-fill"></i>
+
+                        Inativa
+
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            <p class="pagina-descricao">
+
+                <i class="bi bi-geo-alt me-1"></i>
+
+                {{ propriedade.municipio }}/{{ propriedade.estado }}
+
+            </p>
+
+        </div>
+
+        <div class="pagina-acoes">
+
+            <a href="{% url 'propriedades:lista' %}"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-1"></i>
+
+                Voltar
+
             </a>
 
-        {% endif %}
+            {% if pode_editar %}
 
-        <a href="{% url 'propriedades:lista' %}"
-           class="btn btn-secondary">
-            Voltar
-        </a>
+                <a href="{% url 'propriedades:editar' propriedade.pk %}"
+                   class="btn btn-success">
+
+                    <i class="bi bi-pencil-square me-1"></i>
+
+                    Editar
+
+                </a>
+
+            {% endif %}
+
+        </div>
 
     </div>
+
+    {% if not propriedade.ativa %}
+
+        <div class="alert alert-warning">
+
+            <i class="bi bi-exclamation-triangle me-2"></i>
+
+            Esta propriedade está inativa.
+            Seus registros permanecem preservados.
+
+        </div>
+
+    {% endif %}
+
+    <!-- INDICADORES PRINCIPAIS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+
+            {% if indicadores.area_total is not None %}
+
+                {% include "propriedades/includes/indicador.html" with titulo="Área total" valor=indicadores.area_total|floatformat:2 unidade="ha" icone="bi-map" descricao="Área cadastrada" only %}
+
+            {% else %}
+
+                {% include "propriedades/includes/indicador.html" with titulo="Área total" valor=None icone="bi-map" descricao="Área não informada" only %}
+
+            {% endif %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "propriedades/includes/indicador.html" with titulo="Animais ativos" valor=indicadores.total_animais icone="bi-clipboard-data" descricao="Rebanho atual" only %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "propriedades/includes/indicador.html" with titulo="Lotes ativos" valor=indicadores.total_lotes icone="bi-grid" descricao="Lotes cadastrados" only %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% if indicadores.rebanho is not None %}
+
+                {% include "propriedades/includes/indicador.html" with titulo="Unidade Animal" valor=indicadores.rebanho.total_ua|floatformat:3 unidade="UA" icone="bi-speedometer2" descricao="Peso disponível ÷ 450 kg" only %}
+
+            {% else %}
+
+                {% include "propriedades/includes/indicador.html" with titulo="Unidade Animal" valor=None icone="bi-speedometer2" descricao="Indicador indisponível" only %}
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <!-- DADOS CADASTRAIS -->
+
+        <div class="col-12 col-xl-6">
+
+            <div class="card h-100 propriedade-detalhe">
+
+                <div class="card-header">
+
+                    <h2 class="h6 fw-bold mb-0">
+
+                        <i class="bi bi-card-text me-2 text-success"></i>
+
+                        Dados cadastrais
+
+                    </h2>
+
+                </div>
+
+                <div class="card-body">
+
+                    <dl class="propriedade-dados">
+
+                        <div>
+                            <dt>Cliente</dt>
+                            <dd>{{ cliente.nome }}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Propriedade</dt>
+                            <dd>{{ propriedade.nome }}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Código interno</dt>
+                            <dd>
+                                {{ propriedade.codigo|default:"Não informado" }}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>Município</dt>
+                            <dd>{{ propriedade.municipio }}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Estado</dt>
+                            <dd>{{ propriedade.estado }}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Área total</dt>
+
+                            <dd>
+
+                                {% if propriedade.area_hectares is not None %}
+
+                                    {{ propriedade.area_hectares|floatformat:2 }} ha
+
+                                {% else %}
+
+                                    Não informada
+
+                                {% endif %}
+
+                            </dd>
+
+                        </div>
+
+                        <div>
+                            <dt>Cadastrada em</dt>
+                            <dd>
+                                {{ propriedade.criado_em|date:"d/m/Y H:i" }}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>Última atualização</dt>
+                            <dd>
+                                {{ propriedade.atualizado_em|date:"d/m/Y H:i" }}
+                            </dd>
+                        </div>
+
+                    </dl>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- COMPOSIÇÃO DO REBANHO -->
+
+        <div class="col-12 col-xl-6">
+
+            <div class="card h-100 propriedade-detalhe">
+
+                <div class="card-header">
+
+                    <h2 class="h6 fw-bold mb-0">
+
+                        <i class="bi bi-bar-chart me-2 text-success"></i>
+
+                        Composição do rebanho
+
+                    </h2>
+
+                </div>
+
+                <div class="card-body">
+
+                    <dl class="propriedade-dados">
+
+                        <div>
+                            <dt>Animais ativos</dt>
+                            <dd>
+                                {{ indicadores.total_animais|default_if_none:"—" }}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>Machos</dt>
+                            <dd>
+                                {{ indicadores.total_machos|default_if_none:"—" }}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>Fêmeas</dt>
+                            <dd>
+                                {{ indicadores.total_femeas|default_if_none:"—" }}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>Lotes ativos</dt>
+                            <dd>
+                                {{ indicadores.total_lotes|default_if_none:"—" }}
+                            </dd>
+                        </div>
+
+                        {% if indicadores.rebanho is not None %}
+
+                            <div>
+                                <dt>Peso total disponível</dt>
+                                <dd>
+                                    {{ indicadores.rebanho.peso_total|floatformat:2 }} kg
+                                </dd>
+                            </div>
+
+                            <div>
+                                <dt>Peso médio</dt>
+
+                                <dd>
+
+                                    {% if indicadores.rebanho.peso_medio is not None %}
+
+                                        {{ indicadores.rebanho.peso_medio|floatformat:2 }} kg
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                </dd>
+
+                            </div>
+
+                            <div>
+                                <dt>Total de UA</dt>
+                                <dd>
+                                    {{ indicadores.rebanho.total_ua|floatformat:3 }} UA
+                                </dd>
+                            </div>
+
+                        {% endif %}
+
+                        <div>
+                            <dt>Data de referência</dt>
+                            <dd>
+                                {{ indicadores.data_referencia|date:"d/m/Y" }}
+                            </dd>
+                        </div>
+
+                    </dl>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ORIGEM DOS PESOS -->
+
+    {% if indicadores.rebanho is not None %}
+
+    <div class="card propriedade-detalhe mb-4">
+
+        <div class="card-header">
+
+            <h2 class="h6 fw-bold mb-0">
+
+                <i class="bi bi-clipboard-data me-2 text-success"></i>
+
+                Origem dos pesos do rebanho
+
+            </h2>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <div class="col-12 col-md-4">
+
+                    <div class="peso-origem peso-real">
+
+                        <div class="small">
+
+                            Peso real
+
+                        </div>
+
+                        <div class="peso-origem-valor">
+
+                            {{ indicadores.rebanho.animais_peso_real }}
+
+                        </div>
+
+                        <small>Animais com pesagem</small>
+
+                        <hr>
+
+                        <strong>
+
+                            {{ indicadores.rebanho.peso_real_total|floatformat:2 }} kg
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="col-12 col-md-4">
+
+                    <div class="peso-origem peso-estimado">
+
+                        <div class="small">
+
+                            Peso estimado
+
+                        </div>
+
+                        <div class="peso-origem-valor">
+
+                            {{ indicadores.rebanho.animais_peso_estimado }}
+
+                        </div>
+
+                        <small>Estimativa por idade e sexo</small>
+
+                        <hr>
+
+                        <strong>
+
+                            {{ indicadores.rebanho.peso_estimado_total|floatformat:2 }} kg
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="col-12 col-md-4">
+
+                    <div class="peso-origem peso-indisponivel">
+
+                        <div class="small">
+
+                            Sem peso disponível
+
+                        </div>
+
+                        <div class="peso-origem-valor">
+
+                            {{ indicadores.rebanho.animais_sem_peso }}
+
+                        </div>
+
+                        <small>Animais sem dados suficientes</small>
+
+                        <hr>
+
+                        <strong>
+
+                            Não contabilizados no peso
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% if indicadores.rebanho.animais_sem_peso %}
+
+                <div class="alert alert-warning mt-3 mb-0">
+
+                    Existem animais sem peso disponível.
+                    Os totais de peso e UA podem estar
+                    incompletos.
+
+                </div>
+
+            {% endif %}
+
+            <p class="small text-muted mt-3 mb-0">
+
+                O sistema utiliza o peso real mais recente.
+                Na ausência de pesagem, utiliza o peso
+                estimado conforme a idade e o sexo do animal.
+
+            </p>
+
+        </div>
+
+    </div>
+
+    {% endif %}
 
 </div>
 
