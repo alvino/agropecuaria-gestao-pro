@@ -1252,3 +1252,31 @@
 
 }
 
+/* ==========================================
+   CADASTRO COLETIVO
+   ========================================== */
+
+.animal-coletivo-previa {
+    max-height: 420px;
+    overflow-y: auto;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+}
+
+.animal-coletivo-previa table {
+    margin-bottom: 0;
+}
+
+.animal-coletivo-previa thead {
+    position: sticky;
+    top: 0;
+    background: #f5f7f6;
+    z-index: 1;
+}
+
+.animal-coletivo-previa td,
+.animal-coletivo-previa th {
+    padding: 10px;
+    vertical-align: middle;
+}
+

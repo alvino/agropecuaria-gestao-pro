@@ -67,6 +67,14 @@
 
         {% if pode_cadastrar %}
 
+        <a href="{% url 'animais:coletivo' %}"
+            class="btn btn-outline-success">
+
+                <i class="bi bi-collection"></i>
+
+                Cadastro coletivo
+
+        </a>
         <div class="pagina-acoes">
 
             <a href="{% url 'animais:novo' %}"

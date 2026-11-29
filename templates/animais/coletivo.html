@@ -1,0 +1,338 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    Cadastro coletivo
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/animais.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="pagina-modulo modulo-animais">
+
+    <nav aria-label="breadcrumb">
+
+        <ol class="breadcrumb small">
+
+            <li class="breadcrumb-item">
+
+                <a href="{% url 'dashboard' %}">
+                    Dashboard
+                </a>
+
+            </li>
+
+            <li class="breadcrumb-item">
+
+                <a href="{% url 'animais:lista' %}">
+                    Animais
+                </a>
+
+            </li>
+
+            <li class="breadcrumb-item active">
+                Cadastro coletivo
+            </li>
+
+        </ol>
+
+    </nav>
+
+    <div class="mb-4">
+
+        <h1 class="animal-ficha-titulo">
+
+            <i class="bi bi-collection"></i>
+
+            Cadastro coletivo
+
+        </h1>
+
+        <p class="text-muted">
+            Cadastre vários animais em uma única operação.
+        </p>
+
+    </div>
+
+    <div class="alert alert-info">
+
+        <i class="bi bi-info-circle"></i>
+
+        Informe os dados comuns aos animais.
+
+        As identificações serão geradas sequencialmente.
+
+        Limite de 100 animais por operação.
+
+    </div>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        <div class="row g-4">
+
+            <div class="col-lg-7">
+
+                <div class="card animal-form-card">
+
+                    <div class="card-header">
+                        Dados dos animais
+                    </div>
+
+                    <div class="card-body">
+
+                        {% if form.non_field_errors %}
+
+                        <div class="alert alert-danger">
+
+                            {{ form.non_field_errors }}
+
+                        </div>
+
+                        {% endif %}
+
+                        <div class="row g-3">
+
+                            {% for campo in form %}
+
+                            <div class="{% if campo.name == 'observacoes' or campo.name == 'propriedade' %}col-12{% else %}col-md-6{% endif %}">
+
+                                <label class="form-label"
+                                       for="{{ campo.id_for_label }}">
+
+                                    {{ campo.label }}
+
+                                    {% if campo.field.required %}
+
+                                    <span class="text-danger">*</span>
+
+                                    {% endif %}
+
+                                </label>
+
+                                {{ campo }}
+
+                                {% if campo.help_text %}
+
+                                <div class="form-text">
+                                    {{ campo.help_text }}
+                                </div>
+
+                                {% endif %}
+
+                                {% for erro in campo.errors %}
+
+                                <div class="text-danger small">
+
+                                    {{ erro }}
+
+                                </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                    <div class="card-footer d-flex
+                                justify-content-end gap-2">
+
+                        <a href="{% url 'animais:lista' %}"
+                           class="btn btn-outline-secondary">
+
+                            Cancelar
+
+                        </a>
+
+                        <button type="submit"
+                                name="acao"
+                                value="previsualizar"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-eye"></i>
+
+                            Pré-visualizar
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-5">
+
+                <div class="card animal-form-card">
+
+                    <div class="card-header">
+
+                        <i class="bi bi-list-check"></i>
+
+                        Pré-visualização
+
+                    </div>
+
+                    <div class="card-body">
+
+                        {% if previa %}
+
+                        <div class="alert alert-success">
+
+                            {{ previa.quantidade }}
+                            animais preparados para cadastro.
+
+                        </div>
+
+                        <dl class="row small">
+
+                            <dt class="col-5">
+                                Propriedade
+                            </dt>
+
+                            <dd class="col-7">
+                                {{ previa.propriedade.nome }}
+                            </dd>
+
+                            <dt class="col-5">
+                                Primeira identificação
+                            </dt>
+
+                            <dd class="col-7">
+                                {{ previa.primeira }}
+                            </dd>
+
+                            <dt class="col-5">
+                                Última identificação
+                            </dt>
+
+                            <dd class="col-7">
+                                {{ previa.ultima }}
+                            </dd>
+
+                        </dl>
+
+                        <div class="animal-coletivo-previa">
+
+                            <table class="table table-sm
+                                          table-hover">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>Nº</th>
+
+                                        <th>Identificação</th>
+
+                                        <th>Raça</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    {% for identificacao in previa.identificacoes %}
+
+                                    <tr>
+
+                                        <td>
+                                            {{ forloop.counter }}
+                                        </td>
+
+                                        <td>
+                                            {{ identificacao }}
+                                        </td>
+
+                                        <td>
+                                            {{ previa.raca }}
+                                        </td>
+
+                                    </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <div class="form-check mt-3">
+
+                            <input type="checkbox"
+                                   name="confirmacao"
+                                   id="confirmacaoColetivo"
+                                   class="form-check-input">
+
+                            <label class="form-check-label"
+                                   for="confirmacaoColetivo">
+
+                                Confirmo o cadastro dos animais.
+
+                            </label>
+
+                        </div>
+
+                        <button type="submit"
+                                name="acao"
+                                value="confirmar"
+                                class="btn btn-success w-100 mt-3">
+
+                            <i class="bi bi-check-circle"></i>
+
+                            Cadastrar {{ previa.quantidade }} animais
+
+                        </button>
+
+                        {% else %}
+
+                        <div class="text-center py-5">
+
+                            <i class="bi bi-collection
+                                      fs-1 text-muted"></i>
+
+                            <p class="text-muted mt-3">
+
+                                Preencha os dados e clique em
+                                Pré-visualizar.
+
+                            </p>
+
+                            <small class="text-muted">
+
+                                Nenhum animal será gravado
+                                durante a pré-visualização.
+
+                            </small>
+
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
