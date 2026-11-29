@@ -1,6 +1,8 @@
 
 from django.urls import path
 
+from apps.animais import coletivo_views
+
 from . import views
 from . import situacao_views
 
@@ -44,6 +46,11 @@ urlpatterns = [
         "<int:pk>/reativar/",
         situacao_views.reativar_animal_view,
         name="reativar",
+    ),
+    path(
+        "coletivo/",
+        coletivo_views.cadastro_coletivo_view,
+        name="coletivo",
     ),
 
 ]
