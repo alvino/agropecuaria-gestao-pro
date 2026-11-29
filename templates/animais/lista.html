@@ -1,0 +1,349 @@
+
+{% extends "base.html" %}
+
+{% block title %}Animais{% endblock %}
+
+{% block content %}
+
+<div class="pagina-modulo">
+
+    <div class="pagina-cabecalho">
+
+        <div>
+
+            <h1 class="pagina-titulo">
+                Gerenciamento de animais
+            </h1>
+
+            <p class="pagina-descricao">
+                Cadastro e controle do rebanho.
+            </p>
+
+        </div>
+
+        {% if pode_cadastrar %}
+
+        <div class="pagina-acoes">
+
+            <a href="{% url 'animais:novo' %}"
+               class="btn btn-success">
+
+                <i class="bi bi-plus-lg"></i>
+                Novo animal
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- INDICADORES -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+
+            <div class="card h-100">
+                <div class="card-body">
+
+                    <small>Total cadastrado</small>
+
+                    <h3>{{ resumo.total }}</h3>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-6 col-lg-3">
+
+            <div class="card h-100">
+                <div class="card-body">
+
+                    <small>Animais ativos</small>
+
+                    <h3 class="text-success">
+                        {{ resumo.ativos }}
+                    </h3>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-6 col-lg-3">
+
+            <div class="card h-100">
+                <div class="card-body">
+
+                    <small>Machos ativos</small>
+
+                    <h3>{{ resumo.machos }}</h3>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-6 col-lg-3">
+
+            <div class="card h-100">
+                <div class="card-body">
+
+                    <small>Fêmeas ativas</small>
+
+                    <h3>{{ resumo.femeas }}</h3>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FILTROS -->
+
+    <div class="card mb-4">
+
+        <div class="card-body">
+
+            <form method="get">
+
+                {{ form.non_field_errors }}
+
+                <div class="row g-3">
+
+                    {% for campo in form %}
+
+                    <div class="col-md-4">
+
+                        <label
+                            for="{{ campo.id_for_label }}"
+                            class="form-label">
+
+                            {{ campo.label }}
+
+                        </label>
+
+                        {{ campo }}
+
+                        {% for erro in campo.errors %}
+
+                        <div class="text-danger small">
+                            {{ erro }}
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="mt-3">
+
+                    <button type="submit"
+                            class="btn btn-success">
+
+                        <i class="bi bi-search"></i>
+                        Pesquisar
+
+                    </button>
+
+                    <a href="{% url 'animais:lista' %}"
+                       class="btn btn-outline-secondary">
+
+                        Limpar filtros
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- LISTAGEM -->
+
+    <div class="card">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover
+                          align-middle mb-0">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Identificação</th>
+                        <th>Propriedade</th>
+                        <th>Sexo</th>
+                        <th>Raça</th>
+                        <th>Idade (meses)</th>
+                        <th>Categoria</th>
+                        <th>Situação</th>
+                        <th>Ações</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for animal in animais %}
+
+                    <tr>
+
+                        <td>
+
+                            <a href="{% url 'animais:detalhe' animal.pk %}">
+
+                                {{ animal.identificacao }}
+
+                            </a>
+
+                        </td>
+
+                        <td>{{ animal.propriedade.nome }}</td>
+
+                        <td>{{ animal.get_sexo_display }}</td>
+
+                        <td>{{ animal.raca }}</td>
+
+                        <td>
+                            {{ animal.idade_calculada|default_if_none:"—" }}
+                        </td>
+
+                        <td>
+                            {{ animal.categoria_calculada|capfirst }}
+                        </td>
+
+                        <td>
+
+                            {% if animal.esta_ativo %}
+
+                            <span class="badge bg-success">
+                                Ativo
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge bg-secondary">
+
+                                {{ animal.get_situacao_display }}
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'animais:detalhe' animal.pk %}"
+                               class="btn btn-sm btn-outline-secondary"
+                               title="Visualizar">
+
+                                <i class="bi bi-eye"></i>
+
+                            </a>
+
+                            {% if pode_editar and animal.esta_ativo %}
+
+                            <a href="{% url 'animais:editar' animal.pk %}"
+                               class="btn btn-sm btn-outline-success"
+                               title="Editar">
+
+                                <i class="bi bi-pencil"></i>
+
+                            </a>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="8"
+                            class="text-center py-5">
+
+                            Nenhum animal encontrado.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="card-footer">
+
+            <div class="d-flex flex-wrap
+                        justify-content-between
+                        align-items-center gap-2">
+
+                <small class="text-muted">
+
+                    {{ pagina.paginator.count }}
+                    registro(s) encontrado(s).
+
+                </small>
+
+                <div class="btn-group">
+
+                    {% if pagina.has_previous %}
+
+                    <a class="btn btn-sm btn-outline-secondary"
+                       href="?{{ parametros_filtro }}&amp;page={{ pagina.previous_page_number }}">
+
+                        Anterior
+
+                    </a>
+
+                    {% endif %}
+
+                    <span class="btn btn-sm btn-outline-secondary disabled">
+
+                        {{ pagina.number }}
+                        de
+                        {{ pagina.paginator.num_pages }}
+
+                    </span>
+
+                    {% if pagina.has_next %}
+
+                    <a class="btn btn-sm btn-outline-secondary"
+                       href="?{{ parametros_filtro }}&amp;page={{ pagina.next_page_number }}">
+
+                        Próxima
+
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
