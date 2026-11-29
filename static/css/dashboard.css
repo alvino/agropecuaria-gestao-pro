@@ -1,0 +1,107 @@
+
+/* ==========================================
+   DASHBOARD AGROPECUÁRIO
+   ========================================== */
+
+.dashboard-contexto {
+    background-color: #ffffff;
+    border: 1px solid #dce7df;
+    border-left: 4px solid #198754;
+    border-radius: 9px;
+    padding: 18px 20px;
+}
+
+.dashboard-card {
+    border: 1px solid #e0e7e3;
+    border-radius: 10px;
+    background-color: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.035);
+    transition: box-shadow 0.2s ease;
+}
+
+.dashboard-card:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+}
+
+.dashboard-card .card-body {
+    padding: 18px;
+}
+
+.dashboard-indicador-label {
+    color: #68796f;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.dashboard-indicador-icone {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background-color: #e8f5ed;
+    color: #198754;
+    font-size: 1.25rem;
+}
+
+.dashboard-indicador-valor {
+    font-size: 1.85rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #173e30;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-indicador-valor small {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.dashboard-indicador-descricao {
+    font-size: 0.76rem;
+    color: #78867e;
+    margin-top: 6px;
+}
+
+.dashboard-chart {
+    position: relative;
+    height: 280px;
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+
+    .dashboard-card .card-body {
+        padding: 13px;
+    }
+
+    .dashboard-indicador-valor {
+        font-size: 1.4rem;
+    }
+
+    .dashboard-indicador-icone {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+    }
+
+    .dashboard-indicador-label {
+        font-size: 0.78rem;
+    }
+
+    .dashboard-chart {
+        height: 230px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .dashboard-card {
+        transition: none;
+    }
+
+}

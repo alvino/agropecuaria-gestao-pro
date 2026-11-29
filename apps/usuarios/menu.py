@@ -6,13 +6,36 @@ MENU_PRINCIPAL = [
         "url": "dashboard",
         "rotas_ativas": ("dashboard:index",),
     },
+
     {
         "titulo": "Propriedades",
         "icone": "bi-geo-alt",
-        "url": "propriedades:lista",
-        "permissao": "propriedades.view_propriedade",
-        "namespace": "propriedades",
+        "id": "menuPropriedades",
+        "filhos": [
+            {
+                "titulo": "Listar propriedades",
+                "icone": "bi-list-ul",
+                "url": "propriedades:lista",
+                "permissao": "propriedades.view_propriedade",
+                "atalho": True,
+                "rotas_ativas": (
+                    "propriedades:detalhe",
+                    "propriedades:editar",
+                    "propriedades:inativar",
+                    "propriedades:reativar",
+                ),
+            },
+            {
+                "titulo": "Nova propriedade",
+                "icone": "bi-plus-circle",
+                "url": "propriedades:nova",
+                "permissao": "propriedades.add_propriedade",
+                "somente_admin": True,
+                "atalho": True,
+            },
+        ],
     },
+
     {
         "titulo": "Animais",
         "icone": "bi-database",
