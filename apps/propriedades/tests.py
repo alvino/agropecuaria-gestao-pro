@@ -214,7 +214,7 @@ class ContextoAtivoTests(TestCase):
 
         self.assertEqual(
             resposta.status_code,
-            404,
+            403,
         )
 
     def test_selecionar_propriedade_autorizada(self):
@@ -249,7 +249,7 @@ class ContextoAtivoTests(TestCase):
 
         self.assertEqual(
             resposta.status_code,
-            404,
+            403,
         )
 
     def test_bloqueia_propriedade_de_outro_cliente_ativo(self):
@@ -264,7 +264,7 @@ class ContextoAtivoTests(TestCase):
 
         self.assertEqual(
             resposta.status_code,
-            404,
+            403,
         )
 
     def test_trocar_cliente_limpa_propriedade(self):
