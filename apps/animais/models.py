@@ -3,8 +3,15 @@ from django.db import models
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-from apps.propriedades.models import Propriedade
+from apps.propriedades.models import (
+    Cliente,
+    Propriedade,
+)
 
+from .categorias import (
+    CategoriaAnimal,
+    CATEGORIAS_POR_SEXO,
+)
 
 from .validators import (
     validar_brinco_visual,
@@ -23,6 +30,24 @@ class Animal(models.Model):
 
         MACHO = "M", "Macho"
         FEMEA = "F", "Fêmea"
+
+    
+    categoria_manual = models.CharField(
+        verbose_name="Categoria manual",
+        max_length=20,
+        choices=[
+            (valor, descricao)
+            for valor, descricao
+            in CategoriaAnimal.choices
+            if valor != CategoriaAnimal.INDEFINIDA
+        ],
+        blank=True,
+        default="",
+        help_text=(
+            "Deixe em branco para classificação "
+            "automática por sexo e idade."
+        ),
+    )
 
     class Situacao(models.TextChoices):
 
@@ -305,6 +330,26 @@ class Animal(models.Model):
         erros = {}
 
         hoje = timezone.localdate()
+
+        # Categoria manual.
+        if self.categoria_manual:
+
+            categorias_permitidas = (
+                CATEGORIAS_POR_SEXO.get(
+                    self.sexo,
+                    (),
+                )
+            )
+
+            if (
+                self.categoria_manual
+                not in categorias_permitidas
+            ):
+
+                erros["categoria_manual"] = (
+                    "Categoria incompatível "
+                    "com o sexo do animal."
+                )
 
         # Identificação obrigatória.
 
@@ -622,4 +667,137 @@ class Animal(models.Model):
             )
 
         return " | ".join(partes)
+
+    @property
+    def categoria_automatica(self):
+
+        from .categoria_services import (
+            obter_categoria_automatica,
+        )
+
+        return obter_categoria_automatica(
+            sexo=self.sexo,
+            idade_meses=self.idade_meses,
+        )
+
+    @property
+    def categoria_atual(self):
+
+        from .categoria_services import (
+            obter_categoria_animal,
+        )
+
+        return obter_categoria_animal(self)
+
+    @property
+    def categoria_descricao(self):
+
+        return CategoriaAnimal(
+            self.categoria_atual
+        ).label
+
+    @property
+    def origem_categoria(self):
+
+        categorias_permitidas = (
+            CATEGORIAS_POR_SEXO.get(
+                self.sexo,
+                (),
+            )
+        )
+
+        if (
+            self.categoria_manual
+            and self.categoria_manual
+            in categorias_permitidas
+        ):
+
+            return "manual"
+
+        return "automatica"
+
+    @property
+    def faixa_etaria(self):
+
+        from .categoria_services import (
+            obter_faixa_etaria,
+        )
+
+        return obter_faixa_etaria(
+            self.idade_meses
+        )
+
+
+
+class RacaBovina(models.Model):
+
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.PROTECT,
+        related_name="racas_bovinas",
+    )
+
+    nome = models.CharField(
+        max_length=100,
+    )
+
+    descricao = models.TextField(
+        blank=True,
+    )
+
+    ativa = models.BooleanField(
+        default=True,
+    )
+
+    criado_em = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    atualizado_em = models.DateTimeField(
+        auto_now=True,
+    )
+
+    class Meta:
+
+        verbose_name = "Raça bovina"
+
+        verbose_name_plural = "Raças bovinas"
+
+        ordering = ["nome"]
+
+        constraints = [
+
+            models.UniqueConstraint(
+                fields=["cliente", "nome"],
+                name="unique_raca_bovina_cliente",
+            ),
+
+        ]
+
+    def __str__(self):
+
+        return self.nome
+
+    def clean(self):
+
+        super().clean()
+
+        if not (self.nome or "").strip():
+
+            raise ValidationError({
+                "nome": "Informe o nome da raça."
+            })
+
+    def save(self, *args, **kwargs):
+
+        self.nome = (
+            self.nome or ""
+        ).strip()
+
+        self.full_clean()
+
+        return super().save(
+            *args,
+            **kwargs,
+        )
 
