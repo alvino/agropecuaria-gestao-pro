@@ -1,7 +1,7 @@
 
 from django.urls import path
 
-from apps.animais import coletivo_views
+from apps.animais import coletivo_views, painel_views
 
 from . import views
 from . import situacao_views
@@ -51,6 +51,11 @@ urlpatterns = [
         "coletivo/",
         coletivo_views.cadastro_coletivo_view,
         name="coletivo",
+    ),
+    path(
+        "painel/",
+        painel_views.painel_rebanho,
+        name="painel",
     ),
 
 ]

@@ -82,9 +82,12 @@ def obter_peso_estimado_em_memoria(
     return None
 
 
+
 def resumir_rebanho(
     animais,
     data_referencia=None,
+    *,
+    propriedades_pesagens=None,
 ):
 
     data_referencia = (
@@ -92,21 +95,35 @@ def resumir_rebanho(
     )
 
     ultima_pesagem = (
+
         Pesagem.objects
+
         .filter(
             animal_id=OuterRef("pk"),
             data__lte=data_referencia,
+            peso_kg__gt=0,
         )
+
         .order_by("-data", "-pk")
+
     )
+
+    if propriedades_pesagens is not None:
+
+        ultima_pesagem = ultima_pesagem.filter(
+            propriedade__in=propriedades_pesagens,
+        )
 
     animais = animais.select_related(
         "propriedade"
     ).annotate(
+
         ultimo_peso_real=Subquery(
             ultima_pesagem.values("peso_kg")[:1]
         )
+
     )
+
 
     clientes_ids = (
         animais

@@ -1,0 +1,158 @@
+
+/* ==========================================
+   PAINEL DO REBANHO
+   ========================================== */
+
+.painel-rebanho {
+    --painel-verde: #24543b;
+    --painel-borda: #e0e8e3;
+    --painel-fundo: #f8faf9;
+}
+
+/* CABEÇALHO */
+
+.painel-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+/* TÍTULOS */
+
+.painel-titulo-secao {
+    font-weight: 600;
+    color: var(--painel-verde);
+    margin-bottom: 16px;
+}
+
+/* INDICADORES */
+
+.painel-indicador {
+    background: #fff;
+    border: 1px solid var(--painel-borda);
+    border-radius: 10px;
+    padding: 18px;
+    height: 100%;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.025);
+}
+
+.painel-indicador > span {
+    display: block;
+    color: #6c757d;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+}
+
+.painel-indicador > strong {
+    display: block;
+    color: var(--painel-verde);
+    font-size: 1.6rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.painel-indicador > small {
+    display: block;
+    color: #6c757d;
+    font-size: 0.75rem;
+    margin-top: 6px;
+}
+
+.painel-indicador strong small {
+    font-size: 0.8rem;
+    color: #6c757d;
+    font-weight: 500;
+}
+
+/* GRÁFICOS */
+
+.painel-grafico {
+    position: relative;
+    width: 100%;
+    height: 290px;
+    margin-bottom: 16px;
+}
+
+/* DISTRIBUIÇÕES */
+
+.painel-distribuicao-linha {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid #eef0ef;
+    font-size: 0.88rem;
+}
+
+.painel-distribuicao-linha:last-child {
+    border-bottom: none;
+}
+
+.painel-distribuicao-linha strong {
+    font-weight: 600;
+    text-align: right;
+}
+
+/* COMPOSIÇÃO DO PESO */
+
+.painel-peso-resumo {
+    padding: 10px 0;
+}
+
+.painel-peso-resumo span {
+    display: block;
+    color: #6c757d;
+    font-size: 0.88rem;
+    margin-bottom: 8px;
+}
+
+.painel-peso-resumo strong {
+    font-size: 1.6rem;
+    color: var(--painel-verde);
+    font-weight: 700;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 768px) {
+
+    .painel-indicador {
+        padding: 12px;
+    }
+
+    .painel-indicador > strong {
+        font-size: 1.25rem;
+    }
+
+    .painel-grafico {
+        height: 260px;
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    .painel-indicador {
+        padding: 10px;
+    }
+
+    .painel-indicador > span {
+        font-size: 0.75rem;
+    }
+
+    .painel-indicador > strong {
+        font-size: 1.05rem;
+    }
+
+    .painel-grafico {
+        height: 230px;
+    }
+
+    .painel-peso-resumo strong {
+        font-size: 1.35rem;
+    }
+
+}

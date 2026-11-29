@@ -1,0 +1,908 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    Painel do rebanho
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/animais.css' %}">
+
+<link rel="stylesheet"
+      href="{% static 'css/animais-painel.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="pagina-modulo modulo-animais painel-rebanho">
+
+    <!-- NAVEGAÇÃO -->
+
+    <nav aria-label="breadcrumb">
+
+        <ol class="breadcrumb small">
+
+            <li class="breadcrumb-item">
+
+                <a href="{% url 'dashboard' %}">
+                    Dashboard
+                </a>
+
+            </li>
+
+            <li class="breadcrumb-item">
+
+                <a href="{% url 'animais:lista' %}">
+                    Animais
+                </a>
+
+            </li>
+
+            <li class="breadcrumb-item active">
+                Painel do rebanho
+            </li>
+
+        </ol>
+
+    </nav>
+
+    <!-- CABEÇALHO -->
+
+    <div class="painel-cabecalho mb-4">
+
+        <div>
+
+            <h1 class="animal-ficha-titulo">
+
+                <i class="bi bi-bar-chart-line"></i>
+
+                Painel do rebanho
+
+            </h1>
+
+            <p class="text-muted mb-0">
+
+                Indicadores gerenciais dos animais
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'animais:lista' %}"
+           class="btn btn-outline-success">
+
+            <i class="bi bi-list-ul"></i>
+
+            Listar animais
+
+        </a>
+
+    </div>
+
+    <!-- FILTROS -->
+
+    <div class="card animal-form-card mb-4">
+
+        <div class="card-body">
+
+            <form method="get">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-6">
+
+                        <label for="propriedade"
+                               class="form-label">
+
+                            Propriedade
+
+                        </label>
+
+                        <select name="propriedade"
+                                id="propriedade"
+                                class="form-select">
+
+                            <option value="">
+
+                                Todas do contexto atual
+
+                            </option>
+
+                            {% for propriedade in painel.propriedades %}
+
+                            <option value="{{ propriedade.pk }}"
+                                {% if propriedade.pk == painel.propriedade_selecionada.pk %}
+                                    selected
+                                {% endif %}>
+
+                                {{ propriedade.nome }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <button type="submit"
+                                class="btn btn-success w-100">
+
+                            <i class="bi bi-funnel"></i>
+
+                            Filtrar
+
+                        </button>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <a href="{% url 'animais:painel' %}"
+                           class="btn btn-outline-secondary w-100">
+
+                            Limpar filtro
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+            <div class="small text-muted mt-3">
+
+                Cliente: {{ cliente.nome }}
+
+                · Referência:
+
+                {{ painel.data_referencia|date:"d/m/Y" }}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- INDICADORES DO REBANHO -->
+
+    <h5 class="painel-titulo-secao">
+
+        Composição do rebanho
+
+    </h5>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+
+            {% include "animais/includes/indicador.html" with titulo="Total cadastrado" valor=painel.resumo.total icone="bi-database" classe="icone-azul" %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "animais/includes/indicador.html" with titulo="Rebanho ativo" valor=painel.resumo.ativos icone="bi-collection" classe="icone-verde" %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "animais/includes/indicador.html" with titulo="Machos" valor=painel.resumo.machos icone="bi-gender-male" classe="icone-azul" %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "animais/includes/indicador.html" with titulo="Fêmeas" valor=painel.resumo.femeas icone="bi-gender-female" classe="icone-verde" %}
+
+        </div>
+
+    </div>
+
+    <!-- INDICADORES DE PESO -->
+
+    {% if painel.pode_visualizar_pesagens %}
+
+    <h5 class="painel-titulo-secao">
+
+        Peso vivo e Unidade Animal
+
+    </h5>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+
+            <div class="painel-indicador">
+
+                <span>Peso vivo disponível</span>
+
+                <strong>
+
+                    {% if painel.pesos.peso_total_disponivel is not None %}
+
+                        {{ painel.pesos.peso_total_disponivel|floatformat:2 }}
+
+                        <small>kg</small>
+
+                    {% else %}
+
+                        —
+
+                    {% endif %}
+
+                </strong>
+
+                <small>Real + estimado</small>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            <div class="painel-indicador">
+
+                <span>Peso médio</span>
+
+                <strong>
+
+                    {% if painel.pesos.peso_medio is not None %}
+
+                        {{ painel.pesos.peso_medio|floatformat:2 }}
+
+                        <small>kg</small>
+
+                    {% else %}
+
+                        —
+
+                    {% endif %}
+
+                </strong>
+
+                <small>Animais com peso</small>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            <div class="painel-indicador">
+
+                <span>Unidades Animais</span>
+
+                <strong>
+
+                    {% if painel.pesos.total_ua_disponivel is not None %}
+
+                        {{ painel.pesos.total_ua_disponivel|floatformat:3 }}
+
+                        <small>UA</small>
+
+                    {% else %}
+
+                        —
+
+                    {% endif %}
+
+                </strong>
+
+                <small>Referência: 450 kg</small>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            <div class="painel-indicador">
+
+                <span>Cobertura de peso</span>
+
+                <strong>
+
+                    {{ painel.pesos.cobertura_peso_total|floatformat:1 }}%
+
+                </strong>
+
+                <small>
+
+                    {{ painel.pesos.animais_com_peso }}
+
+                    de {{ painel.resumo.ativos }} animais
+
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% if painel.pesos.animais_sem_peso %}
+
+    <div class="alert alert-warning">
+
+        <i class="bi bi-exclamation-triangle"></i>
+
+        Existem {{ painel.pesos.animais_sem_peso }}
+
+        animais sem peso disponível.
+
+        O peso total e a carga animal apresentados
+
+        representam apenas os animais com peso conhecido.
+
+    </div>
+
+    {% endif %}
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6">
+
+            <section class="card animal-form-card h-100">
+
+                <div class="card-header">
+
+                    Origem dos pesos
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="painel-grafico">
+
+                        <canvas id="graficoOrigemPesos"
+                                role="img"
+                                aria-label="Origem dos pesos">
+
+                        </canvas>
+
+                    </div>
+
+                    {% for registro in painel.origem_pesos %}
+
+                    <div class="painel-distribuicao-linha">
+
+                        <span>
+                            {{ registro.descricao }}
+                        </span>
+
+                        <strong>
+
+                            {{ registro.total }}
+
+                            ({{ registro.percentual|floatformat:1 }}%)
+
+                        </strong>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <section class="card animal-form-card h-100">
+
+                <div class="card-header">
+
+                    Composição do peso vivo
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="painel-peso-resumo">
+
+                        <span>Peso real total</span>
+
+                        <strong>
+
+                            {{ painel.pesos.peso_real_total|floatformat:2 }}
+
+                            kg
+
+                        </strong>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="painel-peso-resumo">
+
+                        <span>Peso estimado total</span>
+
+                        <strong>
+
+                            {{ painel.pesos.peso_estimado_total|floatformat:2 }}
+
+                            kg
+
+                        </strong>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="painel-peso-resumo">
+
+                        <span>Cobertura de pesagens reais</span>
+
+                        <strong>
+
+                            {{ painel.pesos.cobertura_peso_real|floatformat:1 }}%
+
+                        </strong>
+
+                    </div>
+
+                    <p class="small text-muted mt-3">
+
+                        Pesos estimados não substituem
+
+                        o registro de pesagens reais.
+
+                    </p>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    <!-- GRÁFICOS DE CATEGORIAS E IDADES -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-lg-6">
+
+            <section class="card animal-form-card h-100">
+
+                <div class="card-header">
+
+                    Distribuição por categoria
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="painel-grafico">
+
+                        <canvas id="graficoCategorias"
+                                role="img"
+                                aria-label="Distribuição por categoria">
+
+                        </canvas>
+
+                    </div>
+
+                    {% for categoria in painel.categorias %}
+
+                    <div class="painel-distribuicao-linha">
+
+                        <span>{{ categoria.descricao }}</span>
+
+                        <strong>{{ categoria.total }}</strong>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <div class="col-lg-6">
+
+            <section class="card animal-form-card h-100">
+
+                <div class="card-header">
+
+                    Distribuição por faixa etária
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="painel-grafico">
+
+                        <canvas id="graficoIdades"
+                                role="img"
+                                aria-label="Distribuição por faixa etária">
+
+                        </canvas>
+
+                    </div>
+
+                    {% for idade in painel.idades %}
+
+                    <div class="painel-distribuicao-linha">
+
+                        <span>{{ idade.descricao }}</span>
+
+                        <strong>{{ idade.total }}</strong>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+    <!-- RAÇAS -->
+
+    <section class="card animal-form-card mb-4">
+
+        <div class="card-header">
+
+            Distribuição por raça
+
+        </div>
+
+        <div class="card-body">
+
+            {% if painel.racas %}
+
+            <div class="painel-grafico">
+
+                <canvas id="graficoRacas"
+                        role="img"
+                        aria-label="Distribuição por raça">
+
+                </canvas>
+
+            </div>
+
+            {% for raca in painel.racas %}
+
+            <div class="painel-distribuicao-linha">
+
+                <span>{{ raca.descricao }}</span>
+
+                <strong>{{ raca.total }}</strong>
+
+            </div>
+
+            {% endfor %}
+
+            {% else %}
+
+            <p class="text-muted mb-0">
+
+                Nenhum animal ativo encontrado.
+
+            </p>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <!-- SITUAÇÃO OPERACIONAL -->
+
+    <h5 class="painel-titulo-secao">
+
+        Situação dos animais baixados
+
+    </h5>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-4">
+
+            {% include "animais/includes/indicador.html" with titulo="Vendidos" valor=painel.resumo.vendidos icone="bi-currency-dollar" classe="icone-amarelo" %}
+
+        </div>
+
+        <div class="col-4">
+
+            {% include "animais/includes/indicador.html" with titulo="Mortos" valor=painel.resumo.mortos icone="bi-x-circle" classe="icone-vermelho" %}
+
+        </div>
+
+        <div class="col-4">
+
+            {% include "animais/includes/indicador.html" with titulo="Transferidos" valor=painel.resumo.transferidos icone="bi-truck" classe="icone-azul" %}
+
+        </div>
+
+    </div>
+
+    <!-- MOVIMENTAÇÕES -->
+
+    <section class="card animal-form-card mb-4">
+
+        <div class="card-header">
+
+            Movimentações dos últimos 30 dias
+
+        </div>
+
+        <div class="card-body">
+
+            <p class="small text-muted">
+
+                {{ painel.movimentacoes.data_inicial|date:"d/m/Y" }}
+
+                a
+
+                {{ painel.movimentacoes.data_final|date:"d/m/Y" }}
+
+            </p>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-4">
+
+                    <div class="painel-indicador">
+
+                        <span>Entradas</span>
+
+                        <strong class="text-success">
+
+                            {{ painel.movimentacoes.total_entradas }}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="col-4">
+
+                    <div class="painel-indicador">
+
+                        <span>Saídas</span>
+
+                        <strong class="text-danger">
+
+                            {{ painel.movimentacoes.total_saidas }}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="col-4">
+
+                    <div class="painel-indicador">
+
+                        <span>Saldo</span>
+
+                        <strong>
+
+                            {{ painel.movimentacoes.saldo }}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+
+                    <h6 class="text-success">
+                        Entradas
+                    </h6>
+
+                    <div class="painel-distribuicao-linha">
+
+                        <span>Nascimentos</span>
+
+                        <strong>
+                            {{ painel.movimentacoes.entradas.nascimentos }}
+                        </strong>
+
+                    </div>
+
+                    <div class="painel-distribuicao-linha">
+
+                        <span>Compras</span>
+
+                        <strong>
+                            {{ painel.movimentacoes.entradas.compras }}
+                        </strong>
+
+                    </div>
+
+                    <div class="painel-distribuicao-linha">
+
+                        <span>Outras entradas</span>
+
+                        <strong>
+                            {{ painel.movimentacoes.entradas.outras_entradas }}
+                        </strong>
+
+                    </div>
+
+                    <div class="painel-distribuicao-linha">
+
+                        <span>Reativações</span>
+
+                        <strong>
+                            {{ painel.movimentacoes.entradas.reativacoes }}
+                        </strong>
+
+                    </div>
+
+                    <div class="painel-distribuicao-linha">
+
+                        <span>Transferências internas</span>
+
+                        <strong>
+                            {{ painel.movimentacoes.entradas.transferencias_internas }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <h6 class="text-danger">
+                        Saídas
+                    </h6>
+
+                    <div class="painel-distribuicao-linha">
+
+                        <span>Vendas</span>
+
+                        <strong>
+                            {{ painel.movimentacoes.saidas.vendas }}
+                        </strong>
+
+                    </div>
+
+                    <div class="painel-distribuicao-linha">
+
+                        <span>Mortes</span>
+
+                        <strong>
+                            {{ painel.movimentacoes.saidas.mortes }}
+                        </strong>
+
+                    </div>
+
+                    <div class="painel-distribuicao-linha">
+
+                        <span>Transferências externas</span>
+
+                        <strong>
+                            {{ painel.movimentacoes.saidas.transferencias }}
+                        </strong>
+
+                    </div>
+
+                    <div class="painel-distribuicao-linha">
+
+                        <span>Transferências internas</span>
+
+                        <strong>
+                            {{ painel.movimentacoes.saidas.transferencias_internas }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- QUALIDADE CADASTRAL -->
+
+    <section class="card animal-form-card mb-4">
+
+        <div class="card-header">
+
+            <i class="bi bi-clipboard-check"></i>
+
+            Qualidade cadastral
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="painel-distribuicao-linha">
+
+                <span>Sem nascimento válido</span>
+
+                <strong>{{ painel.qualidade.sem_nascimento }}</strong>
+
+            </div>
+
+            <div class="painel-distribuicao-linha">
+
+                <span>Sem brinco visual ou eletrônico</span>
+
+                <strong>{{ painel.qualidade.sem_brinco }}</strong>
+
+            </div>
+
+            <div class="painel-distribuicao-linha">
+
+                <span>Sem raça informada</span>
+
+                <strong>{{ painel.qualidade.sem_raca }}</strong>
+
+            </div>
+
+            <div class="painel-distribuicao-linha">
+
+                <span>Sem data de entrada</span>
+
+                <strong>{{ painel.qualidade.sem_data_entrada }}</strong>
+
+            </div>
+
+            <div class="painel-distribuicao-linha">
+
+                <span>Sem categoria definida</span>
+
+                <strong>{{ painel.qualidade.sem_categoria }}</strong>
+
+            </div>
+
+            <p class="small text-muted mt-3 mb-0">
+
+                Um animal pode apresentar mais de uma
+
+                pendência cadastral.
+
+            </p>
+
+        </div>
+
+    </section>
+
+    {{ painel.graficos|json_script:"dadosPainelRebanho" }}
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+    {{ block.super }}
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+    <script src="{% static 'js/animais-painel.js' %}"></script>
+
+{% endblock %}
