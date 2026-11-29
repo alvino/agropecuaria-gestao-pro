@@ -6,6 +6,13 @@ from django.utils import timezone
 from apps.propriedades.models import Propriedade
 
 
+from .validators import (
+    validar_brinco_visual,
+    validar_brinco_eletronico,
+    validar_sisbov,
+)
+
+
 class Animal(models.Model):
 
     # ==========================================
@@ -44,6 +51,49 @@ class Animal(models.Model):
         max_length=50,
     )
 
+
+    brinco_visual = models.CharField(
+        verbose_name="Brinco visual",
+        max_length=50,
+        null=True,
+        blank=True,
+        validators=[
+            validar_brinco_visual,
+        ],
+        help_text=(
+            "Identificação visual do animal."
+        ),
+    )
+
+    brinco_eletronico = models.CharField(
+        verbose_name="Brinco eletrônico (RFID)",
+        max_length=15,
+        null=True,
+        blank=True,
+        unique=True,
+        validators=[
+            validar_brinco_eletronico,
+        ],
+        help_text=(
+            "Código eletrônico de 15 dígitos."
+        ),
+    )
+
+    numero_sisbov = models.CharField(
+        verbose_name="Número SISBOV",
+        max_length=15,
+        null=True,
+        blank=True,
+        unique=True,
+        validators=[
+            validar_sisbov,
+        ],
+        help_text=(
+            "Identificação individual SISBOV."
+        ),
+    )
+
+    
     nome = models.CharField(
         max_length=100,
         blank=True,
@@ -133,6 +183,8 @@ class Animal(models.Model):
     atualizado_em = models.DateTimeField(
         auto_now=True,
     )
+    
+    
 
     # ==========================================
     # CONFIGURAÇÕES
@@ -146,6 +198,7 @@ class Animal(models.Model):
 
         ordering = ["identificacao"]
 
+        
         constraints = [
 
             models.UniqueConstraint(
@@ -156,7 +209,16 @@ class Animal(models.Model):
                 name="unique_identificacao_propriedade",
             ),
 
+            models.UniqueConstraint(
+                fields=[
+                    "propriedade",
+                    "brinco_visual",
+                ],
+                name="unique_brinco_visual_propriedade",
+            ),
+
         ]
+
 
         indexes = [
 
@@ -184,6 +246,57 @@ class Animal(models.Model):
     # ==========================================
     # VALIDAÇÕES
     # ==========================================
+
+    def normalizar_identificacoes(self):
+
+        self.identificacao = (
+            self.identificacao or ""
+        ).strip()
+
+        campos = (
+
+            "brinco_visual",
+
+            "brinco_eletronico",
+
+            "numero_sisbov",
+
+        )
+
+        for campo in campos:
+
+            valor = getattr(
+                self,
+                campo,
+            )
+
+            valor = (
+                valor or ""
+            ).strip()
+
+            setattr(
+                self,
+                campo,
+                valor or None,
+            )
+
+    def full_clean(self, *args, **kwargs):
+
+        self.normalizar_identificacoes()
+
+        return super().full_clean(
+            *args,
+            **kwargs,
+        )
+
+    def save(self, *args, **kwargs):
+
+        self.normalizar_identificacoes()
+
+        return super().save(
+            *args,
+            **kwargs,
+        )
 
     def clean(self):
 
@@ -453,3 +566,60 @@ class Animal(models.Model):
     def unidade_animal(self):
 
         return self.dados_peso_atual["ua"]
+    
+    @property
+    def possui_brinco_visual(self):
+
+        return bool(
+            self.brinco_visual
+        )
+
+    @property
+    def possui_brinco_eletronico(self):
+
+        return bool(
+            self.brinco_eletronico
+        )
+
+    @property
+    def possui_sisbov(self):
+
+        return bool(
+            self.numero_sisbov
+        )
+
+    @property
+    def identificacao_principal(self):
+
+        return (
+            self.brinco_visual
+            or self.identificacao
+        )
+
+    @property
+    def identificacao_completa(self):
+
+        partes = [
+            self.identificacao,
+        ]
+
+        if self.brinco_visual:
+
+            partes.append(
+                f"Brinco: {self.brinco_visual}"
+            )
+
+        if self.brinco_eletronico:
+
+            partes.append(
+                f"RFID: {self.brinco_eletronico}"
+            )
+
+        if self.numero_sisbov:
+
+            partes.append(
+                f"SISBOV: {self.numero_sisbov}"
+            )
+
+        return " | ".join(partes)
+
