@@ -43,5 +43,10 @@ urlpatterns = [
         views.meu_perfil,
         name="meu_perfil",
     ),
+    path(
+        "<int:pk>/propriedades/",
+        views.configurar_acesso_propriedades,
+        name="configurar_propriedades",
+    ),
 
 ]

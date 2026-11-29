@@ -264,6 +264,19 @@
                                 </a>
 
                             {% else %}
+                                
+                                {% if vinculo.papel != "administrador" %}
+
+                                    <a href="{% url 'usuarios:configurar_propriedades' vinculo.pk %}"
+                                    class="btn btn-sm btn-outline-success"
+                                    title="Configurar propriedades"
+                                    aria-label="Configurar propriedades">
+
+                                        <i class="bi bi-geo-alt"></i>
+
+                                    </a>
+
+                                {% endif %}
 
                                 <a href="{% url 'usuarios:editar_papel' vinculo.pk %}"
                                    class="btn btn-sm btn-outline-primary"

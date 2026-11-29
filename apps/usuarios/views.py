@@ -42,7 +42,13 @@ from .selectors import (
     listar_usuarios_cliente,
     obter_resumo_usuarios,
 )
+from apps.propriedades.models import Propriedade
 
+from apps.propriedades.acesso_services import (
+    configurar_propriedades_usuario,
+)
+
+from .acesso_forms import PermissoesPropriedadeForm
 
 def obter_cliente_ativo(request):
 
@@ -503,4 +509,92 @@ def meu_perfil(request):
         request,
         "usuarios/meu_perfil.html",
         contexto,
+    )
+
+
+@permissao_necessaria(
+    "propriedades.change_membrocliente"
+)
+@require_http_methods(["GET", "POST"])
+def configurar_acesso_propriedades(request, pk):
+
+    cliente = obter_cliente_ativo(request)
+
+    vinculo = obter_vinculo_contexto(
+        request,
+        pk,
+    )
+
+    # A configuração da própria conta não deve
+    # permitir a redução ou ampliação de privilégios.
+    if vinculo.usuario_id == request.user.pk:
+        raise PermissionDenied(
+            "Você não pode alterar suas próprias "
+            "permissões de acesso."
+        )
+
+    if vinculo.papel == MembroCliente.Papel.ADMINISTRADOR:
+        # Administradores têm acesso total.
+        # Não há necessidade de configurar fazendas.
+        raise PermissionDenied(
+            "Administradores possuem acesso "
+            "a todas as propriedades."
+        )
+
+    if request.method == "POST":
+        form = PermissoesPropriedadeForm(
+            request.POST,
+            membro=vinculo,
+        )
+
+        if form.is_valid():
+            try:
+                configurar_propriedades_usuario(
+                    responsavel=request.user,
+                    cliente_id=cliente.pk,
+                    membro_id=vinculo.pk,
+                    **form.dados_para_servico(),
+                )
+
+            except ValidationError as erro:
+                adicionar_erros_formulario(
+                    form,
+                    erro,
+                )
+
+            except IntegrityError:
+                form.add_error(
+                    None,
+                    "Não foi possível salvar as permissões. "
+                    "Verifique os dados e tente novamente.",
+                )
+
+            else:
+                messages.success(
+                    request,
+                    "Permissões por propriedade "
+                    "atualizadas com sucesso.",
+                )
+
+                return redirect("usuarios:lista")
+
+    else:
+        form = PermissoesPropriedadeForm(
+            membro=vinculo,
+        )
+
+    total_propriedades = Propriedade.objects.filter(
+        cliente=cliente,
+        ativa=True,
+    ).count()
+
+    return render(
+        request,
+        "usuarios/permissoes_propriedades.html",
+        {
+            "cliente": cliente,
+            "vinculo": vinculo,
+            "form": form,
+            "total_propriedades": total_propriedades,
+        },
     )
