@@ -2955,3 +2955,367 @@ class AutenticacaoSeguraTests(TestCase):
                 token,
             )
         )
+        
+
+from types import SimpleNamespace
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import AnonymousUser
+from django.test import TestCase, RequestFactory
+from django.urls import resolve, reverse
+
+from apps.propriedades.models import (
+    Cliente,
+    MembroCliente,
+)
+
+from apps.usuarios.context_processors import (
+    menu_dinamico,
+)
+
+
+class NavegacaoSistemaTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+
+        Usuario = get_user_model()
+
+        cls.usuario = Usuario.objects.create_user(
+            username="usuario_navegacao",
+            email="usuario_navegacao@exemplo.com",
+            password="Agro#Navegacao2026!",
+        )
+
+        cls.cliente = Cliente.objects.create(
+            nome="Cliente Navegação",
+        )
+
+        cls.outro_cliente = Cliente.objects.create(
+            nome="Cliente Navegação Externo",
+        )
+
+        cls.vinculo = MembroCliente.objects.create(
+            usuario=cls.usuario,
+            cliente=cls.cliente,
+            papel=MembroCliente.Papel.ADMINISTRADOR,
+        )
+
+        cls.vinculo_externo = MembroCliente.objects.create(
+            usuario=cls.usuario,
+            cliente=cls.outro_cliente,
+            papel=MembroCliente.Papel.CONSULTA,
+        )
+
+    def setUp(self):
+        self.factory = RequestFactory()
+
+    def criar_menu(
+        self,
+        papel=None,
+        rota="dashboard",
+        cliente=None,
+        sem_cliente=False,
+        usuario=None,
+    ):
+
+        if papel is not None:
+
+            self.vinculo.papel = papel
+
+            self.vinculo.save(
+                update_fields=["papel"]
+            )
+
+        caminho = reverse(rota)
+
+        request = self.factory.get(caminho)
+
+        request.user = (
+            usuario
+            if usuario is not None
+            else self.usuario
+        )
+
+        request.resolver_match = resolve(
+            caminho
+        )
+
+        request.contexto_ativo = SimpleNamespace(
+            cliente=(
+                None
+                if sem_cliente
+                else cliente or self.cliente
+            ),
+        )
+
+        return menu_dinamico(request)
+
+    def obter_urls(self, itens):
+
+        urls = []
+
+        for item in itens:
+
+            if item.get("filhos"):
+
+                urls.extend(
+                    self.obter_urls(item["filhos"])
+                )
+
+            elif item.get("url"):
+
+                urls.append(item["url"])
+
+        return urls
+
+    def test_administrador_visualiza_usuarios(self):
+
+        menu = self.criar_menu()
+
+        urls = self.obter_urls(
+            menu["menu_administracao"]
+        )
+
+        self.assertIn("usuarios:lista", urls)
+
+    def test_administrador_visualiza_ua(self):
+
+        menu = self.criar_menu()
+
+        urls = self.obter_urls(
+            menu["menu_administracao"]
+        )
+
+        self.assertIn("pesagens:faixas_ua", urls)
+
+    def test_operador_nao_visualiza_usuarios(self):
+
+        menu = self.criar_menu(
+            papel=MembroCliente.Papel.OPERADOR,
+        )
+
+        urls = self.obter_urls(
+            menu["menu_administracao"]
+        )
+
+        self.assertNotIn("usuarios:lista", urls)
+
+    def test_operador_visualiza_nova_pesagem(self):
+
+        menu = self.criar_menu(
+            papel=MembroCliente.Papel.OPERADOR,
+        )
+
+        urls = self.obter_urls(
+            menu["menu_principal"]
+        )
+
+        self.assertIn("pesagens:nova", urls)
+
+    def test_consulta_visualiza_pesagens(self):
+
+        menu = self.criar_menu(
+            papel=MembroCliente.Papel.CONSULTA,
+        )
+
+        urls = self.obter_urls(
+            menu["menu_principal"]
+        )
+
+        self.assertIn("pesagens:lista", urls)
+
+    def test_consulta_nao_visualiza_nova_pesagem(self):
+
+        menu = self.criar_menu(
+            papel=MembroCliente.Papel.CONSULTA,
+        )
+
+        urls = self.obter_urls(
+            menu["menu_principal"]
+        )
+
+        self.assertNotIn("pesagens:nova", urls)
+
+    def test_atalhos_respeitam_permissoes(self):
+
+        menu = self.criar_menu(
+            papel=MembroCliente.Papel.CONSULTA,
+        )
+
+        urls = self.obter_urls(
+            menu["atalhos_dashboard"]
+        )
+
+        self.assertIn("pesagens:painel", urls)
+
+        self.assertNotIn("pesagens:nova", urls)
+
+        self.assertNotIn("usuarios:lista", urls)
+
+    def test_modulos_desabilitados_nao_aparecem(self):
+
+        menu = self.criar_menu()
+
+        titulos = [
+            item["titulo"]
+            for item in menu["menu_principal"]
+        ]
+
+        self.assertNotIn(
+            "Reprodução / IATF",
+            titulos,
+        )
+
+        self.assertNotIn(
+            "Financeiro",
+            titulos,
+        )
+
+    def test_menu_usuarios_sem_duplicidade(self):
+
+        menu = self.criar_menu()
+
+        urls = self.obter_urls(
+            menu["menu_administracao"]
+        )
+
+        self.assertEqual(
+            urls.count("usuarios:lista"),
+            1,
+        )
+
+    def test_menu_dashboard_ativo(self):
+
+        menu = self.criar_menu()
+
+        item = next(
+            item
+            for item in menu["menu_principal"]
+            if item.get("url") == "dashboard"
+        )
+
+        self.assertTrue(item["ativo"])
+
+    def test_submenu_pesagens_ativo(self):
+
+        menu = self.criar_menu(
+            rota="pesagens:lista",
+        )
+
+        item = next(
+            item
+            for item in menu["menu_principal"]
+            if item.get("id") == "menuPesagens"
+        )
+
+        self.assertTrue(item["ativo"])
+
+    def test_submenu_configuracoes_ativo(self):
+
+        menu = self.criar_menu(
+            rota="usuarios:lista",
+        )
+
+        item = next(
+            item
+            for item in menu["menu_administracao"]
+            if item.get("id") == "menuConfiguracoes"
+        )
+
+        self.assertTrue(item["ativo"])
+
+    def test_menu_conta_disponivel(self):
+
+        menu = self.criar_menu()
+
+        urls = self.obter_urls(
+            menu["menu_conta"]
+        )
+
+        self.assertIn("usuarios:meu_perfil", urls)
+
+        self.assertIn("usuarios:alterar_senha", urls)
+
+    def test_usuario_sem_cliente_acessa_perfil(self):
+
+        menu = self.criar_menu(
+            sem_cliente=True,
+        )
+
+        urls = self.obter_urls(
+            menu["menu_conta"]
+        )
+
+        self.assertIn("usuarios:meu_perfil", urls)
+
+        self.assertEqual(
+            menu["menu_administracao"],
+            [],
+        )
+
+        self.assertEqual(
+            menu["atalhos_dashboard"],
+            [],
+        )
+
+    def test_usuario_anonimo_nao_visualiza_menus(self):
+
+        menu = self.criar_menu(
+            usuario=AnonymousUser(),
+        )
+
+        self.assertEqual(
+            menu["menu_principal"],
+            [],
+        )
+
+        self.assertEqual(
+            menu["menu_conta"],
+            [],
+        )
+
+    def test_perfil_respeita_cliente_ativo(self):
+
+        menu = self.criar_menu(
+            cliente=self.outro_cliente,
+        )
+
+        urls = self.obter_urls(
+            menu["menu_administracao"]
+        )
+
+        self.assertNotIn("usuarios:lista", urls)
+
+        urls = self.obter_urls(
+            menu["menu_principal"]
+        )
+
+        self.assertNotIn("pesagens:nova", urls)
+
+    def test_usuario_inativo_nao_visualiza_menus(self):
+
+        self.usuario.is_active = False
+
+        menu = self.criar_menu()
+
+        self.assertEqual(
+            menu["menu_principal"],
+            [],
+        )
+
+        self.assertEqual(
+            menu["menu_conta"],
+            [],
+        )
+
+    def test_usuario_comum_nao_visualiza_admin_django(self):
+
+        menu = self.criar_menu()
+
+        urls = self.obter_urls(
+            menu["menu_administracao"]
+        )
+
+        self.assertNotIn("admin:index", urls)
+

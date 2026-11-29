@@ -1,14 +1,50 @@
-<aside id="sidebar" class="sistema-sidebar">
+
+<aside id="sidebar"
+       class="sistema-sidebar"
+       aria-label="Menu lateral">
+
+    {% if contexto_ativo.cliente %}
+
+        <div class="sidebar-contexto">
+
+            <div class="small text-white-50">
+                Cliente ativo
+            </div>
+
+            <div class="fw-semibold text-white">
+                {{ contexto_ativo.cliente.nome }}
+            </div>
+
+            <div class="small text-white-50 mt-2">
+                Propriedade
+            </div>
+
+            <div class="small text-white">
+
+                {% if contexto_ativo.propriedade %}
+
+                    {{ contexto_ativo.propriedade.nome }}
+
+                {% else %}
+
+                    Todas as autorizadas
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    {% endif %}
 
     {% if menu_principal %}
 
         <div class="menu-titulo">
-
             GERENCIAMENTO
-
         </div>
 
-        <nav class="nav flex-column">
+        <nav class="nav flex-column"
+             aria-label="Gerenciamento">
 
             {% include "includes/menu_itens.html" with itens=menu_principal %}
 
@@ -16,18 +52,16 @@
 
     {% endif %}
 
-
     {% if menu_administracao %}
 
         <hr>
 
         <div class="menu-titulo">
-
             ADMINISTRAÇÃO
-
         </div>
 
-        <nav class="nav flex-column">
+        <nav class="nav flex-column"
+             aria-label="Administração">
 
             {% include "includes/menu_itens.html" with itens=menu_administracao %}
 
@@ -35,13 +69,44 @@
 
     {% endif %}
 
+    {% if menu_conta %}
 
-    {% if not menu_principal and not menu_administracao %}
+        <hr>
 
-        <div class="p-3 text-white-50">
+        <div class="menu-titulo">
+            MINHA CONTA
+        </div>
 
-            Nenhum módulo disponível.
+        <nav class="nav flex-column"
+             aria-label="Minha conta">
 
+            {% include "includes/menu_itens.html" with itens=menu_conta %}
+
+        </nav>
+
+        <form method="post"
+              action="{% url 'usuarios:logout' %}">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="menu-link menu-grupo">
+
+                <i class="bi bi-box-arrow-right"></i>
+
+                <span>Sair do sistema</span>
+
+            </button>
+
+        </form>
+
+    {% endif %}
+
+    {% if not contexto_ativo.cliente %}
+
+        <div class="p-3 text-white-50 small">
+
+            Nenhum cliente ativo disponível.
             Entre em contato com o administrador.
 
         </div>
