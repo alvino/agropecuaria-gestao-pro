@@ -1,0 +1,166 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+
+<div class="pagina-modulo">
+
+    <div class="pagina-cabecalho">
+
+        <div>
+
+            <h1 class="pagina-titulo">
+                {{ titulo }}
+            </h1>
+
+            <p class="pagina-descricao">
+
+                {% if editando %}
+
+                    Atualização dos dados do animal.
+
+                {% else %}
+
+                    Cadastro individual do rebanho.
+
+                {% endif %}
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'animais:lista' %}"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+            Voltar
+
+        </a>
+
+    </div>
+
+    <div class="card">
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            <div class="card-body">
+
+                <div class="alert alert-light border">
+
+                    <strong>Cliente:</strong>
+
+                    {{ cliente.nome }}
+
+                </div>
+
+                {% if form.non_field_errors %}
+
+                <div class="alert alert-danger">
+
+                    {{ form.non_field_errors }}
+
+                </div>
+
+                {% endif %}
+
+                <div class="row g-3">
+
+                    {% for campo in form %}
+
+                    <div class="{% if campo.name == 'observacoes' %}col-12{% else %}col-md-6{% endif %}">
+
+                        <label
+                            for="{{ campo.id_for_label }}"
+                            class="form-label">
+
+                            {{ campo.label }}
+
+                            {% if campo.field.required %}
+
+                            <span class="text-danger">
+                                *
+                            </span>
+
+                            {% endif %}
+
+                        </label>
+
+                        {{ campo }}
+
+                        {% if campo.help_text %}
+
+                        <div class="form-text">
+                            {{ campo.help_text }}
+                        </div>
+
+                        {% endif %}
+
+                        {% for erro in campo.errors %}
+
+                        <div class="text-danger small">
+                            {{ erro }}
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <div class="card-footer
+                        d-flex justify-content-end gap-2">
+
+                {% if editando %}
+
+                <a href="{% url 'animais:detalhe' animal.pk %}"
+                   class="btn btn-outline-secondary">
+
+                    Cancelar
+
+                </a>
+
+                {% else %}
+
+                <a href="{% url 'animais:lista' %}"
+                   class="btn btn-outline-secondary">
+
+                    Cancelar
+
+                </a>
+
+                {% endif %}
+
+                <button type="submit"
+                        class="btn btn-success">
+
+                    <i class="bi bi-floppy"></i>
+
+                    {% if editando %}
+
+                        Salvar alterações
+
+                    {% else %}
+
+                        Cadastrar animal
+
+                    {% endif %}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

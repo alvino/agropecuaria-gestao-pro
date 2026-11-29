@@ -1,0 +1,146 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    Animal {{ animal.identificacao }}
+{% endblock %}
+
+{% block content %}
+
+<div class="pagina-modulo">
+
+    <div class="pagina-cabecalho">
+
+        <div>
+
+            <h1 class="pagina-titulo">
+
+                Animal {{ animal.identificacao }}
+
+            </h1>
+
+            <p class="pagina-descricao">
+
+                {{ animal.propriedade.nome }}
+
+            </p>
+
+        </div>
+
+        <div class="pagina-acoes">
+
+            <a href="{% url 'animais:lista' %}"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left"></i>
+                Voltar
+
+            </a>
+
+            {% if pode_editar %}
+
+            <a href="{% url 'animais:editar' animal.pk %}"
+               class="btn btn-success">
+
+                <i class="bi bi-pencil"></i>
+                Editar animal
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <strong>Dados cadastrais</strong>
+
+        </div>
+
+        <div class="card-body">
+
+            <dl class="row mb-0">
+
+                <dt class="col-md-4">Identificação</dt>
+                <dd class="col-md-8">
+                    {{ animal.identificacao }}
+                </dd>
+
+                <dt class="col-md-4">Nome</dt>
+                <dd class="col-md-8">
+                    {{ animal.nome|default:"—" }}
+                </dd>
+
+                <dt class="col-md-4">Brinco visual</dt>
+                <dd class="col-md-8">
+                    {{ animal.brinco_visual|default:"—" }}
+                </dd>
+
+                <dt class="col-md-4">Brinco eletrônico</dt>
+                <dd class="col-md-8">
+                    {{ animal.brinco_eletronico|default:"—" }}
+                </dd>
+
+                <dt class="col-md-4">Número SISBOV</dt>
+                <dd class="col-md-8">
+                    {{ animal.numero_sisbov|default:"—" }}
+                </dd>
+
+                <dt class="col-md-4">Propriedade</dt>
+                <dd class="col-md-8">
+                    {{ animal.propriedade.nome }}
+                </dd>
+
+                <dt class="col-md-4">Sexo</dt>
+                <dd class="col-md-8">
+                    {{ animal.get_sexo_display }}
+                </dd>
+
+                <dt class="col-md-4">Raça</dt>
+                <dd class="col-md-8">
+                    {{ animal.raca }}
+                </dd>
+
+                <dt class="col-md-4">Pelagem</dt>
+                <dd class="col-md-8">
+                    {{ animal.pelagem|default:"—" }}
+                </dd>
+
+                <dt class="col-md-4">Nascimento</dt>
+                <dd class="col-md-8">
+                    {{ animal.data_nascimento|date:"d/m/Y"|default:"—" }}
+                </dd>
+
+                <dt class="col-md-4">Origem</dt>
+                <dd class="col-md-8">
+                    {{ animal.get_origem_display }}
+                </dd>
+
+                <dt class="col-md-4">Data de entrada</dt>
+                <dd class="col-md-8">
+                    {{ animal.data_entrada|date:"d/m/Y"|default:"—" }}
+                </dd>
+
+                <dt class="col-md-4">Situação</dt>
+                <dd class="col-md-8">
+                    {{ animal.get_situacao_display }}
+                </dd>
+
+                <dt class="col-md-4">Observações</dt>
+                <dd class="col-md-8">
+                    {{ animal.observacoes|default:"—"|linebreaksbr }}
+                </dd>
+
+            </dl>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,10 +1,17 @@
 
 from django.contrib import admin
 from django.urls import path, include
+
 from apps.dashboard.views import dashboard
 
+
 urlpatterns = [
-    path("admin/", admin.site.urls),
+
+    path(
+        "admin/",
+        admin.site.urls,
+    ),
+
     path(
         "",
         dashboard,
@@ -15,16 +22,25 @@ urlpatterns = [
         "dashboard/",
         include("apps.dashboard.urls"),
     ),
+
     path(
         "propriedades/",
         include("apps.propriedades.urls"),
     ),
+
+    path(
+        "animais/",
+        include("apps.animais.urls"),
+    ),
+
     path(
         "pesagens/",
         include("apps.pesagens.urls"),
     ),
+
     path(
         "usuarios/",
         include("apps.usuarios.urls"),
     ),
+
 ]
