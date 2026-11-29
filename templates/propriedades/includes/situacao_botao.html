@@ -1,0 +1,40 @@
+
+{% if pode_alterar_situacao %}
+
+    {% if propriedade.ativa %}
+
+        <button type="button"
+                class="btn btn-outline-danger {{ classe_botao }}"
+                data-bs-toggle="modal"
+                data-bs-target="#modalSituacao{{ propriedade.pk }}"
+                title="Inativar propriedade"
+                aria-label="Inativar propriedade">
+
+            <i class="bi bi-pause-circle"></i>
+
+            {% if exibir_texto %}
+                Inativar
+            {% endif %}
+
+        </button>
+
+    {% else %}
+
+        <button type="button"
+                class="btn btn-outline-success {{ classe_botao }}"
+                data-bs-toggle="modal"
+                data-bs-target="#modalSituacao{{ propriedade.pk }}"
+                title="Reativar propriedade"
+                aria-label="Reativar propriedade">
+
+            <i class="bi bi-play-circle"></i>
+
+            {% if exibir_texto %}
+                Reativar
+            {% endif %}
+
+        </button>
+
+    {% endif %}
+
+{% endif %}

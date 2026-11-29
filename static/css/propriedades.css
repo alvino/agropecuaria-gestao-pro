@@ -423,3 +423,88 @@
 
 }
 
+
+/* ==========================================
+   ATIVAÇÃO E INATIVAÇÃO DE PROPRIEDADES
+   ========================================== */
+
+.propriedade-modal {
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
+}
+
+.propriedade-modal .modal-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid #e0e7e3;
+}
+
+.propriedade-modal .modal-title {
+    font-weight: 600;
+    color: #173e30;
+}
+
+.propriedade-modal .modal-body {
+    padding: 22px;
+}
+
+.propriedade-modal-identificacao {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px;
+    border: 1px solid #dcebe0;
+    background-color: #f3f8f5;
+    border-radius: 8px;
+}
+
+.propriedade-modal .modal-footer {
+    background-color: #fafcfb;
+    border-top: 1px solid #e0e7e3;
+    padding: 16px 22px;
+    border-radius: 0 0 12px 12px;
+}
+
+.propriedade-modal .alert {
+    font-size: 0.88rem;
+    border-radius: 8px;
+}
+
+.propriedade-modal .alert li {
+    margin-bottom: 5px;
+}
+
+.propriedade-acoes .btn-outline-danger:hover {
+    color: #ffffff;
+    background-color: #dc3545;
+}
+
+.propriedade-acoes .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    min-height: 34px;
+}
+
+.pagina-acoes {
+    flex-wrap: wrap;
+}
+
+@media (max-width: 576px) {
+
+    .propriedade-modal .modal-body {
+        padding: 16px;
+    }
+
+    .propriedade-modal .modal-footer {
+        padding: 14px;
+    }
+
+    .propriedade-modal .modal-footer .btn {
+        width: 100%;
+        margin: 3px 0;
+    }
+
+}
+
