@@ -1,0 +1,16 @@
+
+Olá, {{ user.get_username }}.
+
+Recebemos uma solicitação para redefinir a senha
+da sua conta no AgroPecuária Gestão Pro.
+
+Para criar uma nova senha, acesse:
+
+{{ protocol }}://{{ domain }}{% url 'usuarios:redefinir_senha' uidb64=uid token=token %}
+
+Este link possui validade de 60 minutos.
+
+Caso você não tenha solicitado a recuperação,
+ignore esta mensagem.
+
+AgroPecuária Gestão Pro

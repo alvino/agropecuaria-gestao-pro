@@ -1,0 +1,47 @@
+
+{% extends "usuarios/auth/base.html" %}
+
+{% block title %}Redefinir senha{% endblock %}
+
+{% block auth_content %}
+
+{% if validlink %}
+
+    <h4 class="mb-3">
+        Definir nova senha
+    </h4>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.as_div }}
+
+        <button type="submit"
+                class="btn btn-success w-100 mt-4">
+
+            Salvar nova senha
+
+        </button>
+
+    </form>
+
+{% else %}
+
+    <div class="alert alert-danger">
+
+        O link de recuperação é inválido,
+        expirou ou já foi utilizado.
+
+    </div>
+
+    <a href="{% url 'usuarios:recuperar_senha' %}"
+       class="btn btn-success w-100">
+
+        Solicitar novo link
+
+    </a>
+
+{% endif %}
+
+{% endblock %}

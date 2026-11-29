@@ -1,0 +1,56 @@
+
+{% extends "base.html" %}
+
+{% block title %}Alterar senha{% endblock %}
+
+{% block content %}
+
+<div class="container" style="max-width: 650px;">
+
+    <h3 class="mb-4">
+        <i class="bi bi-shield-lock me-2"></i>
+        Alterar senha
+    </h3>
+
+    <div class="card">
+
+        <div class="card-body p-4">
+
+            <div class="alert alert-info">
+
+                Informe sua senha atual e escolha
+                uma nova senha segura.
+
+            </div>
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                {{ form.as_div }}
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                    <a href="{% url 'usuarios:meu_perfil' %}"
+                       class="btn btn-outline-secondary">
+                        Cancelar
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-success">
+
+                        Salvar nova senha
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

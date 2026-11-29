@@ -2514,3 +2514,444 @@ class InterfacePermissoesPropriedadesTests(TestCase):
             self.vinculo_operador.tipo_acesso,
             "total",
         )
+        
+import re
+
+from datetime import datetime, timedelta
+from unittest.mock import patch
+from urllib.parse import urlsplit
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.tokens import (
+    default_token_generator,
+)
+from django.core import mail
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+
+@override_settings(
+    EMAIL_BACKEND=(
+        "django.core.mail.backends.locmem.EmailBackend"
+    ),
+    PASSWORD_RESET_DOMAIN="testserver",
+    PASSWORD_RESET_USE_HTTPS=False,
+    PASSWORD_RESET_TIMEOUT=3600,
+)
+class AutenticacaoSeguraTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+
+        Usuario = get_user_model()
+
+        cls.usuario = Usuario.objects.create_user(
+            username="usuario_auth_segura",
+            email="usuario_auth_segura@exemplo.com",
+            password="Agro#Senha2026!",
+        )
+
+        cls.senha_atual = "Agro#Senha2026!"
+
+        cls.nova_senha = "Campo#Seguro2027!"
+
+    def solicitar_recuperacao(self, email=None):
+
+        return self.client.post(
+            reverse("usuarios:recuperar_senha"),
+            {
+                "email": email or self.usuario.email,
+            },
+        )
+
+    def obter_link_recuperacao(self):
+
+        self.solicitar_recuperacao()
+
+        mensagem = mail.outbox[-1].body
+
+        link = re.search(
+            r"https?://[^\s]+",
+            mensagem,
+        ).group()
+
+        return urlsplit(link).path
+
+    def test_tela_login(self):
+
+        resposta = self.client.get(
+            reverse("usuarios:login")
+        )
+
+        self.assertEqual(
+            resposta.status_code,
+            200,
+        )
+
+    def test_login_valido(self):
+
+        resposta = self.client.post(
+            reverse("usuarios:login"),
+            {
+                "username": self.usuario.username,
+                "password": self.senha_atual,
+            },
+        )
+
+        self.assertRedirects(
+            resposta,
+            reverse("dashboard"),
+            fetch_redirect_response=False,
+        )
+
+        self.assertEqual(
+            self.client.session["_auth_user_id"],
+            str(self.usuario.pk),
+        )
+
+    def test_login_senha_incorreta(self):
+
+        resposta = self.client.post(
+            reverse("usuarios:login"),
+            {
+                "username": self.usuario.username,
+                "password": "senha-incorreta",
+            },
+        )
+
+        self.assertEqual(
+            resposta.status_code,
+            200,
+        )
+
+        self.assertNotIn(
+            "_auth_user_id",
+            self.client.session,
+        )
+
+    def test_usuario_inativo_nao_autentica(self):
+
+        self.usuario.is_active = False
+
+        self.usuario.save(
+            update_fields=["is_active"]
+        )
+
+        self.client.post(
+            reverse("usuarios:login"),
+            {
+                "username": self.usuario.username,
+                "password": self.senha_atual,
+            },
+        )
+
+        self.assertNotIn(
+            "_auth_user_id",
+            self.client.session,
+        )
+
+    def test_logout_por_post(self):
+
+        self.client.force_login(self.usuario)
+
+        resposta = self.client.post(
+            reverse("usuarios:logout")
+        )
+
+        self.assertRedirects(
+            resposta,
+            reverse("usuarios:login"),
+        )
+
+        self.assertNotIn(
+            "_auth_user_id",
+            self.client.session,
+        )
+
+    def test_logout_get_bloqueado(self):
+
+        self.client.force_login(self.usuario)
+
+        resposta = self.client.get(
+            reverse("usuarios:logout")
+        )
+
+        self.assertEqual(
+            resposta.status_code,
+            405,
+        )
+
+    def test_alterar_senha_exige_login(self):
+
+        resposta = self.client.get(
+            reverse("usuarios:alterar_senha")
+        )
+
+        self.assertEqual(
+            resposta.status_code,
+            302,
+        )
+
+    def test_alterar_senha(self):
+
+        self.client.force_login(self.usuario)
+
+        resposta = self.client.post(
+            reverse("usuarios:alterar_senha"),
+            {
+                "old_password": self.senha_atual,
+                "new_password1": self.nova_senha,
+                "new_password2": self.nova_senha,
+            },
+        )
+
+        self.assertRedirects(
+            resposta,
+            reverse("usuarios:senha_alterada"),
+        )
+
+        self.usuario.refresh_from_db()
+
+        self.assertTrue(
+            self.usuario.check_password(
+                self.nova_senha
+            )
+        )
+
+        self.assertFalse(
+            self.usuario.check_password(
+                self.senha_atual
+            )
+        )
+
+    def test_alterar_senha_preserva_sessao(self):
+
+        self.client.force_login(self.usuario)
+
+        self.client.post(
+            reverse("usuarios:alterar_senha"),
+            {
+                "old_password": self.senha_atual,
+                "new_password1": self.nova_senha,
+                "new_password2": self.nova_senha,
+            },
+        )
+
+        resposta = self.client.get(
+            reverse("usuarios:meu_perfil")
+        )
+
+        self.assertEqual(
+            resposta.status_code,
+            200,
+        )
+
+    def test_senha_atual_incorreta(self):
+
+        self.client.force_login(self.usuario)
+
+        resposta = self.client.post(
+            reverse("usuarios:alterar_senha"),
+            {
+                "old_password": "incorreta",
+                "new_password1": self.nova_senha,
+                "new_password2": self.nova_senha,
+            },
+        )
+
+        self.assertEqual(
+            resposta.status_code,
+            200,
+        )
+
+        self.usuario.refresh_from_db()
+
+        self.assertTrue(
+            self.usuario.check_password(
+                self.senha_atual
+            )
+        )
+
+    def test_senhas_diferentes(self):
+
+        self.client.force_login(self.usuario)
+
+        resposta = self.client.post(
+            reverse("usuarios:alterar_senha"),
+            {
+                "old_password": self.senha_atual,
+                "new_password1": self.nova_senha,
+                "new_password2": "Outra#Senha2027!",
+            },
+        )
+
+        self.assertEqual(
+            resposta.status_code,
+            200,
+        )
+
+        self.assertTrue(
+            resposta.context["form"].errors
+        )
+
+    def test_recuperacao_envia_email(self):
+
+        resposta = self.solicitar_recuperacao()
+
+        self.assertRedirects(
+            resposta,
+            reverse("usuarios:email_enviado"),
+        )
+
+        self.assertEqual(
+            len(mail.outbox),
+            1,
+        )
+
+        self.assertEqual(
+            mail.outbox[0].to,
+            [self.usuario.email],
+        )
+
+    def test_email_inexistente_nao_revela_conta(self):
+
+        resposta = self.solicitar_recuperacao(
+            "inexistente@exemplo.com"
+        )
+
+        self.assertRedirects(
+            resposta,
+            reverse("usuarios:email_enviado"),
+        )
+
+        self.assertEqual(
+            len(mail.outbox),
+            0,
+        )
+
+    def test_usuario_inativo_nao_recebe_email(self):
+
+        self.usuario.is_active = False
+
+        self.usuario.save(
+            update_fields=["is_active"]
+        )
+
+        self.solicitar_recuperacao()
+
+        self.assertEqual(
+            len(mail.outbox),
+            0,
+        )
+
+    def test_token_invalido(self):
+
+        resposta = self.client.get(
+            reverse(
+                "usuarios:redefinir_senha",
+                kwargs={
+                    "uidb64": "invalid",
+                    "token": "token-invalido",
+                },
+            )
+        )
+
+        self.assertEqual(
+            resposta.status_code,
+            200,
+        )
+
+        self.assertFalse(
+            resposta.context["validlink"]
+        )
+
+    def test_token_expirado(self):
+
+        agora = datetime.now()
+
+        with patch.object(
+            default_token_generator,
+            "_now",
+            return_value=agora,
+        ):
+
+            token = default_token_generator.make_token(
+                self.usuario
+            )
+
+        with patch.object(
+            default_token_generator,
+            "_now",
+            return_value=agora + timedelta(seconds=3601),
+        ):
+
+            self.assertFalse(
+                default_token_generator.check_token(
+                    self.usuario,
+                    token,
+                )
+            )
+
+    def test_redefinir_senha_com_link_valido(self):
+
+        link = self.obter_link_recuperacao()
+
+        resposta = self.client.get(
+            link,
+            follow=True,
+        )
+
+        self.assertTrue(
+            resposta.context["validlink"]
+        )
+
+        url_confirmacao = (
+            resposta.request["PATH_INFO"]
+        )
+
+        resposta = self.client.post(
+            url_confirmacao,
+            {
+                "new_password1": self.nova_senha,
+                "new_password2": self.nova_senha,
+            },
+        )
+
+        self.assertRedirects(
+            resposta,
+            reverse("usuarios:senha_redefinida"),
+        )
+
+        self.usuario.refresh_from_db()
+
+        self.assertTrue(
+            self.usuario.check_password(
+                self.nova_senha
+            )
+        )
+
+        self.assertNotIn(
+            "_auth_user_id",
+            self.client.session,
+        )
+
+    def test_token_nao_pode_ser_reutilizado(self):
+
+        token = default_token_generator.make_token(
+            self.usuario
+        )
+
+        self.usuario.set_password(
+            self.nova_senha
+        )
+
+        self.usuario.save(
+            update_fields=["password"]
+        )
+
+        self.assertFalse(
+            default_token_generator.check_token(
+                self.usuario,
+                token,
+            )
+        )

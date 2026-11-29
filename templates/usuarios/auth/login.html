@@ -1,0 +1,65 @@
+
+{% extends "usuarios/auth/base.html" %}
+
+{% block title %}Entrar no sistema{% endblock %}
+
+{% block auth_content %}
+
+<h4 class="mb-4">Acesse sua conta</h4>
+
+<form method="post">
+
+    {% csrf_token %}
+
+    {% for erro in form.non_field_errors %}
+        <div class="alert alert-danger">
+            {{ erro }}
+        </div>
+    {% endfor %}
+
+    {% for campo in form %}
+
+        <div class="mb-3">
+
+            {{ campo.label_tag }}
+
+            {{ campo }}
+
+            {% for erro in campo.errors %}
+                <div class="text-danger small">
+                    {{ erro }}
+                </div>
+            {% endfor %}
+
+        </div>
+
+    {% endfor %}
+
+    {% if next %}
+        <input type="hidden"
+               name="next"
+               value="{{ next }}">
+    {% endif %}
+
+    <div class="text-end mb-3">
+
+        <a href="{% url 'usuarios:recuperar_senha' %}"
+           class="text-success">
+
+            Esqueci minha senha
+
+        </a>
+
+    </div>
+
+    <button type="submit"
+            class="btn btn-success w-100">
+
+        <i class="bi bi-box-arrow-in-right me-2"></i>
+        Entrar no sistema
+
+    </button>
+
+</form>
+
+{% endblock %}
