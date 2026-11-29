@@ -1,0 +1,117 @@
+
+{% extends "base.html" %}
+
+{% block title %}Propriedades{% endblock %}
+
+{% block content %}
+
+<h2>Propriedades rurais</h2>
+
+<p>Cliente: {{ cliente.nome }}</p>
+
+{% if pode_cadastrar %}
+    <a href="{% url 'propriedades:nova' %}"
+       class="btn btn-success mb-3">
+        Nova propriedade
+    </a>
+{% endif %}
+
+<form method="get" class="mb-3">
+
+    {{ form.as_p }}
+
+    <button class="btn btn-primary" type="submit">
+        Pesquisar
+    </button>
+
+</form>
+
+<div class="table-responsive">
+
+    <table class="table table-striped">
+
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Município</th>
+                <th>Área (ha)</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for propriedade in propriedades %}
+
+            <tr>
+
+                <td>{{ propriedade.nome }}</td>
+
+                <td>
+                    {{ propriedade.municipio }}/{{ propriedade.estado }}
+                </td>
+
+                <td>
+                    {{ propriedade.area_hectares|default_if_none:"—" }}
+                </td>
+
+                <td>
+                    {% if propriedade.ativa %}
+                        Ativa
+                    {% else %}
+                        Inativa
+                    {% endif %}
+                </td>
+
+                <td>
+
+                    <a href="{% url 'propriedades:detalhe' propriedade.pk %}"
+                       class="btn btn-sm btn-outline-primary">
+                        Visualizar
+                    </a>
+
+                    {% if pode_editar %}
+
+                        <a href="{% url 'propriedades:editar' propriedade.pk %}"
+                           class="btn btn-sm btn-outline-success">
+                            Editar
+                        </a>
+
+                    {% endif %}
+
+                </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="5">
+                    Nenhuma propriedade encontrada.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% if pagina.has_previous %}
+    <a href="?{{ parametros_filtro }}&page={{ pagina.previous_page_number }}">
+        Anterior
+    </a>
+{% endif %}
+
+Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}
+
+{% if pagina.has_next %}
+    <a href="?{{ parametros_filtro }}&page={{ pagina.next_page_number }}">
+        Próxima
+    </a>
+{% endif %}
+
+{% endblock %}
