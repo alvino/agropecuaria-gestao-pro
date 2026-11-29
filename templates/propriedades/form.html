@@ -1,35 +1,455 @@
 
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}{{ titulo }}{% endblock %}
+{% block title %}
+    {{ titulo }} | AgroPecuária Gestão Pro
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/propriedades.css' %}">
+
+{% endblock %}
 
 {% block content %}
 
-<h2>{{ titulo }}</h2>
+<div class="pagina-modulo">
 
-<p>Cliente: {{ cliente.nome }}</p>
+    <!-- NAVEGAÇÃO -->
 
-<div class="card shadow-sm">
+    <nav aria-label="breadcrumb">
 
-    <div class="card-body">
+        <ol class="breadcrumb small mb-3">
 
-        <form method="post">
+            <li class="breadcrumb-item">
 
-            {% csrf_token %}
+                <a href="{% url 'dashboard' %}"
+                   class="text-success text-decoration-none">
+                    Dashboard
+                </a>
 
-            {{ form.as_p }}
+            </li>
 
-            <button type="submit"
-                    class="btn btn-success">
-                Salvar
-            </button>
+            <li class="breadcrumb-item">
+
+                <a href="{% url 'propriedades:lista' %}"
+                   class="text-success text-decoration-none">
+                    Propriedades
+                </a>
+
+            </li>
+
+            <li class="breadcrumb-item active"
+                aria-current="page">
+
+                {{ titulo }}
+
+            </li>
+
+        </ol>
+
+    </nav>
+
+    <!-- CABEÇALHO -->
+
+    <div class="pagina-cabecalho">
+
+        <div>
+
+            <h1 class="pagina-titulo">
+
+                {{ titulo }}
+
+            </h1>
+
+            <p class="pagina-descricao">
+
+                {% if editando %}
+
+                    Atualize os dados cadastrais da
+                    propriedade rural.
+
+                {% else %}
+
+                    Preencha os dados para cadastrar
+                    uma nova propriedade rural.
+
+                {% endif %}
+
+            </p>
+
+        </div>
+
+        <div class="pagina-acoes">
 
             <a href="{% url 'propriedades:lista' %}"
-               class="btn btn-secondary">
-                Cancelar
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-1"></i>
+
+                Voltar
+
             </a>
 
-        </form>
+        </div>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- FORMULÁRIO PRINCIPAL -->
+
+        <div class="col-12 col-xl-9">
+
+            <form method="post"
+                  class="propriedade-formulario">
+
+                {% csrf_token %}
+
+                <div class="card">
+
+                    <!-- CABEÇALHO DO FORMULÁRIO -->
+
+                    <div class="card-header
+                                propriedade-form-header">
+
+                        <div class="d-flex
+                                    align-items-center gap-3">
+
+                            <div class="propriedade-avatar">
+
+                                <i class="bi bi-geo-alt"></i>
+
+                            </div>
+
+                            <div>
+
+                                <h2 class="h6 fw-bold mb-1">
+
+                                    Dados da propriedade
+
+                                </h2>
+
+                                <small class="text-muted">
+
+                                    Informações cadastrais
+
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="card-body p-3 p-md-4">
+
+                        <!-- CLIENTE RESPONSÁVEL -->
+
+                        <div class="propriedade-cliente mb-4">
+
+                            <i class="bi bi-building"></i>
+
+                            <div>
+
+                                <small>Cliente responsável</small>
+
+                                <div class="fw-semibold">
+
+                                    {{ cliente.nome }}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- ERROS GERAIS -->
+
+                        {% if form.non_field_errors %}
+
+                            <div class="alert alert-danger"
+                                 role="alert">
+
+                                <div class="fw-semibold mb-2">
+
+                                    <i class="bi bi-exclamation-triangle me-1"></i>
+
+                                    Não foi possível salvar.
+
+                                </div>
+
+                                {% for erro in form.non_field_errors %}
+
+                                    <div>{{ erro }}</div>
+
+                                {% endfor %}
+
+                            </div>
+
+                        {% endif %}
+
+                        <!-- IDENTIFICAÇÃO -->
+
+                        <h3 class="propriedade-secao-titulo">
+
+                            <i class="bi bi-card-text me-2"></i>
+
+                            Identificação
+
+                        </h3>
+
+                        <div class="row g-3 mb-4">
+
+                            <div class="col-12 col-md-8">
+
+                                {% include "propriedades/includes/campo.html" with campo=form.nome only %}
+
+                            </div>
+
+                            <div class="col-12 col-md-4">
+
+                                {% include "propriedades/includes/campo.html" with campo=form.codigo only %}
+
+                                <div class="form-text">
+
+                                    Código interno opcional.
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- LOCALIZAÇÃO -->
+
+                        <h3 class="propriedade-secao-titulo">
+
+                            <i class="bi bi-map me-2"></i>
+
+                            Localização e área
+
+                        </h3>
+
+                        <div class="row g-3">
+
+                            <div class="col-12 col-md-6">
+
+                                {% include "propriedades/includes/campo.html" with campo=form.municipio only %}
+
+                            </div>
+
+                            <div class="col-12 col-md-6">
+
+                                {% include "propriedades/includes/campo.html" with campo=form.estado only %}
+
+                            </div>
+
+                            <div class="col-12 col-md-6">
+
+                                {% include "propriedades/includes/campo.html" with campo=form.area_hectares only %}
+
+                                <div class="form-text">
+
+                                    Informe a área total em hectares.
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="mt-4 small text-muted">
+
+                            <span class="text-danger">*</span>
+
+                            Campos obrigatórios.
+
+                        </div>
+
+                    </div>
+
+                    <!-- BOTÕES -->
+
+                    <div class="card-footer
+                                propriedade-form-footer">
+
+                        <div class="d-flex
+                                    justify-content-end
+                                    flex-wrap gap-2">
+
+                            {% if editando %}
+
+                                <a href="{% url 'propriedades:detalhe' propriedade.pk %}"
+                                   class="btn btn-outline-secondary">
+
+                                    Cancelar
+
+                                </a>
+
+                            {% else %}
+
+                                <a href="{% url 'propriedades:lista' %}"
+                                   class="btn btn-outline-secondary">
+
+                                    Cancelar
+
+                                </a>
+
+                            {% endif %}
+
+                            <button type="submit"
+                                    class="btn btn-success px-4">
+
+                                <i class="bi bi-check-lg me-1"></i>
+
+                                {% if editando %}
+
+                                    Salvar alterações
+
+                                {% else %}
+
+                                    Cadastrar propriedade
+
+                                {% endif %}
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <!-- PAINEL LATERAL -->
+
+        <div class="col-12 col-xl-3">
+
+            {% if editando %}
+
+                <div class="card mb-3">
+
+                    <div class="card-body">
+
+                        <h2 class="h6 fw-bold mb-3">
+
+                            Situação do cadastro
+
+                        </h2>
+
+                        {% if propriedade.ativa %}
+
+                            <span class="propriedade-status ativa">
+
+                                <i class="bi bi-check-circle-fill"></i>
+
+                                Ativa
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="propriedade-status inativa">
+
+                                <i class="bi bi-pause-circle-fill"></i>
+
+                                Inativa
+
+                            </span>
+
+                        {% endif %}
+
+                        <hr>
+
+                        <div class="small text-muted">
+
+                            Criado em
+
+                        </div>
+
+                        <div class="fw-semibold mb-3">
+
+                            {{ propriedade.criado_em|date:"d/m/Y H:i" }}
+
+                        </div>
+
+                        <div class="small text-muted">
+
+                            Última atualização
+
+                        </div>
+
+                        <div class="fw-semibold">
+
+                            {{ propriedade.atualizado_em|date:"d/m/Y H:i" }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+            <div class="card">
+
+                <div class="card-body">
+
+                    <div class="indicador-icone mb-3">
+
+                        <i class="bi bi-info-circle"></i>
+
+                    </div>
+
+                    <h2 class="h6 fw-bold">
+
+                        Orientações
+
+                    </h2>
+
+                    <ul class="propriedade-orientacoes">
+
+                        <li>
+                            Utilize o nome oficial da propriedade.
+                        </li>
+
+                        <li>
+                            O código interno deve ser único,
+                            quando informado.
+                        </li>
+
+                        <li>
+                            Informe o município e o estado
+                            corretamente.
+                        </li>
+
+                        <li>
+                            A área deve ser maior que zero,
+                            quando informada.
+                        </li>
+
+                        {% if not editando %}
+
+                            <li>
+                                A propriedade será cadastrada
+                                inicialmente como ativa.
+                            </li>
+
+                        {% endif %}
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
 
     </div>
 
