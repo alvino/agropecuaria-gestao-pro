@@ -1,0 +1,321 @@
+
+{% if ficha.pode_visualizar_pesagens %}
+
+<section class="card animal-form-card mb-4">
+
+    <div class="card-header">
+
+        <i class="bi bi-graph-up-arrow"></i>
+
+        Desenvolvimento ponderal
+
+    </div>
+
+    <div class="card-body">
+
+        {% with p=ficha.pesagens d=ficha.pesagens.desenvolvimento %}
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-6">
+
+                <div class="animal-ponderal-indicador">
+
+                    <span>GMD — último intervalo</span>
+
+                    <strong>
+
+                        {% if d.gmd_ultimo_intervalo is not None %}
+
+                            {{ d.gmd_ultimo_intervalo|floatformat:3 }}
+
+                            <small>kg/dia</small>
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-6">
+
+                <div class="animal-ponderal-indicador">
+
+                    <span>GMD acumulado</span>
+
+                    <strong>
+
+                        {% if d.gmd_acumulado is not None %}
+
+                            {{ d.gmd_acumulado|floatformat:3 }}
+
+                            <small>kg/dia</small>
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-6">
+
+                <div class="animal-ponderal-indicador">
+
+                    <span>Ganho acumulado</span>
+
+                    <strong>
+
+                        {% if d.ganho_acumulado is not None %}
+
+                            {{ d.ganho_acumulado|floatformat:2 }}
+
+                            <small>kg</small>
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-6">
+
+                <div class="animal-ponderal-indicador">
+
+                    <span>Variação percentual</span>
+
+                    <strong>
+
+                        {% if d.variacao_percentual is not None %}
+
+                            {{ d.variacao_percentual|floatformat:2 }}%
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% if p.origem == "ESTIMADO" %}
+
+        <div class="alert alert-warning">
+
+            <i class="bi bi-info-circle"></i>
+
+            O peso disponível é estimado pela
+            idade, sexo e tabela de UA.
+
+            O GMD depende de pelo menos
+            duas pesagens reais.
+
+        </div>
+
+        {% elif p.origem == "INDISPONIVEL" %}
+
+        <div class="alert alert-secondary">
+
+            Peso indisponível.
+
+            Não existem dados suficientes
+            para determinar o peso do animal.
+
+        </div>
+
+        {% endif %}
+
+        {% if p.dias_sem_pesagem is not None %}
+
+        <div class="small text-muted mb-3">
+
+            Última pesagem realizada há
+
+            {{ p.dias_sem_pesagem }}
+
+            dia(s).
+
+        </div>
+
+        {% endif %}
+
+        {% if d.grafico %}
+
+        <h6 class="mb-3">
+
+            Evolução do peso vivo
+
+        </h6>
+
+        <div class="animal-ponderal-grafico">
+
+            <canvas id="graficoDesenvolvimento"
+                    role="img"
+                    aria-label="Gráfico de evolução do peso vivo">
+
+            </canvas>
+
+        </div>
+
+        {{ d.grafico|json_script:"dadosDesenvolvimento" }}
+
+        <hr class="my-4">
+
+        <h6 class="mb-3">
+
+            Histórico de desenvolvimento
+
+        </h6>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Data</th>
+
+                        <th class="text-end">Peso (kg)</th>
+
+                        <th class="text-end">Dias</th>
+
+                        <th class="text-end">Ganho (kg)</th>
+
+                        <th class="text-end">GMD (kg/dia)</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for registro in d.historico %}
+
+                    <tr>
+
+                        <td>
+
+                            {{ registro.data|date:"d/m/Y" }}
+
+                        </td>
+
+                        <td class="text-end">
+
+                            {{ registro.peso_kg|floatformat:2 }}
+
+                        </td>
+
+                        <td class="text-end">
+
+                            {{ registro.dias|default_if_none:"—" }}
+
+                        </td>
+
+                        <td class="text-end
+                            {% if registro.variacao < 0 %}
+                                text-danger
+                            {% elif registro.variacao > 0 %}
+                                text-success
+                            {% endif %}">
+
+                            {% if registro.variacao is not None %}
+
+                                {{ registro.variacao|floatformat:2 }}
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+                        <td class="text-end
+                            {% if registro.gmd < 0 %}
+                                text-danger
+                            {% elif registro.gmd > 0 %}
+                                text-success
+                            {% endif %}">
+
+                            {% if registro.gmd is not None %}
+
+                                {{ registro.gmd|floatformat:3 }}
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="small text-muted">
+
+            Exibindo até 30 pesagens reais autorizadas.
+
+            Os indicadores acumulados consideram
+            todo o histórico real autorizado.
+
+        </div>
+
+        {% else %}
+
+        <div class="animal-lista-vazia">
+
+            <i class="bi bi-graph-up"></i>
+
+            <h5>Sem histórico de pesagens reais</h5>
+
+            <p>
+
+                Registre pesagens para acompanhar
+                o desenvolvimento do animal.
+
+            </p>
+
+        </div>
+
+        {% endif %}
+
+        {% endwith %}
+
+    </div>
+
+</section>
+
+{% endif %}
