@@ -1,0 +1,48 @@
+
+<div class="animal-form-campo
+            {% if campo.errors %}animal-campo-invalido{% endif %}">
+
+    <label for="{{ campo.id_for_label }}"
+           class="form-label">
+
+        {{ campo.label }}
+
+        {% if campo.field.required %}
+
+            <span class="text-danger">*</span>
+
+        {% endif %}
+
+    </label>
+
+    {{ campo }}
+
+    {% if descricao %}
+
+        <div class="form-text">
+            {{ descricao }}
+        </div>
+
+    {% endif %}
+
+    {% if campo.help_text %}
+
+        <div class="form-text">
+            {{ campo.help_text }}
+        </div>
+
+    {% endif %}
+
+    {% for erro in campo.errors %}
+
+        <div class="animal-form-erro">
+
+            <i class="bi bi-exclamation-circle"></i>
+
+            {{ erro }}
+
+        </div>
+
+    {% endfor %}
+
+</div>

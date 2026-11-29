@@ -1,0 +1,36 @@
+
+<div class="card animal-indicador h-100">
+
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between
+                    align-items-center">
+
+            <span class="animal-indicador-label">
+                {{ titulo }}
+            </span>
+
+            <div class="animal-indicador-icone
+                        {{ classe }}">
+
+                <i class="bi {{ icone }}"></i>
+
+            </div>
+
+        </div>
+
+        <div class="animal-indicador-valor">
+            {{ valor|default_if_none:"—" }}
+        </div>
+
+        {% if descricao %}
+
+        <div class="animal-indicador-descricao">
+            {{ descricao }}
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>

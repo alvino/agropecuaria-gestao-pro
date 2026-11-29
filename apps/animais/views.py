@@ -132,13 +132,16 @@ def lista_animais(request):
         request
     )
 
-    filtros = (
-        request.GET
-        if request.GET
-        else {
-            "situacao": Animal.Situacao.ATIVO,
-        }
-    )
+    # Copiar os parâmetros da requisição.
+    filtros = request.GET.copy()
+
+    # A paginação não é um filtro de animais.
+    filtros.pop("page", None)
+
+    # Aplicar situação padrão quando não informada.
+    if "situacao" not in filtros:
+
+        filtros["situacao"] = Animal.Situacao.ATIVO
 
     form = FiltroAnimaisForm(
         data=filtros,
@@ -171,24 +174,11 @@ def lista_animais(request):
         propriedade_id=propriedade_id,
     )
 
-    paginator = Paginator(
-        animais,
-        20,
-    )
+    paginator = Paginator(animais, 20)
 
     pagina = paginator.get_page(
         request.GET.get("page")
     )
-
-    parametros = request.GET.copy()
-
-    parametros.pop("page", None)
-
-    if not request.GET:
-
-        parametros["situacao"] = (
-            Animal.Situacao.ATIVO
-        )
 
     contexto = {
 
@@ -202,9 +192,7 @@ def lista_animais(request):
 
         "resumo": resumo,
 
-        "parametros_filtro": (
-            parametros.urlencode()
-        ),
+        "parametros_filtro": filtros.urlencode(),
 
         **obter_permissoes(
             request,
@@ -218,6 +206,7 @@ def lista_animais(request):
         "animais/lista.html",
         contexto,
     )
+
 
 
 # ==========================================
