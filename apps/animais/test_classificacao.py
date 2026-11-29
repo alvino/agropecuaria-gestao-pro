@@ -447,3 +447,4 @@ class RacaBovinaTests(TestCase):
         )
 
         self.assertFalse(racas.exists())
+
