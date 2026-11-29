@@ -1,0 +1,198 @@
+
+{% if pode_alterar_situacao %}
+
+<div class="modal fade"
+     id="modalSituacao{{ propriedade.pk }}"
+     tabindex="-1"
+     aria-labelledby="tituloSituacao{{ propriedade.pk }}"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content propriedade-modal">
+
+            <!-- CABEÇALHO -->
+
+            <div class="modal-header">
+
+                <h2 class="modal-title fs-5"
+                    id="tituloSituacao{{ propriedade.pk }}">
+
+                    {% if propriedade.ativa %}
+
+                        <i class="bi bi-exclamation-triangle
+                                  text-warning me-2"></i>
+
+                        Inativar propriedade
+
+                    {% else %}
+
+                        <i class="bi bi-check-circle
+                                  text-success me-2"></i>
+
+                        Reativar propriedade
+
+                    {% endif %}
+
+                </h2>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Fechar">
+                </button>
+
+            </div>
+
+            <!-- CONTEÚDO -->
+
+            <div class="modal-body">
+
+                <p>
+
+                    Deseja realmente
+
+                    {% if propriedade.ativa %}
+                        inativar
+                    {% else %}
+                        reativar
+                    {% endif %}
+
+                    esta propriedade?
+
+                </p>
+
+                <div class="propriedade-modal-identificacao">
+
+                    <div class="propriedade-avatar">
+
+                        <i class="bi bi-geo-alt"></i>
+
+                    </div>
+
+                    <div>
+
+                        <div class="fw-bold">
+
+                            {{ propriedade.nome }}
+
+                        </div>
+
+                        <small class="text-muted">
+
+                            {{ propriedade.municipio }}/{{ propriedade.estado }}
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+                {% if propriedade.ativa %}
+
+                    <div class="alert alert-warning mt-3 mb-0">
+
+                        <div class="fw-semibold mb-2">
+
+                            Consequências da inativação
+
+                        </div>
+
+                        <ul class="small mb-0 ps-3">
+
+                            <li>
+                                A propriedade ficará indisponível
+                                no seletor operacional.
+                            </li>
+
+                            <li>
+                                Os animais e lotes serão preservados.
+                            </li>
+
+                            <li>
+                                O histórico de pesagens será mantido.
+                            </li>
+
+                            <li>
+                                A propriedade poderá ser reativada
+                                posteriormente.
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="alert alert-success mt-3 mb-0">
+
+                        A propriedade voltará a ficar disponível
+                        para operações dos usuários autorizados.
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <!-- CONFIRMAÇÃO -->
+
+            {% if propriedade.ativa %}
+
+                <form method="post"
+                      action="{% url 'propriedades:inativar' propriedade.pk %}">
+
+            {% else %}
+
+                <form method="post"
+                      action="{% url 'propriedades:reativar' propriedade.pk %}">
+
+            {% endif %}
+
+                {% csrf_token %}
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+
+                        Cancelar
+
+                    </button>
+
+                    {% if propriedade.ativa %}
+
+                        <button type="submit"
+                                class="btn btn-danger">
+
+                            <i class="bi bi-pause-circle me-1"></i>
+
+                            Confirmar inativação
+
+                        </button>
+
+                    {% else %}
+
+                        <button type="submit"
+                                class="btn btn-success">
+
+                            <i class="bi bi-check-lg me-1"></i>
+
+                            Confirmar reativação
+
+                        </button>
+
+                    {% endif %}
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}

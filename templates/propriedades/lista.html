@@ -463,9 +463,9 @@
                             <div class="propriedade-acoes">
 
                                 <a href="{% url 'propriedades:detalhe' propriedade.pk %}"
-                                   class="btn btn-sm btn-outline-secondary"
-                                   title="Visualizar propriedade"
-                                   aria-label="Visualizar propriedade">
+                                class="btn btn-sm btn-outline-secondary"
+                                title="Visualizar propriedade"
+                                aria-label="Visualizar propriedade">
 
                                     <i class="bi bi-eye"></i>
 
@@ -474,9 +474,9 @@
                                 {% if pode_editar %}
 
                                     <a href="{% url 'propriedades:editar' propriedade.pk %}"
-                                       class="btn btn-sm btn-outline-success"
-                                       title="Editar propriedade"
-                                       aria-label="Editar propriedade">
+                                    class="btn btn-sm btn-outline-success"
+                                    title="Editar propriedade"
+                                    aria-label="Editar propriedade">
 
                                         <i class="bi bi-pencil-square"></i>
 
@@ -484,7 +484,10 @@
 
                                 {% endif %}
 
+                                {% include "propriedades/includes/situacao_botao.html" with classe_botao="btn-sm" exibir_texto=False %}
+
                             </div>
+
 
                         </td>
 
@@ -615,5 +618,15 @@
     </div>
 
 </div>
+
+{% if pode_alterar_situacao %}
+
+    {% for propriedade in propriedades %}
+
+        {% include "propriedades/includes/situacao_modal.html" %}
+
+    {% endfor %}
+
+{% endif %}
 
 {% endblock %}
