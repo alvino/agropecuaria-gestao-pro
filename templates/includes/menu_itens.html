@@ -1,44 +1,34 @@
+
 {% for item in itens %}
 
     {% if item.filhos %}
 
-        <a class="menu-link {% if item.ativo %}active{% endif %}"
+        <button type="button"
+                class="menu-link menu-grupo
+                       {% if item.ativo %}active{% endif %}"
+                data-bs-toggle="collapse"
+                data-bs-target="#{{ item.id }}"
+                aria-controls="{{ item.id }}"
+                aria-expanded="{% if item.ativo %}true{% else %}false{% endif %}">
 
-           data-bs-toggle="collapse"
+            {% if item.icone %}
+                <i class="bi {{ item.icone }}"></i>
+            {% endif %}
 
-           href="#{{ item.id }}"
+            <span>{{ item.titulo }}</span>
 
-           role="button"
+            <i class="bi bi-chevron-down
+                      menu-seta ms-auto"></i>
 
-           aria-controls="{{ item.id }}"
+        </button>
 
-           aria-expanded="{% if item.ativo %}true{% else %}false{% endif %}">
-
-            <i class="bi {{ item.icone }}"></i>
-
-            {{ item.titulo }}
-
-            <i class="bi bi-chevron-down ms-auto"></i>
-
-        </a>
-
-        <div class="collapse {% if item.ativo %}show{% endif %}"
-
+        <div class="collapse
+                    {% if item.ativo %}show{% endif %}"
              id="{{ item.id }}">
 
             <div class="submenu">
 
-                {% for filho in item.filhos %}
-
-                    <a href="{{ filho.href }}"
-
-                       class="{% if filho.ativo %}active{% endif %}">
-
-                        {{ filho.titulo }}
-
-                    </a>
-
-                {% endfor %}
+                {% include "includes/menu_itens.html" with itens=item.filhos only %}
 
             </div>
 
@@ -47,12 +37,17 @@
     {% else %}
 
         <a href="{{ item.href }}"
+           class="menu-link
+                  {% if item.ativo %}active{% endif %}"
+           {% if item.ativo %}
+               aria-current="page"
+           {% endif %}>
 
-           class="menu-link {% if item.ativo %}active{% endif %}">
+            {% if item.icone %}
+                <i class="bi {{ item.icone }}"></i>
+            {% endif %}
 
-            <i class="bi {{ item.icone }}"></i>
-
-            {{ item.titulo }}
+            <span>{{ item.titulo }}</span>
 
         </a>
 

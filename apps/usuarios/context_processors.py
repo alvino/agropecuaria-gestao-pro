@@ -1,8 +1,10 @@
+
 from django.urls import reverse, NoReverseMatch
 
 from .menu import (
     MENU_PRINCIPAL,
     MENU_ADMINISTRACAO,
+    MENU_CONTA,
 )
 
 from .permissions import (
@@ -14,29 +16,34 @@ from .permissions import (
 
 def menu_dinamico(request):
 
-    usuario = request.user
-
-    contexto = {
+    resultado = {
         "menu_principal": [],
         "menu_administracao": [],
+        "menu_conta": [],
+        "atalhos_dashboard": [],
     }
 
-    if not possui_vinculo_ativo(usuario):
+    usuario = request.user
 
-        return contexto
+    if not usuario.is_authenticated:
+        return resultado
+
+    if not usuario.is_active:
+        return resultado
 
     superusuario = usuario.is_superuser
-
-    contexto_ativo = getattr(
+    vinculo_ativo = possui_vinculo_ativo(usuario)
+    
+    contexto = getattr(
         request,
         "contexto_ativo",
         None,
     )
 
-    cliente = (
-        contexto_ativo.cliente
-        if contexto_ativo is not None
-        else None
+    cliente = getattr(
+        contexto,
+        "cliente",
+        None,
     )
 
     cliente_id = (
@@ -58,9 +65,21 @@ def menu_dinamico(request):
         cliente_id,
     )
 
+    resolver = getattr(
+        request,
+        "resolver_match",
+        None,
+    )
+
     rota_atual = (
-        request.resolver_match.view_name
-        if request.resolver_match
+        resolver.view_name
+        if resolver
+        else None
+    )
+
+    namespace_atual = (
+        resolver.namespace
+        if resolver
         else None
     )
 
@@ -70,10 +89,12 @@ def menu_dinamico(request):
             return False
 
         if item.get("somente_superusuario"):
-            return superusuario
+            if not superusuario:
+                return False
 
         if item.get("somente_admin"):
-            return administrador
+            if not administrador:
+                return False
 
         permissao = item.get("permissao")
 
@@ -82,20 +103,44 @@ def menu_dinamico(request):
             if cliente_id is None:
                 return False
 
-            return (
-                superusuario
-                or permissao in permissoes
-            )
+            if not superusuario:
+                if permissao not in permissoes:
+                    return False
 
         if cliente_id is None:
 
-            return item.get("url") == "dashboard"
+            return (
+                item.get("somente_autenticado", False)
+                or (
+                    item.get("somente_superusuario", False)
+                    and superusuario
+                )
+                or item.get("url") == "dashboard"
+            )
 
         return True
 
+    def verificar_item_ativo(item):
+
+        if item.get("url") == rota_atual:
+            return True
+
+        if rota_atual in item.get(
+            "rotas_ativas",
+            (),
+        ):
+            return True
+
+        namespace = item.get("namespace")
+
+        if namespace:
+            return namespace == namespace_atual
+
+        return False
+
     def montar_menu(itens):
 
-        resultado = []
+        menu = []
 
         for item in itens:
 
@@ -128,29 +173,68 @@ def menu_dinamico(request):
                     continue
 
                 try:
-
                     novo_item["href"] = reverse(
                         nome_url
                     )
 
                 except NoReverseMatch:
-
                     continue
 
                 novo_item["ativo"] = (
-                    nome_url == rota_atual
+                    verificar_item_ativo(item)
                 )
 
-            resultado.append(novo_item)
+            menu.append(novo_item)
 
-        return resultado
+        return menu
 
-    contexto["menu_principal"] = montar_menu(
-        MENU_PRINCIPAL
+    def extrair_atalhos(itens):
+
+        atalhos = []
+
+        for item in itens:
+
+            if item.get("filhos"):
+
+                atalhos.extend(
+                    extrair_atalhos(
+                        item["filhos"]
+                    )
+                )
+
+            elif item.get("atalho"):
+
+                atalhos.append(item)
+
+        return atalhos
+
+    
+    # Menus operacionais disponíveis somente
+    # para usuários com vínculo ativo.
+
+    if vinculo_ativo:
+
+        resultado["menu_principal"] = montar_menu(
+            MENU_PRINCIPAL
+        )
+
+        resultado["menu_administracao"] = montar_menu(
+            MENU_ADMINISTRACAO
+        )
+
+    # O usuário autenticado pode acessar
+    # sua própria conta mesmo sem vínculo ativo.
+
+    resultado["menu_conta"] = montar_menu(
+        MENU_CONTA
     )
 
-    contexto["menu_administracao"] = montar_menu(
-        MENU_ADMINISTRACAO
+    # Atalhos derivados dos menus autorizados.
+
+    resultado["atalhos_dashboard"] = extrair_atalhos(
+        resultado["menu_principal"]
+        + resultado["menu_administracao"]
     )
 
-    return contexto
+    return resultado
+

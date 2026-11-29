@@ -251,3 +251,124 @@ body {
     }
 
 }
+
+
+/* ==========================================
+   NAVEGAÇÃO E MENU LATERAL
+   ========================================== */
+
+.sidebar-contexto {
+    margin: 12px;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.sistema-sidebar {
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.sistema-sidebar .menu-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.sistema-sidebar .menu-link i {
+    flex-shrink: 0;
+}
+
+.sistema-sidebar .menu-grupo {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+
+.sistema-sidebar .menu-link:hover,
+.sistema-sidebar .menu-link.active {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.sistema-sidebar .menu-link:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: -2px;
+}
+
+.sistema-sidebar .submenu {
+    padding-left: 16px;
+}
+
+.sistema-sidebar .submenu .menu-link {
+    font-size: 0.88rem;
+}
+
+.sistema-sidebar .menu-seta {
+    font-size: 0.75rem;
+    transition: transform 0.2s ease;
+}
+
+.sistema-sidebar
+.menu-grupo[aria-expanded="true"]
+.menu-seta {
+    transform: rotate(180deg);
+}
+
+
+/* ==========================================
+   ATALHOS DO DASHBOARD
+   ========================================== */
+
+.dashboard-atalho {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    min-height: 85px;
+    height: 100%;
+    background: #ffffff;
+    color: #24352b;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.dashboard-atalho:hover {
+    color: #198754;
+    border-color: #198754;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+}
+
+.dashboard-atalho-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background-color: #e8f5ed;
+    color: #198754;
+    font-size: 1.4rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .sistema-sidebar .menu-link,
+    .sistema-sidebar .menu-seta,
+    .dashboard-atalho {
+        transition: none;
+    }
+
+}

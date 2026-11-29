@@ -1,0 +1,55 @@
+
+{% if atalhos_dashboard %}
+
+<section class="mb-4"
+         aria-labelledby="tituloAtalhos">
+
+    <h5 class="fw-semibold mb-3"
+        id="tituloAtalhos">
+
+        <i class="bi bi-lightning-charge me-1"></i>
+        Acesso rápido
+
+    </h5>
+
+    <div class="row g-3">
+
+        {% for atalho in atalhos_dashboard %}
+
+            <div class="col-xl-3 col-md-6">
+
+                <a href="{{ atalho.href }}"
+                   class="dashboard-atalho">
+
+                    <div class="dashboard-atalho-icone">
+
+                        <i class="bi {{ atalho.icone|default:'bi-arrow-right-circle' }}"></i>
+
+                    </div>
+
+                    <div class="flex-grow-1">
+
+                        <div class="fw-semibold">
+                            {{ atalho.titulo }}
+                        </div>
+
+                        <div class="small text-muted">
+                            Acessar módulo
+                        </div>
+
+                    </div>
+
+                    <i class="bi bi-chevron-right
+                              text-muted"></i>
+
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endif %}
