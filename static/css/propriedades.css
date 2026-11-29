@@ -165,3 +165,149 @@
     }
 
 }
+
+
+/* ==========================================
+   CADASTRO E EDIÇÃO DE PROPRIEDADES
+   ========================================== */
+
+.propriedade-formulario {
+    width: 100%;
+}
+
+.propriedade-form-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e0e7e3;
+    border-radius: 10px 10px 0 0 !important;
+    padding: 18px 22px;
+}
+
+.propriedade-form-header h2 {
+    color: #173e30;
+}
+
+.propriedade-cliente {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background-color: #edf5ef;
+    color: #345c48;
+    border: 1px solid #dcebe0;
+    border-radius: 8px;
+    padding: 14px 16px;
+}
+
+.propriedade-cliente > i {
+    font-size: 1.6rem;
+    color: #198754;
+}
+
+.propriedade-cliente small {
+    font-size: 0.78rem;
+}
+
+.propriedade-secao-titulo {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #173e30;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #e5ebe7;
+}
+
+.propriedade-secao-titulo i {
+    color: #198754;
+}
+
+.propriedade-formulario .form-label {
+    font-weight: 600;
+    color: #45584e;
+    margin-bottom: 7px;
+}
+
+.propriedade-formulario .form-control,
+.propriedade-formulario .form-select {
+    min-height: 43px;
+    font-size: 0.92rem;
+    border-radius: 7px;
+}
+
+.propriedade-formulario .form-text {
+    font-size: 0.78rem;
+    color: #68796f;
+    margin-top: 6px;
+}
+
+/* VALIDAÇÕES */
+
+.campo-invalido .form-control,
+.campo-invalido .form-select {
+    border-color: #dc3545;
+}
+
+.campo-invalido .form-control:focus,
+.campo-invalido .form-select:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem
+                rgba(220, 53, 69, 0.12);
+}
+
+.mensagem-campo-invalido {
+    color: #b02a37;
+    font-size: 0.8rem;
+    margin-top: 7px;
+}
+
+/* RODAPÉ DO FORMULÁRIO */
+
+.propriedade-form-footer {
+    padding: 18px 22px;
+    background-color: #fafcfb;
+    border-top: 1px solid #e0e7e3;
+    border-radius: 0 0 10px 10px !important;
+}
+
+.propriedade-form-footer .btn {
+    min-height: 40px;
+}
+
+/* ORIENTAÇÕES */
+
+.propriedade-orientacoes {
+    padding-left: 18px;
+    margin-bottom: 0;
+    font-size: 0.85rem;
+    color: #68796f;
+    line-height: 1.65;
+}
+
+.propriedade-orientacoes li {
+    margin-bottom: 10px;
+}
+
+.propriedade-orientacoes li:last-child {
+    margin-bottom: 0;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 576px) {
+
+    .propriedade-form-header {
+        padding: 15px;
+    }
+
+    .propriedade-form-footer {
+        padding: 15px;
+    }
+
+    .propriedade-form-footer .btn {
+        width: 100%;
+    }
+
+    .propriedade-cliente {
+        padding: 12px;
+    }
+
+}
+
