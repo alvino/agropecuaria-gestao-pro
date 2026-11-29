@@ -1,0 +1,101 @@
+
+<div class="animal-paginacao">
+
+    <div class="text-muted small">
+
+        {% if pagina.paginator.count %}
+
+            Exibindo {{ pagina.start_index }}
+            a {{ pagina.end_index }}
+            de {{ pagina.paginator.count }} registros.
+
+        {% else %}
+
+            Nenhum registro encontrado.
+
+        {% endif %}
+
+    </div>
+
+    {% if pagina.paginator.num_pages > 1 %}
+
+    <nav aria-label="Paginação de animais">
+
+        <ul class="pagination pagination-sm mb-0">
+
+            {% if pagina.has_previous %}
+
+            <li class="page-item">
+
+                <a class="page-link"
+                   href="?{{ parametros_filtro }}&amp;page=1"
+                   aria-label="Primeira página">
+
+                    <i class="bi bi-chevron-double-left"></i>
+
+                </a>
+
+            </li>
+
+            <li class="page-item">
+
+                <a class="page-link"
+                   href="?{{ parametros_filtro }}&amp;page={{ pagina.previous_page_number }}"
+                   aria-label="Página anterior">
+
+                    <i class="bi bi-chevron-left"></i>
+
+                </a>
+
+            </li>
+
+            {% endif %}
+
+            <li class="page-item active"
+                aria-current="page">
+
+                <span class="page-link">
+
+                    {{ pagina.number }}
+                    de
+                    {{ pagina.paginator.num_pages }}
+
+                </span>
+
+            </li>
+
+            {% if pagina.has_next %}
+
+            <li class="page-item">
+
+                <a class="page-link"
+                   href="?{{ parametros_filtro }}&amp;page={{ pagina.next_page_number }}"
+                   aria-label="Próxima página">
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+            </li>
+
+            <li class="page-item">
+
+                <a class="page-link"
+                   href="?{{ parametros_filtro }}&amp;page={{ pagina.paginator.num_pages }}"
+                   aria-label="Última página">
+
+                    <i class="bi bi-chevron-double-right"></i>
+
+                </a>
+
+            </li>
+
+            {% endif %}
+
+        </ul>
+
+    </nav>
+
+    {% endif %}
+
+</div>
