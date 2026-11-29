@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% load static %}
@@ -6,6 +7,7 @@
     Dashboard | AgroPecuária Gestão Pro
 {% endblock %}
 
+
 {% block extra_css %}
 
 <link rel="stylesheet"
@@ -13,9 +15,14 @@
 
 {% endblock %}
 
+
 {% block content %}
 
 <div class="container-fluid">
+
+    <!-- ==========================================
+         CABEÇALHO
+         ========================================== -->
 
     <div class="mb-4">
 
@@ -35,54 +42,58 @@
     </div>
 
 
-<div class="dashboard-contexto mb-4">
+    <!-- ==========================================
+         CONTEXTO OPERACIONAL
+         ========================================== -->
 
-    <div class="d-flex align-items-center
-                flex-wrap gap-3">
+    <div class="dashboard-contexto mb-4">
 
-        <div class="dashboard-indicador-icone">
+        <div class="d-flex align-items-center
+                    flex-wrap gap-3">
 
-            <i class="bi bi-building"></i>
+            <div class="dashboard-indicador-icone">
 
-        </div>
-
-        <div>
-
-            <small class="text-muted">
-                Cliente ativo
-            </small>
-
-            <div class="fw-bold">
-
-                {{ cliente.nome|default:"Nenhum cliente selecionado" }}
+                <i class="bi bi-building"></i>
 
             </div>
 
-        </div>
+            <div>
 
-        <div class="ms-md-4">
+                <small class="text-muted">
+                    Cliente ativo
+                </small>
 
-            <small class="text-muted">
+                <div class="fw-bold">
 
-                Contexto operacional
+                    {{ cliente.nome|default:"Nenhum cliente selecionado" }}
 
-            </small>
+                </div>
 
-            <div class="fw-semibold">
+            </div>
 
-                {% if propriedade_selecionada %}
+            <div class="ms-md-4">
 
-                    {{ propriedade_selecionada.nome }}
+                <small class="text-muted">
+                    Contexto operacional
+                </small>
 
-                {% elif possui_propriedades %}
+                <div class="fw-semibold">
 
-                    Todas as propriedades autorizadas
+                    {% if propriedade_selecionada %}
 
-                {% else %}
+                        {{ propriedade_selecionada.nome }}
 
-                    Nenhuma propriedade operacional
+                    {% elif possui_propriedades %}
 
-                {% endif %}
+                        Todas as propriedades autorizadas
+
+                    {% else %}
+
+                        Nenhuma propriedade operacional
+
+                    {% endif %}
+
+                </div>
 
             </div>
 
@@ -90,9 +101,12 @@
 
     </div>
 
-</div>
 
-{% if not possui_propriedades %}
+    <!-- ==========================================
+         ALERTA DE PROPRIEDADES
+         ========================================== -->
+
+    {% if not possui_propriedades %}
 
     <div class="alert alert-warning">
 
@@ -103,11 +117,19 @@
 
     </div>
 
-{% endif %}
+    {% endif %}
+
+
+    <!-- ==========================================
+         ATALHOS DINÂMICOS
+         ========================================== -->
 
     {% include "dashboard/includes/atalhos.html" %}
 
-    <!-- FILTRO DE PROPRIEDADE -->
+
+    <!-- ==========================================
+         FILTRO DE PROPRIEDADES
+         ========================================== -->
 
     <div class="card mb-4">
 
@@ -115,25 +137,30 @@
 
             <form method="get">
 
-                <div class="row align-items-end">
+                <div class="row g-3 align-items-end">
 
                     <div class="col-md-8">
 
-                        <label class="form-label">
+                        <label for="filtroPropriedade"
+                               class="form-label">
+
                             Propriedade
+
                         </label>
 
                         <select name="propriedade"
+                                id="filtroPropriedade"
                                 class="form-select">
 
                             <option value="">
-                                 Todas do contexto operacional
+
+                                Todas do contexto operacional
+
                             </option>
 
                             {% for propriedade in propriedades %}
 
                             <option value="{{ propriedade.pk }}"
-
                                 {% if propriedade.pk == propriedade_selecionada.pk %}
                                     selected
                                 {% endif %}>
@@ -148,23 +175,27 @@
 
                     </div>
 
-                    <div class="col-md-4 mt-2">
+                    <div class="col-md-4">
 
-                        <button type="submit"
-                                class="btn btn-success">
+                        <div class="d-flex flex-wrap gap-2">
 
-                            <i class="bi bi-funnel"></i>
+                            <button type="submit"
+                                    class="btn btn-success">
 
-                            Filtrar
+                                <i class="bi bi-funnel"></i>
 
-                        </button>
+                                Filtrar
 
-                        <a href="{% url 'dashboard' %}"
-                           class="btn btn-outline-secondary">
+                            </button>
 
-                            Limpar
+                            <a href="{% url 'dashboard' %}"
+                               class="btn btn-outline-secondary">
 
-                        </a>
+                                Limpar
+
+                            </a>
+
+                        </div>
 
                     </div>
 
@@ -176,186 +207,332 @@
 
     </div>
 
-    <!-- INDICADORES PRINCIPAIS -->
 
-<div class="row g-3 mb-4">
+    <!-- ==========================================
+         RESUMO DO REBANHO
+         ========================================== -->
 
-    <div class="col-6 col-xl-3">
+    {% if indicadores.pode_visualizar_animais %}
 
-        {% include "dashboard/includes/indicador.html" with titulo="Propriedades" valor=indicadores.total_propriedades icone="bi-geo-alt" descricao="Propriedades operacionais" only %}
+        {% include "dashboard/includes/resumo_rebanho.html" %}
 
-    </div>
+    {% endif %}
 
-    <div class="col-6 col-xl-3">
 
-        {% include "dashboard/includes/indicador.html" with titulo="Área total cadastrada" valor=indicadores.area_total_propriedades|floatformat:"2g" unidade="ha" icone="bi-map" descricao="Área das propriedades selecionadas" only %}
+    <!-- ==========================================
+         INDICADORES PRINCIPAIS
+         ========================================== -->
 
-    </div>
+    <div class="row g-3 mb-4">
 
-    <div class="col-6 col-xl-3">
 
-        {% include "dashboard/includes/indicador.html" with titulo="Animais ativos" valor=indicadores.total_animais icone="bi-database" descricao="Rebanho atual" only %}
+        <!-- PROPRIEDADES -->
 
-    </div>
+        <div class="col-6 col-xl-3">
 
-    <div class="col-6 col-xl-3">
+            {% include "dashboard/includes/indicador.html" with titulo="Propriedades" valor=indicadores.total_propriedades icone="bi-geo-alt" descricao="Propriedades operacionais" only %}
 
-        {% include "dashboard/includes/indicador.html" with titulo="Lotes ativos" valor=indicadores.total_lotes icone="bi-collection" descricao="Lotes em operação" only %}
+        </div>
 
-    </div>
 
-    <div class="col-6 col-xl-3">
+        <!-- ÁREA TOTAL -->
 
-        {% include "dashboard/includes/indicador.html" with titulo="Machos" valor=indicadores.total_machos icone="bi-gender-male" descricao="Animais ativos" only %}
+        <div class="col-6 col-xl-3">
 
-    </div>
+            {% include "dashboard/includes/indicador.html" with titulo="Área total cadastrada" valor=indicadores.area_total_propriedades|floatformat:"2g" unidade="ha" icone="bi-map" descricao="Área das propriedades selecionadas" only %}
 
-    <div class="col-6 col-xl-3">
+        </div>
 
-        {% include "dashboard/includes/indicador.html" with titulo="Fêmeas" valor=indicadores.total_femeas icone="bi-gender-female" descricao="Animais ativos" only %}
 
-    </div>
+        <!-- INDICADORES DE ANIMAIS -->
 
-    <div class="col-6 col-xl-3">
+        {% if indicadores.pode_visualizar_animais %}
 
-        {% include "dashboard/includes/indicador.html" with titulo="Unidade Animal" valor=indicadores.total_ua|floatformat:"3g" unidade="UA" icone="bi-calculator" descricao="Peso real ou estimado" only %}
+        <div class="col-6 col-xl-3">
 
-    </div>
+            {% include "dashboard/includes/indicador.html" with titulo="Animais ativos" valor=indicadores.total_animais icone="bi-database" descricao="Rebanho atual" only %}
 
-    <div class="col-6 col-xl-3">
+        </div>
 
-        {% include "dashboard/includes/indicador.html" with titulo="Peso total" valor=indicadores.peso_total|floatformat:"2g" unidade="kg" icone="bi-speedometer" descricao="Peso disponível do rebanho" only %}
+        <div class="col-6 col-xl-3">
 
-    </div>
+            {% include "dashboard/includes/indicador.html" with titulo="Machos" valor=indicadores.total_machos icone="bi-gender-male" descricao="Animais ativos" only %}
 
-    <div class="col-6 col-xl-3">
+        </div>
 
-        {% if indicadores.peso_medio is not None %}
+        <div class="col-6 col-xl-3">
 
-            {% include "dashboard/includes/indicador.html" with titulo="Peso médio" valor=indicadores.peso_medio|floatformat:"2g" unidade="kg" icone="bi-activity" descricao="Animais com peso disponível" only %}
+            {% include "dashboard/includes/indicador.html" with titulo="Fêmeas" valor=indicadores.total_femeas icone="bi-gender-female" descricao="Animais ativos" only %}
 
-        {% else %}
+        </div>
 
-            {% include "dashboard/includes/indicador.html" with titulo="Peso médio" valor=None icone="bi-activity" descricao="Peso indisponível" only %}
+        {% endif %}
+
+
+        <!-- INDICADORES DE LOTES -->
+
+        {% if indicadores.pode_visualizar_lotes %}
+
+        <div class="col-6 col-xl-3">
+
+            {% include "dashboard/includes/indicador.html" with titulo="Lotes ativos" valor=indicadores.total_lotes icone="bi-collection" descricao="Lotes em operação" only %}
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- ======================================
+             INDICADORES DE PESO E PESAGENS
+             ====================================== -->
+
+        {% if indicadores.pode_visualizar_pesagens %}
+
+
+        <!-- UNIDADE ANIMAL -->
+
+        <div class="col-6 col-xl-3">
+
+            {% if indicadores.animais_com_peso %}
+
+                {% include "dashboard/includes/indicador.html" with titulo="Unidade Animal" valor=indicadores.total_ua|floatformat:"3g" unidade="UA" icone="bi-calculator" descricao="Peso real ou estimado" only %}
+
+            {% else %}
+
+                {% include "dashboard/includes/indicador.html" with titulo="Unidade Animal" valor=None icone="bi-calculator" descricao="Peso indisponível" only %}
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- PESO TOTAL -->
+
+        <div class="col-6 col-xl-3">
+
+            {% if indicadores.animais_com_peso %}
+
+                {% include "dashboard/includes/indicador.html" with titulo="Peso total" valor=indicadores.peso_total|floatformat:"2g" unidade="kg" icone="bi-speedometer" descricao="Peso disponível do rebanho" only %}
+
+            {% else %}
+
+                {% include "dashboard/includes/indicador.html" with titulo="Peso total" valor=None icone="bi-speedometer" descricao="Peso indisponível" only %}
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- PESO MÉDIO -->
+
+        <div class="col-6 col-xl-3">
+
+            {% if indicadores.peso_medio is not None %}
+
+                {% include "dashboard/includes/indicador.html" with titulo="Peso médio" valor=indicadores.peso_medio|floatformat:"2g" unidade="kg" icone="bi-activity" descricao="Animais com peso disponível" only %}
+
+            {% else %}
+
+                {% include "dashboard/includes/indicador.html" with titulo="Peso médio" valor=None icone="bi-activity" descricao="Peso indisponível" only %}
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- PESAGENS NO MÊS -->
+
+        <div class="col-6 col-xl-3">
+
+            {% include "dashboard/includes/indicador.html" with titulo="Pesagens no mês" valor=indicadores.pesagens_mes icone="bi-calendar-check" descricao="Mês atual" only %}
+
+        </div>
+
+
+        <!-- ANIMAIS COM PESO REAL -->
+
+        <div class="col-6 col-xl-3">
+
+            {% include "dashboard/includes/indicador.html" with titulo="Peso real" valor=indicadores.animais_peso_real icone="bi-check-circle" descricao="Animais com pesagem" only %}
+
+        </div>
+
+
+        <!-- ANIMAIS COM PESO ESTIMADO -->
+
+        <div class="col-6 col-xl-3">
+
+            {% include "dashboard/includes/indicador.html" with titulo="Peso estimado" valor=indicadores.animais_peso_estimado icone="bi-calculator" descricao="Estimativa por idade e sexo" only %}
+
+        </div>
+
+
+        <!-- ANIMAIS SEM PESO -->
+
+        <div class="col-6 col-xl-3">
+
+            {% include "dashboard/includes/indicador.html" with titulo="Sem peso disponível" valor=indicadores.animais_sem_peso icone="bi-exclamation-triangle" descricao="Animais sem peso real ou estimado" only %}
+
+        </div>
 
         {% endif %}
 
     </div>
 
-    <div class="col-6 col-xl-3">
 
-        {% include "dashboard/includes/indicador.html" with titulo="Pesagens no mês" valor=indicadores.pesagens_mes icone="bi-calendar-check" descricao="Mês atual" only %}
+    <!-- ==========================================
+         ALERTA DE ÁREA INDISPONÍVEL
+         ========================================== -->
 
-    </div>
-
-    <div class="col-6 col-xl-3">
-
-        {% include "dashboard/includes/indicador.html" with titulo="Peso real" valor=indicadores.animais_peso_real icone="bi-check-circle" descricao="Animais com pesagem" only %}
-
-    </div>
-
-    <div class="col-6 col-xl-3">
-
-        {% include "dashboard/includes/indicador.html" with titulo="Peso estimado" valor=indicadores.animais_peso_estimado icone="bi-calculator" descricao="Estimativa por idade e sexo" only %}
-
-    </div>
-
-</div>
-
-{% if indicadores.propriedades_sem_area %}
+    {% if indicadores.propriedades_sem_area %}
 
     <div class="alert alert-warning">
 
         <i class="bi bi-exclamation-triangle me-2"></i>
 
         Existem {{ indicadores.propriedades_sem_area }}
+
         propriedades sem área informada.
 
         A área total cadastrada pode estar incompleta.
 
     </div>
 
-{% endif %}
+    {% endif %}
 
 
-    <!-- ALERTA DE PESO INDISPONÍVEL -->
+    <!-- ==========================================
+         ALERTA DE PESO INDISPONÍVEL
+         ========================================== -->
 
-    {% if indicadores.animais_sem_peso %}
+    {% if indicadores.pode_visualizar_pesagens %}
 
-    <div class="alert alert-warning">
+        {% if indicadores.animais_sem_peso %}
 
-        <i class="bi bi-exclamation-triangle"></i>
+        <div class="alert alert-warning">
 
-        Existem {{ indicadores.animais_sem_peso }}
-        animais sem peso real ou estimado disponível.
+            <i class="bi bi-exclamation-triangle me-2"></i>
 
-        Os totais de peso e UA são parciais.
+            Existem {{ indicadores.animais_sem_peso }}
+
+            animais sem peso real ou estimado disponível.
+
+            Os totais de peso e UA são parciais.
+
+        </div>
+
+        {% endif %}
+
+    {% endif %}
+
+
+    <!-- ==========================================
+         GRÁFICOS GERENCIAIS
+         ========================================== -->
+
+    {% if indicadores.pode_visualizar_animais %}
+
+    <div class="row g-3 mb-4">
+
+
+        <!-- GRÁFICO DE SEXO -->
+
+        <div class="col-lg-6">
+
+            <div class="card h-100">
+
+                <div class="card-header bg-white">
+
+                    <strong>
+
+                        Composição do rebanho
+
+                    </strong>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="dashboard-chart">
+
+                        <canvas id="graficoSexo"
+                                role="img"
+                                aria-label="Composição do rebanho por sexo">
+                        </canvas>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- GRÁFICO DE ORIGEM DO PESO -->
+
+        {% if indicadores.pode_visualizar_pesagens %}
+
+        <div class="col-lg-6">
+
+            <div class="card h-100">
+
+                <div class="card-header bg-white">
+
+                    <strong>
+
+                        Origem do peso dos animais
+
+                    </strong>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="dashboard-chart">
+
+                        <canvas id="graficoPeso"
+                                role="img"
+                                aria-label="Distribuição da origem dos pesos">
+                        </canvas>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endif %}
 
     </div>
 
     {% endif %}
 
-    <!-- GRÁFICOS -->
 
-    <div class="row g-3 mb-4">
+    <!-- ==========================================
+         SEÇÕES RESTRITAS DE PESAGENS
+         ========================================== -->
 
-        <div class="col-lg-6">
+    {% if indicadores.pode_visualizar_pesagens %}
 
-            <div class="card h-100">
 
-                <div class="card-header bg-white">
-
-                    Composição do rebanho
-
-                </div>
-
-                <div class="card-body">
-
-                    <div class="dashboard-chart">
-
-                        <canvas id="graficoSexo"></canvas>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="col-lg-6">
-
-            <div class="card h-100">
-
-                <div class="card-header bg-white">
-
-                    Origem do peso dos animais
-
-                </div>
-
-                <div class="card-body">
-
-                    <div class="dashboard-chart">
-
-                        <canvas id="graficoPeso"></canvas>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <!-- RESUMO DOS PESOS -->
+    <!-- ==========================================
+         RESUMO DOS PESOS
+         ========================================== -->
 
     <div class="card mb-4">
 
         <div class="card-header bg-white">
 
-            Resumo de pesos do rebanho
+            <strong>
+
+                <i class="bi bi-calculator me-1"></i>
+
+                Resumo de pesos do rebanho
+
+            </strong>
 
         </div>
 
@@ -368,9 +545,13 @@
                     <thead>
 
                         <tr>
+
                             <th>Origem</th>
+
                             <th>Animais</th>
+
                             <th>Peso acumulado</th>
+
                         </tr>
 
                     </thead>
@@ -379,57 +560,114 @@
 
                         <tr>
 
-                            <td>Peso real</td>
+                            <td>
+
+                                <span class="badge bg-success">
+
+                                    Peso real
+
+                                </span>
+
+                            </td>
 
                             <td>
+
                                 {{ indicadores.animais_peso_real }}
+
                             </td>
 
                             <td>
+
                                 {{ indicadores.peso_real_total|floatformat:"2g" }}
+
                                 kg
+
                             </td>
 
                         </tr>
 
                         <tr>
 
-                            <td>Peso estimado</td>
+                            <td>
+
+                                <span class="badge bg-warning text-dark">
+
+                                    Peso estimado
+
+                                </span>
+
+                            </td>
 
                             <td>
+
                                 {{ indicadores.animais_peso_estimado }}
+
                             </td>
 
                             <td>
+
                                 {{ indicadores.peso_estimado_total|floatformat:"2g" }}
+
                                 kg
+
                             </td>
 
                         </tr>
 
                         <tr>
 
-                            <td>Peso indisponível</td>
-
                             <td>
-                                {{ indicadores.animais_sem_peso }}
+
+                                <span class="badge bg-secondary">
+
+                                    Peso indisponível
+
+                                </span>
+
                             </td>
 
-                            <td>—</td>
+                            <td>
+
+                                {{ indicadores.animais_sem_peso }}
+
+                            </td>
+
+                            <td>
+
+                                —
+
+                            </td>
 
                         </tr>
 
                         <tr class="fw-bold">
 
-                            <td>Total</td>
-
                             <td>
-                                {{ indicadores.total_animais }}
+
+                                Total
+
                             </td>
 
                             <td>
-                                {{ indicadores.peso_total|floatformat:"2g" }}
-                                kg
+
+                                {{ indicadores.total_animais }}
+
+                            </td>
+
+                            <td>
+
+                                {% if indicadores.animais_com_peso %}
+
+                                    {{ indicadores.peso_total|floatformat:"2g" }}
+
+                                    kg
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
                             </td>
 
                         </tr>
@@ -440,27 +678,44 @@
 
             </div>
 
+            <div class="small text-muted">
+
+                O peso médio considera somente os animais
+
+                com peso real ou estimado disponível.
+
+            </div>
+
         </div>
 
     </div>
 
-    <!-- ÚLTIMAS PESAGENS -->
+
+    <!-- ==========================================
+         ÚLTIMAS PESAGENS
+         ========================================== -->
 
     <div class="card mb-4">
 
         <div class="card-header bg-white">
 
             <div class="d-flex justify-content-between
-                        align-items-center">
+                        align-items-center flex-wrap gap-2">
 
                 <strong>
+
+                    <i class="bi bi-clock-history me-1"></i>
+
                     Últimas pesagens
+
                 </strong>
 
                 <a href="{% url 'pesagens:lista' %}"
                    class="btn btn-sm btn-outline-success">
 
                     Ver todas
+
+                    <i class="bi bi-arrow-right"></i>
 
                 </a>
 
@@ -477,11 +732,17 @@
                     <thead>
 
                         <tr>
+
                             <th>Data</th>
+
                             <th>Animal</th>
+
                             <th>Propriedade</th>
+
                             <th>Peso</th>
+
                             <th>Responsável</th>
+
                         </tr>
 
                     </thead>
@@ -493,24 +754,39 @@
                         <tr>
 
                             <td>
+
                                 {{ pesagem.data|date:"d/m/Y" }}
+
                             </td>
 
                             <td>
+
                                 {{ pesagem.animal.identificacao }}
+
                             </td>
 
                             <td>
+
                                 {{ pesagem.propriedade.nome }}
+
                             </td>
 
                             <td>
-                                {{ pesagem.peso_kg|floatformat:"2g" }}
-                                kg
+
+                                <strong>
+
+                                    {{ pesagem.peso_kg|floatformat:"2g" }}
+
+                                    kg
+
+                                </strong>
+
                             </td>
 
                             <td>
+
                                 {{ pesagem.responsavel|default:"—" }}
+
                             </td>
 
                         </tr>
@@ -520,7 +796,9 @@
                         <tr>
 
                             <td colspan="5"
-                                class="text-center text-muted">
+                                class="text-center text-muted py-4">
+
+                                <i class="bi bi-inbox fs-4 d-block mb-2"></i>
 
                                 Nenhuma pesagem registrada.
 
@@ -540,25 +818,51 @@
 
     </div>
 
+    {% endif %}
+
 </div>
 
-{{ indicadores.total_machos|json_script:"total-machos" }}
-{{ indicadores.total_femeas|json_script:"total-femeas" }}
-{{ indicadores.total_outros|json_script:"total-outros" }}
 
-{{ indicadores.animais_peso_real|json_script:"peso-real" }}
-{{ indicadores.animais_peso_estimado|json_script:"peso-estimado" }}
-{{ indicadores.animais_sem_peso|json_script:"sem-peso" }}
+<!-- ==========================================
+     DADOS JSON DOS GRÁFICOS DE ANIMAIS
+     ========================================== -->
+
+{% if indicadores.pode_visualizar_animais %}
+
+    {{ indicadores.total_machos|json_script:"total-machos" }}
+
+    {{ indicadores.total_femeas|json_script:"total-femeas" }}
+
+    {{ indicadores.total_outros|json_script:"total-outros" }}
+
+{% endif %}
+
+
+<!-- ==========================================
+     DADOS JSON RESTRITOS DE PESAGENS
+     ========================================== -->
+
+{% if indicadores.pode_visualizar_pesagens %}
+
+    {{ indicadores.animais_peso_real|json_script:"peso-real" }}
+
+    {{ indicadores.animais_peso_estimado|json_script:"peso-estimado" }}
+
+    {{ indicadores.animais_sem_peso|json_script:"sem-peso" }}
+
+{% endif %}
 
 {% endblock %}
 
 
 {% block extra_js %}
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js">
-</script>
+    {{ block.super }}
 
-<script src="{% static 'js/dashboard.js' %}">
-</script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js">
+    </script>
+
+    <script src="{% static 'js/dashboard.js' %}">
+    </script>
 
 {% endblock %}

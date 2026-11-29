@@ -1,0 +1,249 @@
+
+{% if indicadores.pode_visualizar_animais %}
+
+<section class="card dashboard-rebanho mb-4">
+
+    <div class="card-header bg-white">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2">
+
+            <div>
+
+                <strong>
+
+                    <i class="bi bi-database me-1"></i>
+
+                    Resumo do rebanho
+
+                </strong>
+
+                <div class="small text-muted">
+
+                    Situação atual dos animais cadastrados
+
+                </div>
+
+            </div>
+
+            <a href="{% url 'animais:painel' %}{% if propriedade_selecionada %}?propriedade={{ propriedade_selecionada.pk }}{% endif %}"
+               class="btn btn-outline-success btn-sm">
+
+                Painel completo
+
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="row g-3">
+
+            <div class="col-6 col-md-4 col-xl-3">
+
+                <div class="dashboard-rebanho-item">
+
+                    <span>Cadastrados</span>
+
+                    <strong>
+                        {{ indicadores.total_cadastrados }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-3">
+
+                <div class="dashboard-rebanho-item">
+
+                    <span>Ativos</span>
+
+                    <strong class="text-success">
+                        {{ indicadores.total_animais }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-3">
+
+                <div class="dashboard-rebanho-item">
+
+                    <span>Vendidos</span>
+
+                    <strong>
+                        {{ indicadores.total_vendidos }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-3">
+
+                <div class="dashboard-rebanho-item">
+
+                    <span>Mortos</span>
+
+                    <strong class="text-danger">
+                        {{ indicadores.total_mortos }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-3">
+
+                <div class="dashboard-rebanho-item">
+
+                    <span>Transferidos</span>
+
+                    <strong>
+                        {{ indicadores.total_transferidos }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-3">
+
+                <div class="dashboard-rebanho-item">
+
+                    <span>Sem nascimento válido</span>
+
+                    <strong class="text-warning">
+                        {{ indicadores.animais_sem_nascimento }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-3">
+
+                <div class="dashboard-rebanho-item">
+
+                    <span>Sem brinco</span>
+
+                    <strong>
+                        {{ indicadores.animais_sem_brinco }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% if indicadores.pode_visualizar_pesagens %}
+
+        <hr class="my-4">
+
+        <div class="d-flex justify-content-between
+                    align-items-center mb-2">
+
+            <strong>Cobertura de peso</strong>
+
+            <strong class="text-success">
+
+                {{ indicadores.cobertura_peso|floatformat:1 }}%
+
+            </strong>
+
+        </div>
+
+        <div class="small text-muted mb-3">
+
+            {{ indicadores.animais_com_peso }}
+
+            de {{ indicadores.total_animais }}
+
+            animais com peso disponível.
+
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-4">
+
+                <div class="dashboard-rebanho-item">
+
+                    <span>Peso real</span>
+
+                    <strong class="text-success">
+
+                        {{ indicadores.animais_peso_real }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-4">
+
+                <div class="dashboard-rebanho-item">
+
+                    <span>Peso estimado</span>
+
+                    <strong class="text-warning">
+
+                        {{ indicadores.animais_peso_estimado }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-4">
+
+                <div class="dashboard-rebanho-item">
+
+                    <span>Sem peso</span>
+
+                    <strong class="text-secondary">
+
+                        {{ indicadores.animais_sem_peso }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+        {% if indicadores.animais_sem_nascimento %}
+
+        <div class="alert alert-warning mt-4 mb-0">
+
+            <i class="bi bi-exclamation-triangle me-1"></i>
+
+            Existem {{ indicadores.animais_sem_nascimento }}
+
+            animais ativos sem data de nascimento válida.
+
+            Revise os cadastros para melhorar as estimativas
+
+            de peso e classificação etária.
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endif %}

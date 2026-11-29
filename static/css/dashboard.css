@@ -105,3 +105,62 @@
     }
 
 }
+
+
+/* ==========================================
+   RESUMO GERENCIAL DO REBANHO
+   ========================================== */
+
+.dashboard-rebanho {
+    border: 1px solid #e1e8e4;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.dashboard-rebanho .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid #e1e8e4;
+}
+
+.dashboard-rebanho-item {
+    height: 100%;
+    background: #f8faf9;
+    border: 1px solid #e1e8e4;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.dashboard-rebanho-item span {
+    display: block;
+    color: #6c757d;
+    font-size: 0.82rem;
+    margin-bottom: 8px;
+}
+
+.dashboard-rebanho-item strong {
+    display: block;
+    font-size: 1.65rem;
+    line-height: 1.2;
+    font-weight: 700;
+    color: #24543b;
+}
+
+@media (max-width: 576px) {
+
+    .dashboard-rebanho-item {
+        padding: 10px;
+    }
+
+    .dashboard-rebanho-item span {
+        font-size: 0.75rem;
+    }
+
+    .dashboard-rebanho-item strong {
+        font-size: 1.25rem;
+    }
+
+    .dashboard-rebanho .card-header {
+        padding: 12px;
+    }
+
+}
