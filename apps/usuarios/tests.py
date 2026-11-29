@@ -2302,3 +2302,215 @@ class InterfaceUsuariosTests(TestCase):
             resposta,
             "Meu perfil",
         )
+
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+
+from apps.propriedades.models import (
+    Cliente,
+    MembroCliente,
+    Propriedade,
+    PermissaoPropriedade,
+)
+
+
+class InterfacePermissoesPropriedadesTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+        Usuario = get_user_model()
+
+        cls.admin = Usuario.objects.create_user(
+            username="admin_permissoes_ui",
+            email="admin_permissoes_ui@exemplo.com",
+            password="Agro#Senha2026!",
+        )
+
+        cls.operador = Usuario.objects.create_user(
+            username="operador_permissoes_ui",
+            email="operador_permissoes_ui@exemplo.com",
+            password="Agro#Senha2026!",
+        )
+
+        cls.cliente = Cliente.objects.create(
+            nome="Cliente Permissões UI",
+        )
+
+        cls.outro_cliente = Cliente.objects.create(
+            nome="Outro Cliente Permissões UI",
+        )
+
+        cls.vinculo_admin = MembroCliente.objects.create(
+            cliente=cls.cliente,
+            usuario=cls.admin,
+            papel=MembroCliente.Papel.ADMINISTRADOR,
+        )
+
+        cls.vinculo_operador = MembroCliente.objects.create(
+            cliente=cls.cliente,
+            usuario=cls.operador,
+            papel=MembroCliente.Papel.OPERADOR,
+        )
+
+        cls.fazenda_a = Propriedade.objects.create(
+            cliente=cls.cliente,
+            nome="Fazenda A",
+            municipio="Goiânia",
+            estado="GO",
+        )
+
+        cls.fazenda_b = Propriedade.objects.create(
+            cliente=cls.cliente,
+            nome="Fazenda B",
+            municipio="Anápolis",
+            estado="GO",
+        )
+
+        cls.fazenda_externa = Propriedade.objects.create(
+            cliente=cls.outro_cliente,
+            nome="Fazenda Externa",
+            municipio="Brasília",
+            estado="DF",
+        )
+
+    def setUp(self):
+        self.client.force_login(self.admin)
+
+        self.url = reverse(
+            "usuarios:configurar_propriedades",
+            args=[self.vinculo_operador.pk],
+        )
+
+    def test_administrador_visualiza_tela(self):
+        resposta = self.client.get(self.url)
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(
+            resposta,
+            "Permissões por propriedade",
+        )
+
+    def test_propriedades_do_cliente_sao_exibidas(self):
+        resposta = self.client.get(self.url)
+
+        self.assertContains(resposta, "Fazenda A")
+        self.assertContains(resposta, "Fazenda B")
+        self.assertNotContains(
+            resposta,
+            "Fazenda Externa",
+        )
+
+    def test_salvar_acesso_restrito(self):
+        resposta = self.client.post(
+            self.url,
+            {
+                "tipo_acesso": "restrito",
+                "propriedades": [
+                    str(self.fazenda_a.pk)
+                ],
+            },
+        )
+
+        self.assertRedirects(
+            resposta,
+            reverse("usuarios:lista"),
+        )
+
+        self.vinculo_operador.refresh_from_db()
+
+        self.assertEqual(
+            self.vinculo_operador.tipo_acesso,
+            "restrito",
+        )
+
+        self.assertTrue(
+            PermissaoPropriedade.objects.filter(
+                membro=self.vinculo_operador,
+                propriedade=self.fazenda_a,
+                ativo=True,
+            ).exists()
+        )
+
+    def test_propriedade_externa_e_rejeitada(self):
+        resposta = self.client.post(
+            self.url,
+            {
+                "tipo_acesso": "restrito",
+                "propriedades": [
+                    str(self.fazenda_externa.pk)
+                ],
+            },
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+
+        self.assertTrue(
+            resposta.context["form"].errors
+        )
+
+        self.assertFalse(
+            PermissaoPropriedade.objects.filter(
+                membro=self.vinculo_operador,
+                propriedade=self.fazenda_externa,
+            ).exists()
+        )
+
+    def test_operador_nao_configura_permissoes(self):
+        self.client.force_login(self.operador)
+
+        resposta = self.client.get(self.url)
+
+        self.assertEqual(resposta.status_code, 403)
+
+    def test_nao_permite_alterar_proprias_permissoes(self):
+        url_admin = reverse(
+            "usuarios:configurar_propriedades",
+            args=[self.vinculo_admin.pk],
+        )
+
+        resposta = self.client.get(url_admin)
+
+        self.assertEqual(resposta.status_code, 403)
+
+    def test_post_restrito_sem_propriedades(self):
+        resposta = self.client.post(
+            self.url,
+            {
+                "tipo_acesso": "restrito",
+            },
+        )
+
+        self.assertEqual(resposta.status_code, 302)
+
+        self.vinculo_operador.refresh_from_db()
+
+        self.assertEqual(
+            self.vinculo_operador.tipo_acesso,
+            "restrito",
+        )
+
+        self.assertFalse(
+            PermissaoPropriedade.objects.filter(
+                membro=self.vinculo_operador,
+                ativo=True,
+            ).exists()
+        )
+
+    def test_acesso_total(self):
+        resposta = self.client.post(
+            self.url,
+            {
+                "tipo_acesso": "total",
+            },
+        )
+
+        self.assertEqual(resposta.status_code, 302)
+
+        self.vinculo_operador.refresh_from_db()
+
+        self.assertEqual(
+            self.vinculo_operador.tipo_acesso,
+            "total",
+        )

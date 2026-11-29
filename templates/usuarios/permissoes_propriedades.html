@@ -1,0 +1,231 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+Permissões por propriedade
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/usuarios.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="usuario-form-container">
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'usuarios:lista' %}">
+                    Usuários
+                </a>
+            </li>
+            <li class="breadcrumb-item active">
+                Permissões por propriedade
+            </li>
+        </ol>
+    </nav>
+
+    <h2 class="mb-4">
+        <i class="bi bi-shield-check me-2"></i>
+        Permissões por propriedade
+    </h2>
+
+    <div class="card mb-4">
+        <div class="card-body">
+
+            <h5 class="mb-1">
+                {{ vinculo.usuario }}
+            </h5>
+
+            <div class="text-muted">
+                {{ vinculo.usuario.email }}
+            </div>
+
+            <hr>
+
+            <p class="mb-1">
+                <strong>Cliente:</strong>
+                {{ cliente.nome }}
+            </p>
+
+            <p class="mb-0">
+                <strong>Perfil:</strong>
+                {{ vinculo.get_papel_display }}
+            </p>
+
+        </div>
+    </div>
+
+    <form method="post" id="formPermissoes">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="card mb-4">
+
+            <div class="card-header bg-transparent py-3">
+                <h5 class="mb-0">
+                    Tipo de acesso
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                {% for opcao in form.tipo_acesso %}
+
+                    <div class="form-check mb-3">
+
+                        {{ opcao.tag }}
+
+                        <label class="form-check-label"
+                               for="{{ opcao.id_for_label }}">
+                            {{ opcao.choice_label }}
+                        </label>
+
+                    </div>
+
+                {% endfor %}
+
+                {% for erro in form.tipo_acesso.errors %}
+                    <div class="text-danger small">
+                        {{ erro }}
+                    </div>
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <div class="card mb-4"
+             id="painelPropriedades">
+
+            <div class="card-header bg-transparent py-3">
+
+                <div class="d-flex justify-content-between
+                            align-items-center gap-2 flex-wrap">
+
+                    <h5 class="mb-0">
+                        Propriedades autorizadas
+                    </h5>
+
+                    <span class="badge text-bg-secondary"
+                          id="contadorPropriedades">
+                        0 selecionadas
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="card-body">
+
+                <p class="text-muted">
+                    Selecione as propriedades que
+                    este usuário poderá acessar.
+                </p>
+
+                <div class="d-flex gap-2 mb-3">
+
+                    <button type="button"
+                            id="selecionarTodas"
+                            class="btn btn-sm btn-outline-success">
+                        Selecionar todas
+                    </button>
+
+                    <button type="button"
+                            id="limparSelecao"
+                            class="btn btn-sm btn-outline-secondary">
+                        Limpar seleção
+                    </button>
+
+                </div>
+
+                <div class="row g-2">
+
+                    {% for opcao in form.propriedades %}
+
+                        <div class="col-md-6">
+
+                            <div class="border rounded p-3 h-100">
+
+                                <div class="form-check">
+
+                                    {{ opcao.tag }}
+
+                                    <label class="form-check-label"
+                                           for="{{ opcao.id_for_label }}">
+                                        {{ opcao.choice_label }}
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <div class="col-12">
+
+                            <div class="alert alert-warning">
+                                Nenhuma propriedade ativa
+                                cadastrada neste cliente.
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% for erro in form.propriedades.errors %}
+                    <div class="text-danger small mt-2">
+                        {{ erro }}
+                    </div>
+                {% endfor %}
+
+                <div class="alert alert-warning mt-3 mb-0"
+                     id="avisoSemPropriedades"
+                     hidden>
+
+                    Nenhuma propriedade selecionada.
+                    O usuário ficará sem acesso
+                    às fazendas deste cliente.
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+
+            <a href="{% url 'usuarios:lista' %}"
+               class="btn btn-outline-secondary">
+                Cancelar
+            </a>
+
+            <button type="submit"
+                    class="btn btn-success">
+
+                <i class="bi bi-save me-1"></i>
+                Salvar permissões
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/permissoes_propriedades.js' %}"></script>
+{% endblock %}
