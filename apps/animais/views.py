@@ -208,7 +208,6 @@ def lista_animais(request):
     )
 
 
-
 # ==========================================
 # CADASTRAR ANIMAL
 # ==========================================
@@ -294,7 +293,6 @@ def novo_animal(request):
 # ==========================================
 
 
-
 @permissao_necessaria("animais.view_animal")
 @require_GET
 def detalhe_animal(request, pk):
@@ -322,6 +320,21 @@ def detalhe_animal(request, pk):
         and animal.esta_ativo
     )
 
+    permissoes["pode_alterar_situacao"] = (
+
+        administrador_de_cliente(
+            request.user,
+            cliente_id=cliente.pk,
+        )
+
+        and possui_permissao(
+            request.user,
+            "animais.change_animal",
+            cliente_id=cliente.pk,
+        )
+
+    )
+
     contexto = {
 
         "cliente": cliente,
@@ -339,7 +352,6 @@ def detalhe_animal(request, pk):
         "animais/detalhe.html",
         contexto,
     )
-
 
 
 # ==========================================

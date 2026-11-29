@@ -2,6 +2,7 @@
 from django.urls import path
 
 from . import views
+from . import situacao_views
 
 
 app_name = "animais"
@@ -31,6 +32,18 @@ urlpatterns = [
         "<int:pk>/editar/",
         views.editar_animal_view,
         name="editar",
+    ),
+
+    path(
+        "<int:pk>/baixar/",
+        situacao_views.baixar_animal_view,
+        name="baixar",
+    ),
+
+    path(
+        "<int:pk>/reativar/",
+        situacao_views.reativar_animal_view,
+        name="reativar",
     ),
 
 ]

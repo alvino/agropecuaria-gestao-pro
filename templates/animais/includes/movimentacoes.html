@@ -188,6 +188,13 @@
             </p>
 
         </div>
+        {% elif movimento.tipo == "saida_transferencia" %}
+
+                <i class="bi bi-truck"></i>
+
+            {% elif movimento.tipo == "reativacao" %}
+
+                <i class="bi bi-arrow-counterclockwise"></i>
 
         {% endif %}
 

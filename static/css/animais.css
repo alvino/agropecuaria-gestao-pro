@@ -1181,3 +1181,13 @@
     }
 
 }
+
+.movimento-saida_transferencia {
+    background: #e7effc;
+    color: #285f9d;
+}
+
+.movimento-reativacao {
+    background: #e4f3e9;
+    color: #198754;
+}
