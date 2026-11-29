@@ -7,8 +7,10 @@ from .models import Animal
 @admin.register(Animal)
 class AnimalAdmin(admin.ModelAdmin):
 
+    
     list_display = (
         "identificacao",
+        "brinco_visual",
         "nome",
         "propriedade",
         "sexo",
@@ -16,6 +18,7 @@ class AnimalAdmin(admin.ModelAdmin):
         "exibir_idade",
         "situacao",
     )
+
 
     list_filter = (
         "sexo",
@@ -27,9 +30,13 @@ class AnimalAdmin(admin.ModelAdmin):
 
     search_fields = (
         "identificacao",
+        "brinco_visual",
+        "brinco_eletronico",
+        "numero_sisbov",
         "nome",
         "propriedade__nome",
     )
+
 
     autocomplete_fields = (
         "mae",
@@ -50,12 +57,16 @@ class AnimalAdmin(admin.ModelAdmin):
 
     fieldsets = (
 
+        
         (
-            "Identificação",
+            "Identificação individual",
             {
                 "fields": (
                     "propriedade",
                     "identificacao",
+                    "brinco_visual",
+                    "brinco_eletronico",
+                    "numero_sisbov",
                     "nome",
                 ),
             },
