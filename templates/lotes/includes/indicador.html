@@ -1,0 +1,5 @@
+<div class="card lote-indicador h-100"><div class="card-body">
+    <div class="d-flex justify-content-between align-items-center gap-2"><span class="lote-indicador-label">{{ titulo }}</span><span class="lote-indicador-icone {{ classe }}"><i class="bi {{ icone }}" aria-hidden="true"></i></span></div>
+    <div class="lote-indicador-valor">{{ valor|default_if_none:"—" }}</div>
+    {% if descricao %}<div class="small text-muted">{{ descricao }}</div>{% endif %}
+</div></div>

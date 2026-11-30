@@ -1,71 +1,19 @@
-
 {% extends "base.html" %}
-
-{% block title %}
-
-{{ titulo }} | AgroPecuária Gestão Pro
-
-{% endblock %}
-
+{% load static %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/lotes.css' %}">{% endblock %}
+{% block extra_js %}<script src="{% static 'js/lotes.js' %}" defer></script>{% endblock %}
 {% block content %}
-
-<div class="container-fluid py-3">
-
-    <h1>{{ titulo }}</h1>
-
-    {% if lote %}
-
-        <p>
-
-            Lote: {{ lote.nome }}
-
-        </p>
-
-    {% endif %}
-
-    <div class="card">
-
-        <div class="card-body">
-
-            <form method="post">
-
-                {% csrf_token %}
-
-                {{ form.as_p }}
-
-                <button type="submit"
-                        class="btn btn-primary">
-
-                    Salvar
-
-                </button>
-
-                {% if lote %}
-
-                    <a href="{% url 'lotes:detalhe' lote.pk %}"
-                       class="btn btn-secondary">
-
-                        Cancelar
-
-                    </a>
-
-                {% else %}
-
-                    <a href="{% url 'lotes:lista' %}"
-                       class="btn btn-secondary">
-
-                        Cancelar
-
-                    </a>
-
-                {% endif %}
-
-            </form>
-
-        </div>
-
-    </div>
-
+<div class="pagina-modulo modulo-lotes">
+<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li><li class="breadcrumb-item"><a href="{% url 'lotes:lista' %}">Lotes</a></li><li class="breadcrumb-item active" aria-current="page">{{ titulo }}</li></ol></nav>
+<div class="pagina-cabecalho"><div><h1 class="pagina-titulo"><i class="bi bi-pencil-square" aria-hidden="true"></i> {{ titulo }}</h1><p class="pagina-descricao">{% if movimentacao %}Movimentação individual e preservação do histórico.{% elif editando %}Atualização dos dados cadastrais do lote.{% else %}Cadastro de grupos de animais por propriedade.{% endif %}</p></div><div class="pagina-acoes"><a class="btn btn-outline-secondary" href="{% if lote %}{% url 'lotes:detalhe' lote.pk %}{% else %}{% url 'lotes:lista' %}{% endif %}"><i class="bi bi-arrow-left"></i> Voltar</a></div></div>
+{% include "lotes/includes/contexto.html" %}<form method="post" id="formLote" data-lote-form>{% csrf_token %}{% for campo in form.hidden_fields %}{{ campo }}{{ campo.errors }}{% endfor %}
+{% if form.errors %}<div class="alert alert-danger"><strong><i class="bi bi-exclamation-triangle"></i> Verifique os dados informados.</strong>{{ form.non_field_errors }}</div>{% endif %}
+<div class="row g-4"><div class="col-xl-9">
+{% if movimentacao %}<section class="card lote-card mb-4"><div class="card-header"><i class="bi bi-arrow-left-right"></i> Dados da movimentação</div><div class="card-body"><div class="lote-orientacao mb-3"><strong>Lote: {{ lote.nome }}</strong> · {{ lote.propriedade.nome }}</div><div class="row g-3"><div class="col-md-6">{% include "lotes/includes/campo.html" with campo=form.animal only %}</div>{% if form.lote_destino %}<div class="col-md-6">{% include "lotes/includes/campo.html" with campo=form.lote_destino only %}</div>{% endif %}<div class="col-md-6">{% include "lotes/includes/campo.html" with campo=form.data_movimentacao only %}</div><div class="col-12">{% include "lotes/includes/campo.html" with campo=form.observacoes only %}</div></div></div></section>
+{% else %}<section class="card lote-card mb-4"><div class="card-header"><i class="bi bi-tag"></i> Identificação do lote</div><div class="card-body"><div class="row g-3"><div class="col-12">{% include "lotes/includes/campo.html" with campo=form.propriedade only %}</div><div class="col-md-6">{% include "lotes/includes/campo.html" with campo=form.nome only %}</div><div class="col-md-6">{% include "lotes/includes/campo.html" with campo=form.codigo only %}</div></div>{% if editando %}<div class="lote-orientacao mt-3">A propriedade de um lote existente não pode ser alterada.</div>{% endif %}</div></section>
+<section class="card lote-card mb-4"><div class="card-header"><i class="bi bi-clipboard-data"></i> Classificação e capacidade</div><div class="card-body"><div class="row g-3"><div class="col-md-6">{% include "lotes/includes/campo.html" with campo=form.finalidade only %}</div><div class="col-md-6">{% include "lotes/includes/campo.html" with campo=form.categoria only %}</div><div class="col-md-6">{% include "lotes/includes/campo.html" with campo=form.localizacao only %}</div><div class="col-md-6">{% include "lotes/includes/campo.html" with campo=form.capacidade_animais only %}</div></div></div></section><section class="card lote-card mb-4"><div class="card-header"><i class="bi bi-chat-left-text"></i> Informações complementares</div><div class="card-body">{% include "lotes/includes/campo.html" with campo=form.observacoes only %}</div></section>{% endif %}
+<div class="d-flex justify-content-end flex-wrap gap-2"><a class="btn btn-outline-secondary" href="{% if lote %}{% url 'lotes:detalhe' lote.pk %}{% else %}{% url 'lotes:lista' %}{% endif %}">Cancelar</a><button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i> {% if movimentacao %}Confirmar movimentação{% else %}Salvar lote{% endif %}</button></div></div>
+<aside class="col-xl-3"><div class="card lote-card"><div class="card-header"><i class="bi bi-info-circle"></i> Orientações</div><div class="card-body small text-muted">{% if movimentacao %}<p>Confira o animal e a data antes de confirmar.</p><p class="mb-0">{% if operacao == 'transferencia' %}O vínculo anterior será encerrado e um novo vínculo será criado na mesma transação.{% elif operacao == 'retirada' %}A retirada encerra o vínculo sem excluir o histórico.{% else %}Somente animais disponíveis da propriedade podem ingressar no lote.{% endif %}</p>{% else %}<p>Campos com * são obrigatórios.</p><p>O nome deve ser único na propriedade.</p><p class="mb-0">Deixe a capacidade em branco quando não houver limite definido.</p>{% endif %}</div></div></aside></div></form>
 </div>
-
 {% endblock %}

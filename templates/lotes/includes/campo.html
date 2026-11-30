@@ -1,0 +1,6 @@
+<div class="lote-form-campo {% if campo.errors %}lote-campo-invalido{% endif %}">
+    <label for="{{ campo.id_for_label }}" class="form-label">{{ campo.label }}{% if campo.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+    {{ campo }}
+    {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+    {% for erro in campo.errors %}<div class="lote-form-erro"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ erro }}</div>{% endfor %}
+</div>

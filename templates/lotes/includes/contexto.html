@@ -1,0 +1,6 @@
+<div class="lote-contexto mb-4">
+    <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+    <div><strong>{{ cliente.nome }}</strong>
+        <div class="small text-muted">{% if contexto_ativo.propriedade %}{{ contexto_ativo.propriedade.nome }}{% else %}Todas as propriedades autorizadas{% endif %}</div>
+    </div>
+</div>

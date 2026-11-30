@@ -1,0 +1,46 @@
+/* Módulo Lotes — padrão visual do módulo Animais */
+.modulo-lotes .lote-contexto {display:flex;align-items:center;gap:12px;padding:14px 16px;background:#edf5ef;border:1px solid #dce8df;border-radius:8px;color:#315440;}
+.modulo-lotes .lote-contexto > i {font-size:1.35rem;color:#198754;}
+.modulo-lotes .lote-card,.modulo-lotes .lote-indicador {border:1px solid #e1e8e3;border-radius:10px;overflow:hidden;}
+.modulo-lotes .lote-card .card-header {background:#fff;border-bottom:1px solid #e5ebe7;padding:16px 20px;color:#315440;font-size:.95rem;font-weight:600;}
+.modulo-lotes .lote-card .card-header i {color:#198754;margin-right:6px;}
+.modulo-lotes .lote-card .card-body {padding:20px;}
+.modulo-lotes .lote-card .card-footer {background:#fff;padding:12px 16px;}
+.modulo-lotes .lote-indicador-label {color:#52675a;font-size:.85rem;font-weight:600;}
+.modulo-lotes .lote-indicador-valor {font-size:1.9rem;font-weight:700;color:#294d37;line-height:1.4;}
+.modulo-lotes .lote-indicador-icone,.modulo-lotes .lote-avatar {display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:8px;flex-shrink:0;background:#edf3ef;color:#315440;}
+.modulo-lotes .icone-verde {background:#e4f4e9;color:#176b3c;}
+.modulo-lotes .icone-azul {background:#e8f0fc;color:#285f9d;}
+.modulo-lotes .icone-amarelo {background:#fff3d8;color:#8d5d0a;}
+.modulo-lotes .lote-form-campo .form-label {font-size:.85rem;font-weight:600;color:#405448;margin-bottom:7px;}
+.modulo-lotes .lote-form-campo .form-control,.modulo-lotes .lote-form-campo .form-select {min-height:42px;border-color:#dce4df;border-radius:7px;font-size:.9rem;}
+.modulo-lotes .lote-form-campo .form-control:focus,.modulo-lotes .lote-form-campo .form-select:focus {border-color:#78ad8f;box-shadow:0 0 0 .18rem rgba(25,135,84,.12);}
+.modulo-lotes .lote-form-campo textarea {min-height:110px;resize:vertical;}
+.modulo-lotes .lote-campo-invalido .form-control,.modulo-lotes .lote-campo-invalido .form-select {border-color:#dc3545;}
+.modulo-lotes .lote-form-erro {color:#b42318;font-size:.78rem;margin-top:5px;}
+.modulo-lotes .lote-orientacao {background:#f3f7f4;border:1px solid #e2eae4;color:#52695b;border-radius:7px;padding:12px 14px;font-size:.85rem;}
+.modulo-lotes .lote-tabela {font-size:.87rem;}
+.modulo-lotes .lote-tabela th {background:#f3f7f4;color:#405448;white-space:nowrap;font-weight:600;}
+.modulo-lotes .lote-tabela td,.modulo-lotes .lote-tabela th {padding:12px 14px;}
+.modulo-lotes .lote-identificacao {display:flex;align-items:center;gap:10px;}
+.modulo-lotes .lote-link {color:#276846;text-decoration:none;font-weight:600;}
+.modulo-lotes .lote-link:hover {text-decoration:underline;}
+.modulo-lotes .lote-status {display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;font-size:.73rem;font-weight:600;white-space:nowrap;}
+.modulo-lotes .lote-status i {font-size:.45rem;}
+.modulo-lotes .lote-status-ativo {background:#e4f4e9;color:#176b3c;}
+.modulo-lotes .lote-status-inativo {background:#eef0ef;color:#59645e;}
+.modulo-lotes .lote-ocupacao {min-width:115px;max-width:180px;}
+.modulo-lotes .lote-progress {height:7px;margin:4px 0;background:#e7ece8;}
+.modulo-lotes .lote-acoes {display:flex;justify-content:flex-end;gap:6px;}
+.modulo-lotes .lote-acoes .btn {width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;}
+.modulo-lotes .lote-paginacao {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;}
+.modulo-lotes .lote-paginacao .page-link {color:#276846;border-color:#dfe7e1;}
+.modulo-lotes .lote-paginacao .active .page-link {background:#198754;color:#fff;border-color:#198754;}
+.modulo-lotes .lote-lista-vazia {text-align:center;padding:40px 15px;color:#64746a;}
+.modulo-lotes .lote-lista-vazia > i {font-size:2.8rem;color:#a2b5a8;}
+.modulo-lotes dt {font-size:.82rem;color:#52675a;}
+.modulo-lotes dd {margin-top:4px;}
+.modulo-lotes .lote-observacoes {white-space:pre-wrap;overflow-wrap:anywhere;min-width:120px;}
+/* O modal fica fora do recorte visual dos cards. */
+.modulo-lotes .lote-card:has(.modal) {overflow:visible;}
+@media(max-width:767px){.modulo-lotes .lote-indicador-valor{font-size:1.5rem}.modulo-lotes .lote-indicador .card-body{padding:12px}.modulo-lotes .lote-card .card-body{padding:14px}.modulo-lotes .lote-tabela{min-width:680px}.modulo-lotes .lote-paginacao{justify-content:center}}

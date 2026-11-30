@@ -1,0 +1,9 @@
+<div class="lote-ocupacao">
+    <div class="small"><strong>{{ lote.quantidade_animais }}</strong> / {{ lote.capacidade_animais|default_if_none:"—" }}</div>
+    {% if lote.capacidade_animais %}
+        {% widthratio lote.quantidade_animais lote.capacidade_animais 100 as percentual %}
+        <div class="progress lote-progress" role="progressbar" aria-label="Ocupação do lote" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{% if lote.quantidade_animais >= lote.capacidade_animais %}100{% else %}{{ percentual }}{% endif %}" aria-valuetext="{{ percentual }}%">
+            <div class="progress-bar {% if lote.quantidade_animais >= lote.capacidade_animais %}bg-danger{% else %}bg-success{% endif %}" style="width: {% if lote.quantidade_animais >= lote.capacidade_animais %}100{% else %}{{ percentual }}{% endif %}%;"></div>
+        </div><span class="small text-muted">{{ percentual }}%{% if lote.quantidade_animais >= lote.capacidade_animais %} · Lotado{% endif %}</span>
+    {% else %}<span class="small text-muted">Capacidade não definida</span>{% endif %}
+</div>

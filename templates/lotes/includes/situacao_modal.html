@@ -1,0 +1,8 @@
+{% if pode_alterar_situacao %}
+<div class="modal fade" id="modalSituacaoLote" tabindex="-1" aria-labelledby="tituloSituacaoLote" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+        <div class="modal-header"><h2 class="modal-title fs-5" id="tituloSituacaoLote">{% if lote.ativo %}Inativar lote{% else %}Reativar lote{% endif %}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+        <div class="modal-body"><p>Confirme a alteração de situação de <strong>{{ lote.nome }}</strong>.</p>{% if lote.ativo %}<p class="mb-0">O lote não poderá receber novos animais. O histórico será preservado.</p>{% else %}<p class="mb-0">O lote voltará a ficar disponível para movimentações, conforme sua capacidade.</p>{% endif %}</div>
+        <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><form method="post" action="{% if lote.ativo %}{% url 'lotes:inativar' lote.pk %}{% else %}{% url 'lotes:reativar' lote.pk %}{% endif %}">{% csrf_token %}<button type="submit" class="btn {% if lote.ativo %}btn-danger{% else %}btn-success{% endif %}">Confirmar</button></form></div>
+    </div></div>
+</div>{% endif %}
