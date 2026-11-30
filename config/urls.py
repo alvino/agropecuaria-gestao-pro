@@ -34,6 +34,11 @@ urlpatterns = [
     ),
 
     path(
+        "lotes/",
+        include("apps.lotes.urls"),
+    ),
+
+    path(
         "pesagens/",
         include("apps.pesagens.urls"),
     ),

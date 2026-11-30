@@ -1,0 +1,151 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+
+Histórico de lotes | AgroPecuária Gestão Pro
+
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-3">
+
+    <h1>Histórico de movimentações</h1>
+
+    <h2>{{ lote.nome }}</h2>
+
+    <form method="get" class="mb-3">
+
+        <select name="situacao"
+                class="form-select">
+
+            <option value="todos"
+                {% if situacao == "todos" %}selected{% endif %}>
+
+                Todas as movimentações
+
+            </option>
+
+            <option value="ativo"
+                {% if situacao == "ativo" %}selected{% endif %}>
+
+                Vínculos ativos
+
+            </option>
+
+            <option value="encerrado"
+                {% if situacao == "encerrado" %}selected{% endif %}>
+
+                Vínculos encerrados
+
+            </option>
+
+        </select>
+
+        <button class="btn btn-primary mt-2">
+
+            Filtrar
+
+        </button>
+
+    </form>
+
+    <div class="table-responsive">
+
+        <table class="table table-striped">
+
+            <thead>
+
+                <tr>
+
+                    <th>Animal</th>
+
+                    <th>Entrada</th>
+
+                    <th>Saída</th>
+
+                    <th>Permanência</th>
+
+                    <th>Responsável</th>
+
+                    <th>Situação</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for mov in movimentacoes %}
+
+                    <tr>
+
+                        <td>{{ mov.animal.identificacao }}</td>
+
+                        <td>{{ mov.data_entrada|date:"d/m/Y" }}</td>
+
+                        <td>{{ mov.data_saida|date:"d/m/Y"|default:"—" }}</td>
+
+                        <td>{{ mov.dias_permanencia }} dias</td>
+
+                        <td>{{ mov.responsavel.username }}</td>
+
+                        <td>{{ mov.situacao_descricao }}</td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="6">
+
+                            Nenhuma movimentação encontrada.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% if pagina.has_previous %}
+
+        <a href="?situacao={{ situacao }}&amp;page={{ pagina.previous_page_number }}">
+
+            Anterior
+
+        </a>
+
+    {% endif %}
+
+    {% if pagina.has_next %}
+
+        <a href="?situacao={{ situacao }}&amp;page={{ pagina.next_page_number }}">
+
+            Próxima
+
+        </a>
+
+    {% endif %}
+
+    <div class="mt-3">
+
+        <a href="{% url 'lotes:detalhe' lote.pk %}"
+           class="btn btn-secondary">
+
+            Voltar ao lote
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

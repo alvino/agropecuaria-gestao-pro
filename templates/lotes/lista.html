@@ -1,0 +1,153 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Lotes | AgroPecuária Gestão Pro
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-3">
+
+    <h1>Gestão de Lotes</h1>
+
+    {% if pode_cadastrar %}
+
+        <a href="{% url 'lotes:novo' %}"
+           class="btn btn-primary mb-3">
+
+            Novo lote
+
+        </a>
+
+    {% endif %}
+
+    <div class="card mb-3">
+
+        <div class="card-body">
+
+            <p>Total de lotes: {{ resumo.total_lotes }}</p>
+
+            <p>Lotes ativos: {{ resumo.lotes_ativos }}</p>
+
+            <p>Animais vinculados: {{ resumo.total_animais }}</p>
+
+        </div>
+
+    </div>
+
+    <form method="get" class="mb-3">
+
+        {{ form.as_p }}
+
+        <button type="submit"
+                class="btn btn-primary">
+
+            Pesquisar
+
+        </button>
+
+        <a href="{% url 'lotes:lista' %}"
+           class="btn btn-secondary">
+
+            Limpar
+
+        </a>
+
+    </form>
+
+    <div class="table-responsive">
+
+        <table class="table table-striped">
+
+            <thead>
+
+                <tr>
+                    <th>Nome</th>
+                    <th>Propriedade</th>
+                    <th>Finalidade</th>
+                    <th>Animais</th>
+                    <th>Capacidade</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for lote in lotes %}
+
+                    <tr>
+
+                        <td>{{ lote.nome }}</td>
+
+                        <td>{{ lote.propriedade.nome }}</td>
+
+                        <td>{{ lote.get_finalidade_display }}</td>
+
+                        <td>{{ lote.quantidade_animais }}</td>
+
+                        <td>
+                            {{ lote.capacidade_animais|default_if_none:"—" }}
+                        </td>
+
+                        <td>{{ lote.situacao_descricao }}</td>
+
+                        <td>
+
+                            <a href="{% url 'lotes:detalhe' lote.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+
+                                Detalhes
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="7">
+                            Nenhum lote encontrado.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="d-flex gap-2 align-items-center">
+
+        {% if pagina.has_previous %}
+
+            <a href="?{{ parametros_filtro }}&amp;page={{ pagina.previous_page_number }}">
+                Anterior
+            </a>
+
+        {% endif %}
+
+        <span>
+            Página {{ pagina.number }}
+            de {{ pagina.paginator.num_pages }}
+        </span>
+
+        {% if pagina.has_next %}
+
+            <a href="?{{ parametros_filtro }}&amp;page={{ pagina.next_page_number }}">
+                Próxima
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
