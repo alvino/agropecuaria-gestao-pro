@@ -268,6 +268,7 @@ class DashboardPropriedadesTests(TestCase):
             404,
         )
 
+    
     def test_contabiliza_lotes_ativos(self):
 
         Lote.objects.create(
@@ -282,11 +283,22 @@ class DashboardPropriedadesTests(TestCase):
             ativo=False,
         )
 
+        # Simular uma propriedade que possuía
+        # um lote ativo antes de ser inativada.
+
+        self.inativa.ativa = True
+
+        self.inativa.save()
+
         Lote.objects.create(
             propriedade=self.inativa,
             nome="Lote Fazenda Inativa",
             ativo=True,
         )
+
+        self.inativa.ativa = False
+
+        self.inativa.save()
 
         indicadores = self.obter_indicadores()
 
@@ -294,6 +306,7 @@ class DashboardPropriedadesTests(TestCase):
             indicadores["total_lotes"],
             1,
         )
+
 
     def test_propriedade_sem_area(self):
 

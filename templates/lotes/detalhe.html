@@ -5,12 +5,84 @@
 {% block extra_js %}<script src="{% static 'js/lotes.js' %}" defer></script>{% endblock %}
 {% block content %}
 <div class="pagina-modulo modulo-lotes">
-<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li><li class="breadcrumb-item"><a href="{% url 'lotes:lista' %}">Lotes</a></li><li class="breadcrumb-item active" aria-current="page">{{ lote.nome }}</li></ol></nav>
-<div class="pagina-cabecalho"><div><h1 class="pagina-titulo"><i class="bi bi-collection" aria-hidden="true"></i> {{ lote.nome }}</h1><p class="pagina-descricao">{{ lote.propriedade.nome }} · {{ lote.get_finalidade_display }}</p></div><div class="pagina-acoes">{% if pode_editar %}<a class="btn btn-success" href="{% url 'lotes:editar' lote.pk %}"><i class="bi bi-pencil-square"></i> Editar lote</a>{% endif %}<a class="btn btn-outline-secondary" href="{% url 'lotes:lista' %}"><i class="bi bi-arrow-left"></i> Voltar</a></div></div>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+        </li>
+        <li class="breadcrumb-item"><a href="{% url 'lotes:lista' %}">Lotes</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">{{ lote.nome }}
+
+        </li>
+    </ol>
+</nav>
+<div class="pagina-cabecalho">
+    <div>
+        <h1 class="pagina-titulo">
+            <i class="bi bi-collection" aria-hidden="true">
+
+            </i> {{ lote.nome }}
+        </h1>
+        <p class="pagina-descricao">{{ lote.propriedade.nome }} · {{ lote.get_finalidade_display }}
+
+        </p>
+    </div>
+    <div class="pagina-acoes">{% if pode_editar %}
+        <a class="btn btn-success" href="{% url 'lotes:editar' lote.pk %}">
+            <i class="bi bi-pencil-square"></i> Editar lote
+        </a>{% endif %}
+        <a class="btn btn-outline-secondary" href="{% url 'lotes:lista' %}"><i class="bi bi-arrow-left"></i> Voltar</a>
+    </div>
+</div>
 {% include "lotes/includes/contexto.html" %}<div class="row g-3 mb-4"><div class="col-6 col-xl-3">{% include "lotes/includes/indicador.html" with titulo="Animais vinculados" valor=resumo.quantidade_animais icone="bi-database" classe="icone-azul" descricao="" only %}</div><div class="col-6 col-xl-3">{% include "lotes/includes/indicador.html" with titulo="Animais ativos" valor=resumo.quantidade_animais_ativos icone="bi-check-circle" classe="icone-verde" descricao="" only %}</div><div class="col-6 col-xl-3">{% include "lotes/includes/indicador.html" with titulo="Capacidade" valor=resumo.capacidade icone="bi-collection" classe="icone-neutro" descricao="" only %}</div><div class="col-6 col-xl-3">{% include "lotes/includes/indicador.html" with titulo="Vagas disponíveis" valor=resumo.vagas_disponiveis icone="bi-door-open" classe="icone-verde" descricao="" only %}</div></div><div class="row g-4 mb-4"><div class="col-lg-8"><section class="card lote-card h-100"><div class="card-header"><i class="bi bi-card-list"></i> Dados cadastrais</div><div class="card-body"><dl class="row g-2 mb-0"><div class="col-sm-6"><dt>Código</dt><dd>{{ lote.codigo|default:"—" }}</dd></div><div class="col-sm-6"><dt>Finalidade</dt><dd>{{ lote.get_finalidade_display }}</dd></div><div class="col-sm-6"><dt>Categoria</dt><dd>{{ lote.categoria|default:"—" }}</dd></div><div class="col-sm-6"><dt>Localização</dt><dd>{{ lote.localizacao|default:"—" }}</dd></div><div class="col-sm-6"><dt>Situação</dt><dd>{% include "lotes/includes/situacao.html" with lote=lote only %}</dd></div><div class="col-sm-6"><dt>Ocupação</dt><dd>{% include "lotes/includes/ocupacao.html" with lote=lote only %}</dd></div><div class="col-12"><dt>Observações</dt><dd class="lote-observacoes mb-0">{{ lote.observacoes|default:"Nenhuma observação." }}</dd></div></dl></div></section></div>
 <div class="col-lg-4"><section class="card lote-card h-100"><div class="card-header"><i class="bi bi-lightning-charge"></i> Ações do lote</div><div class="card-body d-grid gap-2">
 {% if pode_movimentar %}{% if lote.ativo and not resumo.lotado %}<a class="btn btn-success" href="{% url 'lotes:entrada' lote.pk %}"><i class="bi bi-box-arrow-in-right"></i> Adicionar animal</a>{% endif %}{% if resumo.quantidade_animais %}<a class="btn btn-outline-secondary" href="{% url 'lotes:retirada' lote.pk %}"><i class="bi bi-box-arrow-right"></i> Retirar animal</a><a class="btn btn-outline-success" href="{% url 'lotes:transferencia' lote.pk %}"><i class="bi bi-arrow-left-right"></i> Transferir animal</a>{% endif %}{% endif %}
-{% if pode_visualizar_animais %}<a class="btn btn-outline-secondary" href="{% url 'lotes:historico' lote.pk %}"><i class="bi bi-clock-history"></i> Histórico</a>{% endif %}
+{% if pode_visualizar_animais %}
+
+{% if pode_movimentar %}
+
+    <hr class="my-2">
+
+    <div class="small fw-semibold text-muted">
+        MOVIMENTAÇÃO COLETIVA
+    </div>
+
+    {% if lote.ativo and not resumo.lotado %}
+
+        <a href="{% url 'lotes:coletivo' lote.pk 'entrada' %}"
+           class="btn btn-outline-success">
+
+            <i class="bi bi-collection"></i>
+            Entrada coletiva
+
+        </a>
+
+    {% endif %}
+
+    {% if resumo.quantidade_animais %}
+
+        <a href="{% url 'lotes:coletivo' lote.pk 'retirada' %}"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-box-arrow-right"></i>
+            Retirada coletiva
+
+        </a>
+
+        <a href="{% url 'lotes:coletivo' lote.pk 'transferencia' %}"
+           class="btn btn-outline-success">
+
+            <i class="bi bi-arrow-left-right"></i>
+            Transferência coletiva
+
+        </a>
+
+    {% endif %}
+
+{% endif %}
+
+<a class="btn btn-outline-secondary" href="{% url 'lotes:historico' lote.pk %}"><i class="bi bi-clock-history"></i> Histórico</a>{% endif %}
 {% if pode_alterar_situacao %}{% if lote.ativo and resumo.quantidade_animais %}<button type="button" class="btn btn-outline-danger" disabled>Inativar lote</button><div class="small text-muted">Encerre os vínculos antes de inativar.</div>{% else %}<button type="button" class="btn {% if lote.ativo %}btn-outline-danger{% else %}btn-outline-success{% endif %}" data-bs-toggle="modal" data-bs-target="#modalSituacaoLote">{% if lote.ativo %}Inativar lote{% else %}Reativar lote{% endif %}</button>{% include "lotes/includes/situacao_modal.html" %}{% endif %}{% endif %}
 </div></section></div></div>
 {% if pode_visualizar_animais %}<section class="card lote-card"><div class="card-header"><i class="bi bi-list-ul"></i> Animais vinculados</div><div class="table-responsive"><table class="table table-hover align-middle lote-tabela mb-0"><thead><tr><th>Identificação</th><th>Sexo</th><th>Raça</th><th>Situação</th></tr></thead><tbody>{% for animal in animais %}<tr><td><a class="lote-link" href="{% url 'animais:detalhe' animal.pk %}">{{ animal.identificacao }}</a></td><td>{{ animal.get_sexo_display }}</td><td>{{ animal.raca }}</td><td>{{ animal.get_situacao_display }}</td></tr>{% empty %}<tr><td colspan="4" class="text-center text-muted py-4">Nenhum animal vinculado.</td></tr>{% endfor %}</tbody></table></div><div class="card-footer">{% include "lotes/includes/paginacao.html" with pagina=animais only %}</div></section>{% endif %}

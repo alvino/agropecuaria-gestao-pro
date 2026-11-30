@@ -317,6 +317,7 @@ class DashboardTests(TestCase):
             404,
         )
 
+    
     def test_usuario_sem_propriedades(self):
 
         usuario = Usuario.objects.create_user(
@@ -329,24 +330,54 @@ class DashboardTests(TestCase):
 
         indicadores = self.obter_indicadores()
 
-        self.assertEqual(
-            indicadores["total_animais"],
-            0,
-        )
+        # Nenhuma propriedade autorizada.
 
         self.assertEqual(
             indicadores["total_propriedades"],
             0,
         )
 
-        self.assertEqual(
-            indicadores["total_ua"],
-            Decimal("0.000"),
+        # Indicadores protegidos por permissões.
+
+        self.assertIsNone(
+            indicadores["total_animais"]
+        )
+
+        self.assertIsNone(
+            indicadores["total_ua"]
         )
 
         self.assertIsNone(
             indicadores["peso_medio"]
         )
+
+        self.assertIsNone(
+            indicadores["total_lotes"]
+        )
+
+        self.assertIsNone(
+            indicadores["pesagens_mes"]
+        )
+
+        # Permissões de visualização.
+
+        self.assertFalse(
+            indicadores["pode_visualizar_animais"]
+        )
+
+        self.assertFalse(
+            indicadores["pode_visualizar_pesagens"]
+        )
+
+        self.assertFalse(
+            indicadores["pode_visualizar_lotes"]
+        )
+
+        self.assertEqual(
+            list(indicadores["ultimas_pesagens"]),
+            [],
+        )
+
 
     def test_respeita_faixa_ua_personalizada(self):
 
