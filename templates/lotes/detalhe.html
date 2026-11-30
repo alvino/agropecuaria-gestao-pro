@@ -1,0 +1,232 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+
+{{ lote.nome }} | AgroPecuária Gestão Pro
+
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-3">
+
+    <h1>{{ lote.nome }}</h1>
+
+    <p>{{ lote.propriedade.nome }}</p>
+
+    <div class="card mb-3">
+
+        <div class="card-body">
+
+            <p>Código: {{ lote.codigo }}</p>
+
+            <p>Finalidade: {{ lote.get_finalidade_display }}</p>
+
+            <p>Categoria: {{ lote.categoria }}</p>
+
+            <p>Localização: {{ lote.localizacao }}</p>
+
+            <p>Situação: {{ lote.situacao_descricao }}</p>
+
+            <p>Animais: {{ resumo.quantidade_animais }}</p>
+
+            <p>Capacidade: {{ resumo.capacidade|default_if_none:"Não definida" }}</p>
+
+            <p>Vagas: {{ resumo.vagas_disponiveis|default_if_none:"Sem limite" }}</p>
+
+            <p>Ocupação: {{ resumo.percentual_ocupacao|default_if_none:"—" }}%</p>
+
+            <p>{{ lote.observacoes }}</p>
+
+        </div>
+
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+
+        {% if pode_editar %}
+
+            <a href="{% url 'lotes:editar' lote.pk %}"
+               class="btn btn-primary">
+
+                Editar lote
+
+            </a>
+
+        {% endif %}
+
+        {% if pode_movimentar %}
+
+            {% if lote.ativo %}
+
+                <a href="{% url 'lotes:entrada' lote.pk %}"
+                   class="btn btn-success">
+
+                    Adicionar animal
+
+                </a>
+
+            {% endif %}
+
+            <a href="{% url 'lotes:retirada' lote.pk %}"
+               class="btn btn-warning">
+
+                Retirar animal
+
+            </a>
+
+            <a href="{% url 'lotes:transferencia' lote.pk %}"
+               class="btn btn-info">
+
+                Transferir animal
+
+            </a>
+
+        {% endif %}
+
+        {% if pode_visualizar_animais %}
+
+            <a href="{% url 'lotes:historico' lote.pk %}"
+               class="btn btn-outline-secondary">
+
+                Histórico
+
+            </a>
+
+        {% endif %}
+
+        {% if pode_alterar_situacao %}
+
+            {% if lote.ativo %}
+
+                <form method="post"
+                      action="{% url 'lotes:inativar' lote.pk %}">
+
+                    {% csrf_token %}
+
+                    <button class="btn btn-outline-danger">
+
+                        Inativar lote
+
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <form method="post"
+                      action="{% url 'lotes:reativar' lote.pk %}">
+
+                    {% csrf_token %}
+
+                    <button class="btn btn-outline-success">
+
+                        Reativar lote
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        {% endif %}
+
+    </div>
+
+    {% if pode_visualizar_animais %}
+
+        <h2>Animais vinculados</h2>
+
+        <div class="table-responsive">
+
+            <table class="table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Identificação</th>
+
+                        <th>Sexo</th>
+
+                        <th>Raça</th>
+
+                        <th>Situação</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for animal in animais %}
+
+                        <tr>
+
+                            <td>{{ animal.identificacao }}</td>
+
+                            <td>{{ animal.get_sexo_display }}</td>
+
+                            <td>{{ animal.raca }}</td>
+
+                            <td>{{ animal.get_situacao_display }}</td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="4">
+
+                                Nenhum animal vinculado.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if animais.has_previous %}
+
+            <a href="?page={{ animais.previous_page_number }}">
+
+                Anterior
+
+            </a>
+
+        {% endif %}
+
+        {% if animais.has_next %}
+
+            <a href="?page={{ animais.next_page_number }}">
+
+                Próxima
+
+            </a>
+
+        {% endif %}
+
+    {% endif %}
+
+    <div class="mt-3">
+
+        <a href="{% url 'lotes:lista' %}"
+           class="btn btn-secondary">
+
+            Voltar
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
