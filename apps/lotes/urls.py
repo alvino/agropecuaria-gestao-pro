@@ -1,6 +1,8 @@
 
 from django.urls import path
 
+from apps.lotes import coletivo_views
+
 from . import views
 
 from . import movimentacao_views
@@ -69,6 +71,12 @@ urlpatterns = [
         "<int:pk>/historico/",
         views.historico_lote,
         name="historico",
+    ),
+
+    path(
+        "<int:pk>/coletivo/<str:operacao>/",
+        coletivo_views.movimentacao_coletiva,
+        name="coletivo",
     ),
 
 ]
