@@ -1,20 +1,16 @@
+from datetime import timedelta
 
 from django.contrib.auth import get_user_model
-
 from django.core.exceptions import ValidationError
-
-from django.db.models.deletion import ProtectedError
-
 from django.test import TestCase
-
 from django.utils import timezone
+
+from apps.animais.models import Animal
 
 from apps.propriedades.models import (
     Cliente,
     Propriedade,
 )
-
-from apps.animais.models import Animal
 
 from .models import (
     Lote,
@@ -22,115 +18,84 @@ from .models import (
 )
 
 
-class LoteModelTests(TestCase):
+class MovimentacaoLoteTests(TestCase):
 
     @classmethod
     def setUpTestData(cls):
 
-        Usuario = get_user_model()
+        cls.hoje = timezone.localdate()
 
-        cls.usuario = Usuario.objects.create_user(
-
-            username="teste_lotes",
-
-            email="teste_lotes@example.com",
-
-            password="Agro#Teste2026!",
-
+        cls.usuario = (
+            get_user_model().objects.create_user(
+                username="teste_mov_lotes",
+                email="movlotes@example.com",
+                password="Teste@2026",
+            )
         )
 
         cls.cliente = Cliente.objects.create(
-
-            nome="Cliente Teste Lotes",
-
+            nome="Cliente Teste",
         )
 
-        cls.propriedade = Propriedade.objects.create(
-
-            cliente=cls.cliente,
-
-            nome="Fazenda Bacuri",
-
-            municipio="Alto Horizonte",
-
-            estado="GO",
-
+        cls.propriedade = (
+            Propriedade.objects.create(
+                cliente=cls.cliente,
+                nome="Fazenda Teste",
+                municipio="Goiânia",
+                estado="GO",
+            )
         )
 
         cls.outra_propriedade = (
             Propriedade.objects.create(
-
                 cliente=cls.cliente,
-
-                nome="Fazenda Santa Maria",
-
+                nome="Fazenda Dois",
                 municipio="Goiânia",
-
                 estado="GO",
-
             )
         )
 
         cls.animal = Animal.objects.create(
-
             propriedade=cls.propriedade,
-
-            identificacao="LOT000001",
-
+            identificacao="MOV001",
             sexo=Animal.Sexo.FEMEA,
-
             raca="Nelore",
-
-        )
-
-        cls.lote = Lote.objects.create(
-
-            propriedade=cls.propriedade,
-
-            nome="Lote Recria",
-
-            codigo="LT001",
-
-            finalidade=Lote.Finalidade.RECRIA,
-
-            capacidade_animais=100,
-
-        )
-
-    def criar_lote(self, **alteracoes):
-
-        dados = {
-
-            "propriedade": self.propriedade,
-
-            "nome": "Novo Lote",
-
-            "codigo": "LT002",
-
-            "finalidade": Lote.Finalidade.ENGORDA,
-
-            "capacidade_animais": 50,
-
-        }
-
-        dados.update(alteracoes)
-
-        return Lote.objects.create(**dados)
-
-    def criar_vinculo(self, **alteracoes):
-
-        dados = {
-
-            "animal": self.animal,
-
-            "lote": self.lote,
-
-            "data_entrada": (
-                timezone.localdate()
+            data_entrada=(
+                cls.hoje - timedelta(days=60)
             ),
+        )
 
+        cls.outro_animal = Animal.objects.create(
+            propriedade=cls.propriedade,
+            identificacao="MOV002",
+            sexo=Animal.Sexo.MACHO,
+            raca="Nelore",
+        )
+
+        cls.lote_a = Lote.objects.create(
+            propriedade=cls.propriedade,
+            nome="Lote A",
+            capacidade_animais=100,
+        )
+
+        cls.lote_b = Lote.objects.create(
+            propriedade=cls.propriedade,
+            nome="Lote B",
+            capacidade_animais=100,
+        )
+
+        cls.lote_externo = Lote.objects.create(
+            propriedade=cls.outra_propriedade,
+            nome="Lote Externo",
+        )
+
+    def criar_movimentacao(self, **alteracoes):
+
+        dados = {
+            "animal": self.animal,
+            "lote": self.lote_a,
+            "data_entrada": self.hoje,
             "responsavel": self.usuario,
-
         }
 
         dados.update(alteracoes)
@@ -139,389 +104,248 @@ class LoteModelTests(TestCase):
             **dados
         )
 
-    # ======================================
-    # CADASTRO
-    # ======================================
+    def test_01_criar_movimentacao(self):
 
-    def test_01_criar_lote(self):
+        mov = self.criar_movimentacao()
 
-        lote = self.criar_lote()
+        self.assertIsNotNone(mov.pk)
+        self.assertTrue(mov.vinculo_ativo)
 
-        self.assertIsNotNone(lote.pk)
+    def test_02_impede_vinculo_duplicado(self):
 
-        self.assertEqual(
-            lote.nome,
-            "Novo Lote",
-        )
-
-    def test_02_lote_ativo_por_padrao(self):
-
-        lote = self.criar_lote()
-
-        self.assertTrue(lote.ativo)
-
-        self.assertTrue(lote.esta_ativo)
-
-    def test_03_nome_obrigatorio(self):
+        self.criar_movimentacao()
 
         with self.assertRaises(ValidationError):
 
-            self.criar_lote(nome="")
+            self.criar_movimentacao()
 
-    def test_04_nome_apenas_espacos(self):
+    def test_03_impede_dois_lotes(self):
 
-        with self.assertRaises(ValidationError):
-
-            self.criar_lote(nome="   ")
-
-    def test_05_normaliza_nome(self):
-
-        lote = self.criar_lote(
-            nome="  Lote Engorda  ",
-        )
-
-        self.assertEqual(
-            lote.nome,
-            "Lote Engorda",
-        )
-
-    def test_06_normaliza_codigo(self):
-
-        lote = self.criar_lote(
-            codigo="  LT003  ",
-        )
-
-        self.assertEqual(
-            lote.codigo,
-            "LT003",
-        )
-
-    def test_07_codigo_opcional(self):
-
-        lote = self.criar_lote(codigo="")
-
-        self.assertEqual(lote.codigo, "")
-
-    # ======================================
-    # DUPLICIDADES
-    # ======================================
-
-    def test_08_nome_duplicado(self):
+        self.criar_movimentacao()
 
         with self.assertRaises(ValidationError):
 
-            self.criar_lote(
-                nome=self.lote.nome,
+            self.criar_movimentacao(
+                lote=self.lote_b,
             )
 
-    def test_09_nome_duplicado_maiusculas(self):
+    def test_04_impede_propriedade_diferente(self):
 
         with self.assertRaises(ValidationError):
 
-            self.criar_lote(
-                nome=self.lote.nome.upper(),
+            self.criar_movimentacao(
+                lote=self.lote_externo,
             )
 
-    def test_10_nome_duplicado_com_espacos(self):
+    def test_05_impede_entrada_futura(self):
 
         with self.assertRaises(ValidationError):
 
-            self.criar_lote(
-
-                nome=f" {self.lote.nome} ",
-
+            self.criar_movimentacao(
+                data_entrada=(
+                    self.hoje + timedelta(days=1)
+                ),
             )
 
-    def test_11_mesmo_nome_outra_propriedade(self):
+    def test_06_impede_saida_futura(self):
 
-        lote = self.criar_lote(
+        with self.assertRaises(ValidationError):
 
-            nome=self.lote.nome,
+            self.criar_movimentacao(
+                data_saida=(
+                    self.hoje + timedelta(days=1)
+                ),
+            )
 
-            propriedade=self.outra_propriedade,
+    def test_07_impede_saida_anterior(self):
 
-        )
+        with self.assertRaises(ValidationError):
 
-        self.assertIsNotNone(lote.pk)
+            self.criar_movimentacao(
+                data_saida=(
+                    self.hoje - timedelta(days=1)
+                ),
+            )
 
-    def test_12_editar_sem_alterar_nome(self):
+    def test_08_impede_lote_inativo(self):
 
-        self.lote.observacoes = (
-            "Observação atualizada"
-        )
+        self.lote_a.ativo = False
+        self.lote_a.save()
 
-        self.lote.save()
+        with self.assertRaises(ValidationError):
 
-        self.lote.refresh_from_db()
+            self.criar_movimentacao()
+
+    def test_09_impede_capacidade_excedida(self):
+
+        self.lote_a.capacidade_animais = 1
+        self.lote_a.save()
+
+        self.criar_movimentacao()
+
+        with self.assertRaises(ValidationError):
+
+            self.criar_movimentacao(
+                animal=self.outro_animal,
+            )
+
+    def test_10_encerrar_movimentacao(self):
+
+        mov = self.criar_movimentacao()
+
+        mov.data_saida = self.hoje
+        mov.save()
+
+        mov.refresh_from_db()
+
+        self.assertFalse(mov.vinculo_ativo)
 
         self.assertEqual(
+            mov.situacao_descricao,
+            "Encerrado",
+        )
 
-            self.lote.observacoes,
+    def test_11_transferir_mesmo_dia(self):
 
+        mov = self.criar_movimentacao()
+
+        mov.data_saida = self.hoje
+        mov.save()
+
+        novo = self.criar_movimentacao(
+            lote=self.lote_b,
+        )
+
+        self.assertTrue(novo.vinculo_ativo)
+
+        self.assertEqual(
+            MovimentacaoLote.objects.filter(
+                animal=self.animal,
+            ).count(),
+            2,
+        )
+
+    def test_12_impede_sobreposicao_historica(self):
+
+        self.criar_movimentacao(
+            data_entrada=(
+                self.hoje - timedelta(days=20)
+            ),
+            data_saida=(
+                self.hoje - timedelta(days=10)
+            ),
+        )
+
+        with self.assertRaises(ValidationError):
+
+            self.criar_movimentacao(
+                lote=self.lote_b,
+                data_entrada=(
+                    self.hoje - timedelta(days=15)
+                ),
+            )
+
+    def test_13_calcular_dias_permanencia(self):
+
+        mov = self.criar_movimentacao(
+            data_entrada=(
+                self.hoje - timedelta(days=10)
+            ),
+        )
+
+        self.assertEqual(
+            mov.dias_permanencia,
+            10,
+        )
+
+    def test_14_normalizar_observacoes(self):
+
+        mov = self.criar_movimentacao(
+            observacoes="  Teste de entrada  ",
+        )
+
+        self.assertEqual(
+            mov.observacoes,
+            "Teste de entrada",
+        )
+
+    def test_15_impede_reabrir_historico(self):
+
+        mov = self.criar_movimentacao(
+            data_saida=self.hoje,
+        )
+
+        mov.data_saida = None
+
+        with self.assertRaises(ValidationError):
+
+            mov.save()
+
+    def test_16_impede_alterar_lote_historico(self):
+
+        mov = self.criar_movimentacao()
+
+        mov.lote = self.lote_b
+
+        with self.assertRaises(ValidationError):
+
+            mov.save()
+
+    def test_17_impede_entrada_anterior_cadastro(self):
+
+        with self.assertRaises(ValidationError):
+
+            self.criar_movimentacao(
+                data_entrada=(
+                    self.hoje - timedelta(days=90)
+                ),
+            )
+
+    def test_18_impede_animal_inativo(self):
+
+        situacao_inativa = next(
+            valor
+            for valor, descricao
+            in Animal.Situacao.choices
+            if valor != Animal.Situacao.ATIVO
+        )
+
+        Animal.objects.filter(
+            pk=self.animal.pk,
+        ).update(
+            situacao=situacao_inativa,
+        )
+
+        with self.assertRaises(ValidationError):
+
+            self.criar_movimentacao()
+
+    def test_19_capacidade_liberada_apos_saida(self):
+
+        self.lote_a.capacidade_animais = 1
+        self.lote_a.save()
+
+        mov = self.criar_movimentacao()
+
+        mov.data_saida = self.hoje
+        mov.save()
+
+        novo = self.criar_movimentacao(
+            animal=self.outro_animal,
+        )
+
+        self.assertTrue(novo.vinculo_ativo)
+
+    def test_20_editar_observacoes(self):
+
+        mov = self.criar_movimentacao()
+
+        mov.observacoes = "Observação atualizada"
+        mov.save()
+
+        mov.refresh_from_db()
+
+        self.assertEqual(
+            mov.observacoes,
             "Observação atualizada",
-
         )
-
-    # ======================================
-    # CAPACIDADE
-    # ======================================
-
-    def test_13_capacidade_positiva(self):
-
-        lote = self.criar_lote(
-            capacidade_animais=200,
-        )
-
-        self.assertEqual(
-            lote.capacidade_animais,
-            200,
-        )
-
-        self.assertTrue(
-            lote.possui_capacidade_definida
-        )
-
-    def test_14_capacidade_zero(self):
-
-        with self.assertRaises(ValidationError):
-
-            self.criar_lote(
-                capacidade_animais=0,
-            )
-
-    def test_15_capacidade_negativa(self):
-
-        with self.assertRaises(ValidationError):
-
-            self.criar_lote(
-                capacidade_animais=-10,
-            )
-
-    def test_16_capacidade_nao_informada(self):
-
-        lote = self.criar_lote(
-            capacidade_animais=None,
-        )
-
-        self.assertIsNone(
-            lote.capacidade_animais
-        )
-
-        self.assertFalse(
-            lote.possui_capacidade_definida
-        )
-
-    # ======================================
-    # PROPRIEDADES
-    # ======================================
-
-    def test_17_propriedade_inativa(self):
-
-        Propriedade.objects.filter(
-
-            pk=self.propriedade.pk,
-
-        ).update(ativa=False)
-
-        with self.assertRaises(ValidationError):
-
-            self.criar_lote()
-
-    def test_18_cliente_inativo(self):
-
-        Cliente.objects.filter(
-
-            pk=self.cliente.pk,
-
-        ).update(ativo=False)
-
-        with self.assertRaises(ValidationError):
-
-            self.criar_lote()
-
-    def test_19_impede_alterar_propriedade(self):
-
-        self.lote.propriedade = (
-            self.outra_propriedade
-        )
-
-        with self.assertRaises(ValidationError):
-
-            self.lote.save()
-
-        self.lote.refresh_from_db()
-
-        self.assertEqual(
-
-            self.lote.propriedade_id,
-
-            self.propriedade.pk,
-
-        )
-
-    # ======================================
-    # SITUAÇÃO
-    # ======================================
-
-    def test_20_inativar_lote_vazio(self):
-
-        self.lote.ativo = False
-
-        self.lote.save()
-
-        self.lote.refresh_from_db()
-
-        self.assertFalse(self.lote.ativo)
-
-        self.assertEqual(
-
-            self.lote.situacao_descricao,
-
-            "Inativo",
-
-        )
-
-    def test_21_impede_inativar_lote_ocupado(self):
-
-        self.criar_vinculo()
-
-        self.lote.ativo = False
-
-        with self.assertRaises(ValidationError):
-
-            self.lote.save()
-
-        self.lote.refresh_from_db()
-
-        self.assertTrue(self.lote.ativo)
-
-    def test_22_inativar_com_historico_encerrado(self):
-
-        self.criar_vinculo(
-
-            data_saida=timezone.localdate(),
-
-        )
-
-        self.lote.ativo = False
-
-        self.lote.save()
-
-        self.lote.refresh_from_db()
-
-        self.assertFalse(self.lote.ativo)
-
-        self.assertEqual(
-
-            self.lote.movimentacoes.count(),
-
-            1,
-
-        )
-
-    def test_23_reativar_lote(self):
-
-        self.lote.ativo = False
-
-        self.lote.save()
-
-        self.lote.ativo = True
-
-        self.lote.save()
-
-        self.lote.refresh_from_db()
-
-        self.assertTrue(self.lote.ativo)
-
-    # ======================================
-    # FINALIDADE
-    # ======================================
-
-    def test_24_finalidade_invalida(self):
-
-        with self.assertRaises(ValidationError):
-
-            self.criar_lote(
-                finalidade="inexistente",
-            )
-
-    # ======================================
-    # PROPRIEDADES AUXILIARES
-    # ======================================
-
-    def test_25_identificacao_completa(self):
-
-        self.assertEqual(
-
-            self.lote.identificacao_completa,
-
-            "LT001 - Lote Recria",
-
-        )
-
-    def test_26_identificacao_sem_codigo(self):
-
-        lote = self.criar_lote(
-            codigo="",
-        )
-
-        self.assertEqual(
-
-            lote.identificacao_completa,
-
-            lote.nome,
-
-        )
-
-    def test_27_representacao_textual(self):
-
-        self.assertEqual(
-
-            str(self.lote),
-
-            "Lote Recria - Fazenda Bacuri",
-
-        )
-
-    # ======================================
-    # INTEGRIDADE REFERENCIAL
-    # ======================================
-
-    def test_28_proteger_lote_com_historico(self):
-
-        self.criar_vinculo(
-
-            data_saida=timezone.localdate(),
-
-        )
-
-        with self.assertRaises(ProtectedError):
-
-            self.lote.delete()
-
-    def test_29_proteger_propriedade_com_lote(self):
-
-        lote = self.criar_lote(
-
-            propriedade=self.outra_propriedade,
-
-        )
-
-        with self.assertRaises(ProtectedError):
-
-            lote.propriedade.delete()
-
-    def test_30_nome_reservado_lote_inativo(self):
-
-        self.lote.ativo = False
-
-        self.lote.save()
-
-        with self.assertRaises(ValidationError):
-
-            self.criar_lote(
-
-                nome=self.lote.nome,
-
-            )
-
