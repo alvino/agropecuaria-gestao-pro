@@ -1,0 +1,416 @@
+
+{% if indicadores.pode_visualizar_lotes %}
+
+{% with dados=indicadores.resumo_lotes %}
+
+<section class="mb-4" id="resumoLotesDashboard">
+
+    <div class="d-flex flex-wrap
+                justify-content-between
+                align-items-center gap-2 mb-3">
+
+        <div>
+
+            <h2 class="h5 mb-1">
+
+                <i class="bi bi-collection
+                          text-success me-1"></i>
+
+                Resumo de lotes
+
+            </h2>
+
+            <p class="small text-muted mb-0">
+
+                Ocupação e distribuição do
+                rebanho por propriedade.
+
+            </p>
+
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a href="{% url 'lotes:lista' %}{% if propriedade_selecionada %}?propriedade={{ propriedade_selecionada.pk }}{% endif %}"
+               class="btn btn-outline-success btn-sm">
+
+                <i class="bi bi-list-ul"></i>
+
+                Gerenciar lotes
+
+            </a>
+
+            {% if pode_auditar_lotes %}
+
+                <a href="{% url 'lotes:auditoria' %}"
+                   class="btn btn-outline-secondary btn-sm">
+
+                    <i class="bi bi-shield-check"></i>
+
+                    Auditoria
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- INDICADORES DE OCUPAÇÃO -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+
+            {% include "dashboard/includes/indicador.html" with titulo="Lotes vazios" valor=dados.lotes_vazios icone="bi-inbox" descricao="Lotes ativos sem vínculos" only %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "dashboard/includes/indicador.html" with titulo="Lotes ocupados" valor=dados.lotes_ocupados icone="bi-collection" descricao="Lotes ativos com vínculos" only %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "dashboard/includes/indicador.html" with titulo="Lotes lotados" valor=dados.lotes_lotados icone="bi-exclamation-triangle" descricao="Capacidade atingida" only %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "dashboard/includes/indicador.html" with titulo="Vagas disponíveis" valor=dados.vagas_disponiveis icone="bi-door-open" descricao="Lotes com capacidade definida" only %}
+
+        </div>
+
+        {% if indicadores.pode_visualizar_animais %}
+
+        <div class="col-6 col-xl-3">
+
+            {% include "dashboard/includes/indicador.html" with titulo="Animais com lote" valor=dados.animais_com_lote icone="bi-check-circle" descricao="Animais ativos vinculados" only %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "dashboard/includes/indicador.html" with titulo="Animais sem lote" valor=dados.animais_sem_lote icone="bi-question-circle" descricao="Sem vínculo operacional válido" only %}
+
+        </div>
+
+        {% endif %}
+
+        {% if indicadores.pode_visualizar_pesagens %}
+
+        <div class="col-6 col-xl-3">
+
+            {% if dados.animais_com_peso %}
+
+                {% include "dashboard/includes/indicador.html" with titulo="Peso dos animais em lotes" valor=dados.peso_total|floatformat:"2g" unidade="kg" icone="bi-speedometer" descricao="Peso real e estimado disponível" only %}
+
+            {% else %}
+
+                {% include "dashboard/includes/indicador.html" with titulo="Peso dos animais em lotes" valor=None icone="bi-speedometer" descricao="Peso indisponível" only %}
+
+            {% endif %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% if dados.animais_com_peso %}
+
+                {% include "dashboard/includes/indicador.html" with titulo="UA dos animais em lotes" valor=dados.total_ua|floatformat:"3g" unidade="UA" icone="bi-calculator" descricao="Peso disponível ÷ 450 kg" only %}
+
+            {% else %}
+
+                {% include "dashboard/includes/indicador.html" with titulo="UA dos animais em lotes" valor=None icone="bi-calculator" descricao="Peso indisponível" only %}
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- ALERTAS OPERACIONAIS -->
+
+    {% if dados.lotes_acima_capacidade %}
+
+        <div class="alert alert-danger">
+
+            <i class="bi bi-exclamation-octagon me-1"></i>
+
+            Existem {{ dados.lotes_acima_capacidade }}
+            lotes acima da capacidade cadastrada.
+
+        </div>
+
+    {% endif %}
+
+    {% if dados.lotes_inativos_ocupados %}
+
+        <div class="alert alert-warning">
+
+            <i class="bi bi-exclamation-triangle me-1"></i>
+
+            Existem {{ dados.lotes_inativos_ocupados }}
+            lotes inativos com vínculos abertos.
+
+        </div>
+
+    {% endif %}
+
+    {% if dados.lotes_sem_capacidade %}
+
+        <div class="alert alert-info">
+
+            <i class="bi bi-info-circle me-1"></i>
+
+            Existem {{ dados.lotes_sem_capacidade }}
+            lotes ativos sem capacidade definida.
+
+            Esses lotes não participam do cálculo
+            percentual de ocupação.
+
+        </div>
+
+    {% endif %}
+
+    {% if indicadores.pode_visualizar_pesagens %}
+
+        {% if dados.animais_sem_peso %}
+
+            <div class="alert alert-warning">
+
+                Existem {{ dados.animais_sem_peso }}
+                animais vinculados sem peso disponível.
+
+                Os totais de peso e UA são parciais.
+
+            </div>
+
+        {% endif %}
+
+    {% endif %}
+
+    <!-- OCUPAÇÃO GERAL -->
+
+    <div class="card mb-4">
+
+        <div class="card-header bg-white">
+
+            <strong>
+
+                <i class="bi bi-bar-chart-line me-1"></i>
+
+                Ocupação geral dos lotes
+
+            </strong>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3 mb-3">
+
+                <div class="col-md-4">
+
+                    <div class="small text-muted">
+                        Capacidade cadastrada
+                    </div>
+
+                    <strong class="fs-4">
+                        {{ dados.capacidade_total }}
+                    </strong>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="small text-muted">
+                        Vínculos em lotes com limite
+                    </div>
+
+                    <strong class="fs-4">
+
+                        {{ dados.vinculos_capacidade_definida }}
+
+                    </strong>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="small text-muted">
+                        Percentual de ocupação
+                    </div>
+
+                    <strong class="fs-4">
+
+                        {% if dados.percentual_ocupacao is not None %}
+
+                            {{ dados.percentual_ocupacao|floatformat:2 }}%
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            {% if dados.percentual_ocupacao is not None %}
+
+                <div class="progress"
+                     role="progressbar"
+                     aria-label="Ocupação geral"
+                     aria-valuemin="0"
+                     aria-valuemax="100"
+                     aria-valuenow="{% if dados.percentual_ocupacao > 100 %}100{% else %}{{ dados.percentual_ocupacao|floatformat:'2u' }}{% endif %}"
+                     style="height: 12px;">
+
+                    <div class="progress-bar {% if dados.percentual_ocupacao >= 100 %}bg-danger{% else %}bg-success{% endif %}"
+                         style="width: {% if dados.percentual_ocupacao > 100 %}100{% else %}{{ dados.percentual_ocupacao|floatformat:'2u' }}{% endif %}%;">
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- DISTRIBUIÇÃO POR PROPRIEDADE -->
+
+    <div class="card mb-4">
+
+        <div class="card-header bg-white">
+
+            <strong>
+
+                <i class="bi bi-geo-alt me-1"></i>
+
+                Lotes por propriedade
+
+            </strong>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover
+                          align-middle mb-0">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Propriedade</th>
+
+                        <th>Ativos</th>
+
+                        <th>Inativos</th>
+
+                        <th>Lotados</th>
+
+                        <th>Capacidade</th>
+
+                        <th>Ocupação</th>
+
+                        <th>Vagas</th>
+
+                        <th>Ações</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in dados.propriedades %}
+
+                    <tr>
+
+                        <td>
+
+                            <strong>{{ item.nome }}</strong>
+
+                        </td>
+
+                        <td>{{ item.lotes_ativos }}</td>
+
+                        <td>{{ item.lotes_inativos }}</td>
+
+                        <td>{{ item.lotes_lotados }}</td>
+
+                        <td>{{ item.capacidade }}</td>
+
+                        <td>
+
+                            {% if item.percentual is not None %}
+
+                                {{ item.percentual|floatformat:2 }}%
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>{{ item.vagas }}</td>
+
+                        <td>
+
+                            <a href="{% url 'lotes:lista' %}?propriedade={{ item.propriedade_id }}"
+                               class="btn btn-sm btn-outline-success">
+
+                                <i class="bi bi-eye"></i>
+
+                                Consultar
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="8"
+                            class="text-center text-muted py-4">
+
+                            Nenhuma propriedade disponível.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endwith %}
+
+{% endif %}
+

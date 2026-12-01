@@ -15,6 +15,7 @@ from django.views.decorators.http import (
     require_http_methods,
 )
 
+from apps.lotes.integracao_services import obter_integracao_lote_animal
 from apps.usuarios.decorators import (
     permissao_necessaria,
 )
@@ -294,6 +295,7 @@ def novo_animal(request):
 # ==========================================
 
 
+
 @permissao_necessaria("animais.view_animal")
 @require_GET
 def detalhe_animal(request, pk):
@@ -303,10 +305,15 @@ def detalhe_animal(request, pk):
     )
 
     ficha = obter_ficha_animal(
+
         usuario=request.user,
+
         cliente_id=cliente.pk,
+
         animal_id=pk,
+
         propriedade_id=propriedade_id,
+
     )
 
     animal = ficha["animal"]
@@ -317,23 +324,51 @@ def detalhe_animal(request, pk):
     )
 
     permissoes["pode_editar"] = (
+
         permissoes["pode_editar"]
+
         and animal.esta_ativo
+
     )
 
     permissoes["pode_alterar_situacao"] = (
 
         administrador_de_cliente(
+
             request.user,
+
             cliente_id=cliente.pk,
+
         )
 
         and possui_permissao(
+
             request.user,
+
             "animais.change_animal",
+
             cliente_id=cliente.pk,
+
         )
 
+    )
+
+    # ======================================
+    # INTEGRAÇÃO COM LOTES
+    # ======================================
+
+    integracao_lotes = (
+        obter_integracao_lote_animal(
+
+            usuario=request.user,
+
+            cliente_id=cliente.pk,
+
+            animal_id=animal.pk,
+
+            propriedade_id=propriedade_id,
+
+        )
     )
 
     contexto = {
@@ -346,13 +381,22 @@ def detalhe_animal(request, pk):
 
         **permissoes,
 
+        "integracao_lotes": (
+            integracao_lotes
+        ),
+
     }
 
     return render(
+
         request,
+
         "animais/detalhe.html",
+
         contexto,
+
     )
+
 
 
 # ==========================================

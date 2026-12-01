@@ -1,0 +1,136 @@
+
+{% if integracao_lotes is not None %}
+
+<section class="card animal-form-card mb-4"
+         id="integracaoLotesAnimal">
+
+    <div class="card-header">
+
+        <i class="bi bi-collection"></i>
+
+        Lote atual
+
+    </div>
+
+    <div class="card-body">
+
+        {% if integracao_lotes.vinculo_duplicado %}
+
+            <div class="alert alert-danger">
+
+                <i class="bi bi-exclamation-octagon"></i>
+
+                O animal possui mais de um vínculo
+                aberto no contexto autorizado.
+
+                Solicite uma auditoria dos lotes.
+
+            </div>
+
+        {% elif integracao_lotes.lote_atual %}
+
+            {% with lote=integracao_lotes.lote_atual mov=integracao_lotes.movimentacao %}
+
+                <div class="mb-3">
+
+                    <div class="small text-muted">
+
+                        Lote vinculado
+
+                    </div>
+
+                    <a href="{% url 'lotes:detalhe' lote.pk %}"
+                       class="fw-semibold text-success
+                              text-decoration-none">
+
+                        {{ lote.nome }}
+
+                    </a>
+
+                </div>
+
+                <hr>
+
+                {% include "animais/includes/dado.html" with titulo="Propriedade" valor=lote.propriedade.nome only %}
+
+                <hr>
+
+                {% include "animais/includes/dado.html" with titulo="Finalidade" valor=lote.get_finalidade_display only %}
+
+                <hr>
+
+                {% include "animais/includes/dado.html" with titulo="Entrada no lote" valor=mov.data_entrada|date:"d/m/Y" only %}
+
+                <hr>
+
+                <div class="small text-muted">
+
+                    Permanência
+
+                </div>
+
+                <strong>
+
+                    {{ mov.dias_permanencia }} dias
+
+                </strong>
+
+                {% if integracao_lotes.vinculo_inconsistente %}
+
+                    <div class="alert alert-warning mt-3">
+
+                        O vínculo atual apresenta
+                        inconsistência operacional.
+
+                    </div>
+
+                {% endif %}
+
+            {% endwith %}
+
+        {% else %}
+
+            <div class="text-center py-3">
+
+                <i class="bi bi-collection
+                          text-muted fs-2"></i>
+
+                <p class="text-muted mt-2 mb-0">
+
+                    Nenhum vínculo aberto
+                    no contexto autorizado.
+
+                </p>
+
+            </div>
+
+        {% endif %}
+
+        <div class="border-top pt-3 mt-3">
+
+            <div class="small text-muted mb-2">
+
+                Registros de movimentação:
+
+                {{ integracao_lotes.total_movimentacoes }}
+
+            </div>
+
+            <a href="{% url 'lotes:historico_animal' animal.pk %}"
+               class="btn btn-outline-success
+                      btn-sm w-100">
+
+                <i class="bi bi-clock-history"></i>
+
+                Histórico de lotes
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endif %}
+
