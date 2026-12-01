@@ -84,7 +84,9 @@
 
 <a class="btn btn-outline-secondary" href="{% url 'lotes:historico' lote.pk %}"><i class="bi bi-clock-history"></i> Histórico</a>{% endif %}
 {% if pode_alterar_situacao %}{% if lote.ativo and resumo.quantidade_animais %}<button type="button" class="btn btn-outline-danger" disabled>Inativar lote</button><div class="small text-muted">Encerre os vínculos antes de inativar.</div>{% else %}<button type="button" class="btn {% if lote.ativo %}btn-outline-danger{% else %}btn-outline-success{% endif %}" data-bs-toggle="modal" data-bs-target="#modalSituacaoLote">{% if lote.ativo %}Inativar lote{% else %}Reativar lote{% endif %}</button>{% include "lotes/includes/situacao_modal.html" %}{% endif %}{% endif %}
-</div></section></div></div>
+</div></section></div>
+{% include "lotes/includes/indicadores_zootecnicos.html" %}
+</div>
 {% if pode_visualizar_animais %}<section class="card lote-card"><div class="card-header"><i class="bi bi-list-ul"></i> Animais vinculados</div><div class="table-responsive"><table class="table table-hover align-middle lote-tabela mb-0"><thead><tr><th>Identificação</th><th>Sexo</th><th>Raça</th><th>Situação</th></tr></thead><tbody>{% for animal in animais %}<tr><td><a class="lote-link" href="{% url 'animais:detalhe' animal.pk %}">{{ animal.identificacao }}</a></td><td>{{ animal.get_sexo_display }}</td><td>{{ animal.raca }}</td><td>{{ animal.get_situacao_display }}</td></tr>{% empty %}<tr><td colspan="4" class="text-center text-muted py-4">Nenhum animal vinculado.</td></tr>{% endfor %}</tbody></table></div><div class="card-footer">{% include "lotes/includes/paginacao.html" with pagina=animais only %}</div></section>{% endif %}
 </div>
 {% endblock %}

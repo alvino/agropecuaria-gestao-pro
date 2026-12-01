@@ -5,6 +5,11 @@ from django.core.exceptions import ValidationError
 
 from django.core.paginator import Paginator
 
+from .indicadores_services import (
+    pode_visualizar_indicadores_lote,
+    obter_indicadores_zootecnicos_lote,
+)
+
 from django.db import (
     IntegrityError,
     transaction,
@@ -292,6 +297,7 @@ def novo_lote(request):
     )
 
 
+
 # ==========================================
 # DETALHAR LOTE
 # ==========================================
@@ -316,14 +322,22 @@ def detalhe_lote(request, pk):
         request
     )
 
+    # ======================================
+    # ANIMAIS VINCULADOS
+    # ======================================
+
     animais = None
 
     if permissoes["pode_visualizar_animais"]:
 
         animais = listar_animais_lote(
+
             **contexto,
+
             lote_id=pk,
+
             somente_ativos=False,
+
         )
 
         animais = Paginator(
@@ -332,6 +346,40 @@ def detalhe_lote(request, pk):
         ).get_page(
             request.GET.get("page")
         )
+
+    # ======================================
+    # INDICADORES ZOOTÉCNICOS
+    # ======================================
+
+    pode_visualizar_indicadores = (
+        pode_visualizar_indicadores_lote(
+
+            usuario=request.user,
+
+            cliente_id=contexto[
+                "cliente_id"
+            ],
+
+        )
+    )
+
+    indicadores_zootecnicos = None
+
+    if pode_visualizar_indicadores:
+
+        indicadores_zootecnicos = (
+            obter_indicadores_zootecnicos_lote(
+
+                **contexto,
+
+                lote_id=pk,
+
+            )
+        )
+
+    # ======================================
+    # INTERFACE
+    # ======================================
 
     return render(
 
@@ -349,9 +397,18 @@ def detalhe_lote(request, pk):
 
             "animais": animais,
 
+            "pode_visualizar_indicadores": (
+                pode_visualizar_indicadores
+            ),
+
+            "indicadores_zootecnicos": (
+                indicadores_zootecnicos
+            ),
+
         },
 
     )
+
 
 
 # ==========================================

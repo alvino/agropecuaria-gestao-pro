@@ -1,0 +1,470 @@
+
+{% if pode_visualizar_indicadores %}
+
+{% with dados=indicadores_zootecnicos %}
+
+<section id="indicadoresZootecnicos"
+         class="mb-4">
+
+    <div class="d-flex flex-wrap
+                justify-content-between
+                align-items-center gap-2 mb-3">
+
+        <div>
+
+            <h2 class="h5 mb-1">
+
+                <i class="bi bi-bar-chart-line
+                          text-success me-1"></i>
+
+                Indicadores zootécnicos
+
+            </h2>
+
+            <div class="small text-muted">
+
+                Referência:
+                {{ dados.data_referencia|date:"d/m/Y" }}
+
+                · Animais ativos do lote
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- INDICADORES PRINCIPAIS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+
+            {% include "lotes/includes/indicador.html" with titulo="Peso total (kg)" valor=dados.peso_total icone="bi-speedometer2" classe="icone-verde" descricao="Peso real e estimado conhecido" only %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "lotes/includes/indicador.html" with titulo="Peso médio (kg)" valor=dados.peso_medio icone="bi-graph-up" classe="icone-azul" descricao="Por animal com peso" only %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "lotes/includes/indicador.html" with titulo="UA total" valor=dados.total_ua icone="bi-collection" classe="icone-verde" descricao="1 UA = 450 kg" only %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "lotes/includes/indicador.html" with titulo="UA média" valor=dados.ua_media icone="bi-calculator" classe="icone-neutro" descricao="Por animal com peso" only %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "lotes/includes/indicador.html" with titulo="GMD médio (kg/dia)" valor=dados.gmd_medio icone="bi-graph-up-arrow" classe="icone-verde" descricao="Duas últimas pesagens reais" only %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "lotes/includes/indicador.html" with titulo="Arrobas equivalentes" valor=dados.arrobas_total icone="bi-speedometer" classe="icone-azul" descricao="Peso vivo ÷ 30 kg" only %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "lotes/includes/indicador.html" with titulo="Machos ativos" valor=dados.total_machos icone="bi-gender-male" classe="icone-azul" descricao="" only %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "lotes/includes/indicador.html" with titulo="Fêmeas ativas" valor=dados.total_femeas icone="bi-gender-female" classe="icone-neutro" descricao="" only %}
+
+        </div>
+
+    </div>
+
+    <!-- QUALIDADE DOS DADOS -->
+
+    {% if dados.animais_sem_peso %}
+
+        <div class="alert alert-warning">
+
+            <i class="bi bi-exclamation-triangle
+                      me-1"></i>
+
+            Existem {{ dados.animais_sem_peso }}
+            animais sem informação de peso.
+
+            O peso total e a UA total representam
+            somente os animais com peso conhecido
+            ou estimado.
+
+        </div>
+
+    {% endif %}
+
+    {% if not dados.total_animais %}
+
+        <div class="alert alert-info">
+
+            <i class="bi bi-info-circle me-1"></i>
+
+            Nenhum animal ativo vinculado
+            a este lote.
+
+        </div>
+
+    {% endif %}
+
+    <div class="row g-4 mb-4">
+
+        <!-- COMPOSIÇÃO DO LOTE -->
+
+        <div class="col-lg-6">
+
+            <div class="card lote-card h-100">
+
+                <div class="card-header">
+
+                    <i class="bi bi-pie-chart"></i>
+
+                    Composição por categoria
+
+                </div>
+
+                <div class="card-body">
+
+                    {% for categoria in dados.categorias %}
+
+                        <div class="mb-3">
+
+                            <div class="d-flex
+                                        justify-content-between
+                                        small mb-1">
+
+                                <span>
+                                    {{ categoria.descricao }}
+                                </span>
+
+                                <strong>
+                                    {{ categoria.quantidade }}
+                                </strong>
+
+                            </div>
+
+                            <div class="progress"
+                                 role="progressbar"
+                                 aria-label="{{ categoria.descricao }}"
+                                 aria-valuenow="{{ categoria.quantidade }}"
+                                 aria-valuemin="0"
+                                 aria-valuemax="{{ dados.total_animais|default:1 }}"
+                                 style="height: 8px;">
+
+                                <div class="progress-bar bg-success"
+                                     style="width: {{ categoria.percentual|floatformat:'2u' }}%;">
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                    <div class="border-top pt-3">
+
+                        <strong>
+                            Total:
+                            {{ dados.total_animais }}
+                            animais
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- QUALIDADE DAS PESAGENS -->
+
+        <div class="col-lg-6">
+
+            <div class="card lote-card h-100">
+
+                <div class="card-header">
+
+                    <i class="bi bi-clipboard-data"></i>
+
+                    Composição dos pesos
+
+                </div>
+
+                <div class="card-body">
+
+                    <dl class="row">
+
+                        <dt class="col-8">
+                            Animais com peso real
+                        </dt>
+
+                        <dd class="col-4 text-end">
+                            {{ dados.animais_peso_real }}
+                        </dd>
+
+                        <dt class="col-8">
+                            Animais com peso estimado
+                        </dt>
+
+                        <dd class="col-4 text-end">
+                            {{ dados.animais_peso_estimado }}
+                        </dd>
+
+                        <dt class="col-8">
+                            Animais sem peso
+                        </dt>
+
+                        <dd class="col-4 text-end">
+                            {{ dados.animais_sem_peso }}
+                        </dd>
+
+                        <dt class="col-7">
+                            Peso real total
+                        </dt>
+
+                        <dd class="col-5 text-end">
+                            {{ dados.peso_real_total|floatformat:2 }} kg
+                        </dd>
+
+                        <dt class="col-7">
+                            Peso estimado total
+                        </dt>
+
+                        <dd class="col-5 text-end">
+                            {{ dados.peso_estimado_total|floatformat:2 }} kg
+                        </dd>
+
+                    </dl>
+
+                    <hr>
+
+                    <div class="d-flex
+                                justify-content-between
+                                mb-2">
+
+                        <strong>
+                            Cobertura de peso
+                        </strong>
+
+                        <strong class="text-success">
+
+                            {{ dados.cobertura_peso|floatformat:2 }}%
+
+                        </strong>
+
+                    </div>
+
+                    <div class="progress mb-3"
+                         role="progressbar"
+                         aria-label="Cobertura de peso"
+                         aria-valuenow="{{ dados.cobertura_peso|floatformat:'2u' }}"
+                         aria-valuemin="0"
+                         aria-valuemax="100">
+
+                        <div class="progress-bar bg-success"
+                             style="width: {{ dados.cobertura_peso|floatformat:'2u' }}%;">
+
+                        </div>
+
+                    </div>
+
+                    <div class="lote-orientacao">
+
+                        Pesagens reais têm prioridade.
+
+                        Na ausência de pesagem,
+                        utiliza-se a estimativa
+                        por idade e sexo.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- DESEMPENHO ZOOTÉCNICO -->
+
+    <div class="card lote-card">
+
+        <div class="card-header">
+
+            <i class="bi bi-graph-up-arrow"></i>
+
+            Desempenho zootécnico
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3 mb-3">
+
+                <div class="col-6 col-lg-3">
+
+                    <div class="small text-muted">
+                        Animais com GMD
+                    </div>
+
+                    <strong class="fs-4">
+                        {{ dados.animais_com_gmd }}
+                    </strong>
+
+                </div>
+
+                <div class="col-6 col-lg-3">
+
+                    <div class="small text-muted">
+                        Animais sem GMD
+                    </div>
+
+                    <strong class="fs-4">
+                        {{ dados.animais_sem_gmd }}
+                    </strong>
+
+                </div>
+
+                <div class="col-6 col-lg-3">
+
+                    <div class="small text-muted">
+                        Animais ganhando peso
+                    </div>
+
+                    <strong class="fs-4 text-success">
+                        {{ dados.animais_gmd_positivo }}
+                    </strong>
+
+                </div>
+
+                <div class="col-6 col-lg-3">
+
+                    <div class="small text-muted">
+                        Animais perdendo peso
+                    </div>
+
+                    <strong class="fs-4 text-danger">
+                        {{ dados.animais_gmd_negativo }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <hr>
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+
+                    <div class="small text-muted">
+                        GMD médio
+                    </div>
+
+                    <strong>
+
+                        {% if dados.gmd_medio is not None %}
+
+                            {{ dados.gmd_medio|floatformat:3 }}
+                            kg/dia
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="small text-muted">
+                        Maior GMD
+                    </div>
+
+                    <strong>
+
+                        {% if dados.gmd_maior is not None %}
+
+                            {{ dados.gmd_maior|floatformat:3 }}
+                            kg/dia
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="small text-muted">
+                        Menor GMD
+                    </div>
+
+                    <strong>
+
+                        {% if dados.gmd_menor is not None %}
+
+                            {{ dados.gmd_menor|floatformat:3 }}
+                            kg/dia
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="lote-orientacao mt-3">
+
+                <i class="bi bi-info-circle me-1"></i>
+
+                O GMD utiliza as duas últimas
+                pesagens reais autorizadas de
+                cada animal.
+
+                Pesos estimados não participam
+                deste cálculo.
+
+                O intervalo pode incluir períodos
+                anteriores à entrada no lote atual.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endwith %}
+
+{% endif %}
