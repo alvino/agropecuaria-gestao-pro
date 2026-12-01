@@ -1,0 +1,222 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    Histórico do animal
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/lotes.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="pagina-modulo modulo-lotes">
+
+    <nav aria-label="breadcrumb">
+
+        <ol class="breadcrumb small">
+
+            <li class="breadcrumb-item">
+                <a href="{% url 'dashboard' %}">
+                    Dashboard
+                </a>
+            </li>
+
+            <li class="breadcrumb-item">
+                <a href="{% url 'lotes:lista' %}">
+                    Lotes
+                </a>
+            </li>
+
+            <li class="breadcrumb-item active">
+                Histórico individual
+            </li>
+
+        </ol>
+
+    </nav>
+
+    <div class="pagina-cabecalho">
+
+        <div>
+
+            <h1 class="pagina-titulo">
+
+                <i class="bi bi-clock-history"></i>
+
+                Histórico do animal
+
+            </h1>
+
+            <p class="pagina-descricao">
+
+                {{ animal.identificacao }}
+
+                · {{ animal.propriedade.nome }}
+
+            </p>
+
+        </div>
+
+        <div class="pagina-acoes">
+
+            <a href="{% url 'animais:detalhe' animal.pk %}"
+               class="btn btn-outline-success">
+
+                <i class="bi bi-card-list"></i>
+
+                Ficha do animal
+
+            </a>
+
+            <a href="{% url 'lotes:lista' %}"
+               class="btn btn-outline-secondary">
+
+                Voltar
+
+            </a>
+
+        </div>
+
+    </div>
+
+    {% include "lotes/includes/contexto.html" %}
+
+    <section class="card lote-card">
+
+        <div class="card-header">
+
+            <i class="bi bi-diagram-3"></i>
+
+            Linha do tempo dos lotes
+
+        </div>
+
+        <div class="card-body">
+
+            {% for mov in movimentacoes %}
+
+            <article class="border-start
+                            border-success
+                            border-3
+                            ps-3 mb-4">
+
+                <div class="d-flex
+                            flex-wrap
+                            justify-content-between
+                            gap-2 mb-2">
+
+                    <a href="{% url 'lotes:detalhe' mov.lote.pk %}"
+                       class="lote-link">
+
+                        {{ mov.lote.nome }}
+
+                    </a>
+
+                    <span class="lote-status {% if mov.vinculo_ativo %}lote-status-ativo{% else %}lote-status-inativo{% endif %}">
+
+                        {{ mov.situacao_descricao }}
+
+                    </span>
+
+                </div>
+
+                <div class="small text-muted mb-3">
+
+                    {{ mov.lote.propriedade.nome }}
+
+                </div>
+
+                <dl class="row g-2">
+
+                    <div class="col-6 col-md-3">
+
+                        <dt>Entrada</dt>
+
+                        <dd>
+                            {{ mov.data_entrada|date:"d/m/Y" }}
+                        </dd>
+
+                    </div>
+
+                    <div class="col-6 col-md-3">
+
+                        <dt>Saída</dt>
+
+                        <dd>
+                            {{ mov.data_saida|date:"d/m/Y"|default:"—" }}
+                        </dd>
+
+                    </div>
+
+                    <div class="col-6 col-md-3">
+
+                        <dt>Permanência</dt>
+
+                        <dd>
+                            {{ mov.dias_permanencia }} dias
+                        </dd>
+
+                    </div>
+
+                    <div class="col-6 col-md-3">
+
+                        <dt>Responsável pela entrada</dt>
+
+                        <dd>{{ mov.responsavel.username }}</dd>
+
+                    </div>
+
+                </dl>
+
+                <div class="small mb-2">
+
+                    {{ mov.classificacao_historico }}
+
+                </div>
+
+                {% if mov.observacoes %}
+
+                    <div class="lote-orientacao
+                                lote-observacoes">
+
+                        {{ mov.observacoes }}
+
+                    </div>
+
+                {% endif %}
+
+            </article>
+
+            {% empty %}
+
+                <div class="lote-lista-vazia">
+
+                    <i class="bi bi-clock-history"></i>
+
+                    <h5>
+
+                        Nenhuma movimentação encontrada.
+
+                    </h5>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="card-footer">
+
+            {% include "lotes/includes/paginacao.html" with pagina=pagina only %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,11 +1,10 @@
 
 from django.urls import path
 
-from apps.lotes import coletivo_views
-
 from . import views
-
 from . import movimentacao_views
+from . import coletivo_views
+from . import auditoria_views
 
 
 app_name = "lotes"
@@ -23,6 +22,18 @@ urlpatterns = [
         "novo/",
         views.novo_lote,
         name="novo",
+    ),
+
+    path(
+        "auditoria/",
+        auditoria_views.auditoria_lotes_view,
+        name="auditoria",
+    ),
+
+    path(
+        "animal/<int:animal_id>/historico/",
+        auditoria_views.historico_animal_view,
+        name="historico_animal",
     ),
 
     path(

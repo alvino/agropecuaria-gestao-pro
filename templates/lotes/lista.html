@@ -6,7 +6,21 @@
 {% block content %}
 <div class="pagina-modulo modulo-lotes">
 <nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li><li class="breadcrumb-item active" aria-current="page">Lotes</li></ol></nav>
-<div class="pagina-cabecalho"><div><h1 class="pagina-titulo"><i class="bi bi-collection" aria-hidden="true"></i> Gerenciamento de lotes</h1><p class="pagina-descricao">Organização e controle dos grupos do rebanho.</p></div><div class="pagina-acoes">{% if pode_cadastrar %}<a class="btn btn-success" href="{% url 'lotes:novo' %}"><i class="bi bi-plus-lg"></i> Novo lote</a>{% endif %}</div></div>
+<div class="pagina-cabecalho"><div><h1 class="pagina-titulo"><i class="bi bi-collection" aria-hidden="true"></i> Gerenciamento de lotes</h1><p class="pagina-descricao">Organização e controle dos grupos do rebanho.</p>
+</div>
+<div class="pagina-acoes">{% if pode_cadastrar %}<a class="btn btn-success" href="{% url 'lotes:novo' %}"><i class="bi bi-plus-lg"></i> Novo lote</a>{% endif %}
+{% if pode_auditar_lotes %}
+
+    <a href="{% url 'lotes:auditoria' %}"
+       class="btn btn-outline-success">
+
+        <i class="bi bi-shield-check"></i>
+
+        Auditoria
+
+    </a>
+
+{% endif %}</div></div>
 {% include "lotes/includes/contexto.html" %}<div class="row g-3 mb-4"><div class="col-6 col-xl-3">{% include "lotes/includes/indicador.html" with titulo="Total de lotes" valor=resumo.total_lotes icone="bi-collection" classe="icone-neutro" descricao="Todas as situações" only %}</div><div class="col-6 col-xl-3">{% include "lotes/includes/indicador.html" with titulo="Lotes ativos" valor=resumo.lotes_ativos icone="bi-check-circle" classe="icone-verde" descricao="" only %}</div><div class="col-6 col-xl-3">{% include "lotes/includes/indicador.html" with titulo="Animais vinculados" valor=resumo.total_animais icone="bi-database" classe="icone-azul" descricao="" only %}</div><div class="col-6 col-xl-3">{% include "lotes/includes/indicador.html" with titulo="Vagas disponíveis" valor=resumo.vagas_disponiveis icone="bi-door-open" classe="icone-verde" descricao="Lotes ativos com capacidade definida" only %}</div><div class="col-6 col-xl-3">{% include "lotes/includes/indicador.html" with titulo="Lotes vazios" valor=resumo.lotes_vazios icone="bi-inbox" classe="icone-neutro" descricao="" only %}</div><div class="col-6 col-xl-3">{% include "lotes/includes/indicador.html" with titulo="Lotes ocupados" valor=resumo.lotes_ocupados icone="bi-people" classe="icone-azul" descricao="" only %}</div><div class="col-6 col-xl-3">{% include "lotes/includes/indicador.html" with titulo="Lotes lotados" valor=resumo.lotes_lotados icone="bi-exclamation-triangle" classe="icone-amarelo" descricao="" only %}</div><div class="col-6 col-xl-3">{% include "lotes/includes/indicador.html" with titulo="Sem capacidade definida" valor=resumo.lotes_sem_capacidade icone="bi-question-circle" classe="icone-neutro" descricao="" only %}</div></div>
 {% if resumo.lotes_lotados %}<div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> Existem {{ resumo.lotes_lotados }} lote(s) com capacidade atingida.</div>{% endif %}
 <section class="card lote-card mb-4"><div class="card-header"><i class="bi bi-funnel"></i> Filtros de pesquisa</div><div class="card-body">
