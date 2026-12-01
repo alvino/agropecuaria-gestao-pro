@@ -57,6 +57,19 @@ from .permissions import (
     exigir_permissao_situacao,
 )
 
+from .historico_forms import (
+    FiltroHistoricoLoteForm,
+)
+
+from .historico_services import (
+    obter_historico_lote,
+    classificar_movimentacao,
+)
+
+from .auditoria_services import (
+    pode_auditar_lotes,
+)
+
 
 # ==========================================
 # TRATAMENTO DE ERROS
@@ -95,7 +108,12 @@ def adicionar_erros_formulario(form, erro):
 # ==========================================
 
 
+
 def contexto_interface(request):
+
+    contexto = obter_contexto_lotes(
+        request
+    )
 
     return {
 
@@ -107,7 +125,20 @@ def contexto_interface(request):
             request
         ),
 
+        "pode_auditar_lotes": (
+
+            pode_auditar_lotes(
+
+                usuario=request.user,
+
+                cliente_id=contexto["cliente_id"],
+
+            )
+
+        ),
+
     }
+
 
 
 # ==========================================
@@ -611,6 +642,7 @@ def reativar_lote(request, pk):
 # ==========================================
 
 
+
 @permissao_necessaria("lotes.view_lote")
 @permissao_necessaria("animais.view_animal")
 @require_GET
@@ -621,42 +653,85 @@ def historico_lote(request, pk):
     )
 
     lote = obter_lote(
+
         **contexto,
+
         lote_id=pk,
+
     )
 
-    situacao = request.GET.get(
+    filtros = request.GET.copy()
+
+    filtros.pop("page", None)
+
+    situacao = filtros.get(
         "situacao",
         "todos",
     )
 
     if situacao not in (
+
         "todos",
+
         "ativo",
+
         "encerrado",
+
     ):
 
         situacao = "todos"
 
         messages.warning(
+
             request,
+
             "Filtro de situação inválido.",
+
         )
 
-    movimentacoes = (
-        listar_movimentacoes_lote(
-            **contexto,
-            lote_id=pk,
-            situacao=situacao,
-        )
+    filtros["situacao"] = situacao
+
+    form = FiltroHistoricoLoteForm(
+        data=filtros,
     )
+
+    if form.is_valid():
+
+        movimentacoes = obter_historico_lote(
+
+            **contexto,
+
+            lote_id=pk,
+
+            filtros=form.cleaned_data,
+
+        )
+
+    else:
+
+        from .models import MovimentacaoLote
+
+        movimentacoes = (
+            MovimentacaoLote.objects.none()
+        )
 
     pagina = Paginator(
+
         movimentacoes,
+
         20,
+
     ).get_page(
+
         request.GET.get("page")
+
     )
+
+    for mov in pagina:
+
+        mov.classificacao_historico = (
+            classificar_movimentacao(mov)
+        )
 
     return render(
 
@@ -670,11 +745,17 @@ def historico_lote(request, pk):
 
             "lote": lote,
 
+            "form": form,
+
             "movimentacoes": pagina,
 
             "pagina": pagina,
 
             "situacao": situacao,
+
+            "parametros_filtro": (
+                filtros.urlencode()
+            ),
 
         },
 

@@ -1,13 +1,295 @@
+
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Histórico de movimentações{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/lotes.css' %}">{% endblock %}
-{% block extra_js %}<script src="{% static 'js/lotes.js' %}" defer></script>{% endblock %}
+
+{% block title %}
+    Histórico de movimentações
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/lotes.css' %}">
+{% endblock %}
+
 {% block content %}
+
 <div class="pagina-modulo modulo-lotes">
-<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li><li class="breadcrumb-item"><a href="{% url 'lotes:lista' %}">Lotes</a></li><li class="breadcrumb-item active" aria-current="page">Histórico de movimentações</li></ol></nav>
-<div class="pagina-cabecalho"><div><h1 class="pagina-titulo"><i class="bi bi-clock-history" aria-hidden="true"></i> Histórico de movimentações</h1><p class="pagina-descricao">{{ lote.nome }} · {{ lote.propriedade.nome }}</p></div><div class="pagina-acoes"><a class="btn btn-outline-secondary" href="{% if lote %}{% url 'lotes:detalhe' lote.pk %}{% else %}{% url 'lotes:lista' %}{% endif %}"><i class="bi bi-arrow-left"></i> Voltar</a></div></div>
-{% include "lotes/includes/contexto.html" %}<section class="card lote-card mb-4"><div class="card-header"><i class="bi bi-funnel"></i> Filtros de pesquisa</div><div class="card-body"><form method="get" action="{% url 'lotes:historico' lote.pk %}"><div class="row g-3 align-items-end"><div class="col-md-6"><label class="form-label" for="id_situacao">Situação</label><select name="situacao" id="id_situacao" class="form-select"><option value="todos" {% if situacao == 'todos' %}selected{% endif %}>Todas as movimentações</option><option value="ativo" {% if situacao == 'ativo' %}selected{% endif %}>Vínculos ativos</option><option value="encerrado" {% if situacao == 'encerrado' %}selected{% endif %}>Vínculos encerrados</option></select></div><div class="col-md-6 d-flex gap-2"><button type="submit" class="btn btn-success"><i class="bi bi-search"></i> Filtrar</button><a class="btn btn-outline-secondary" href="{% url 'lotes:historico' lote.pk %}">Limpar filtros</a></div></div></form></div></section>
-<section class="card lote-card"><div class="card-header"><i class="bi bi-clock-history"></i> Movimentações registradas</div><div class="table-responsive"><table class="table table-hover align-middle lote-tabela mb-0"><thead><tr><th>Animal</th><th>Entrada</th><th>Saída</th><th>Permanência</th><th>Responsável pela entrada</th><th>Situação</th><th>Observações</th></tr></thead><tbody>{% for mov in movimentacoes %}<tr><td><a class="lote-link" href="{% url 'animais:detalhe' mov.animal.pk %}">{{ mov.animal.identificacao }}</a></td><td>{{ mov.data_entrada|date:"d/m/Y" }}</td><td>{{ mov.data_saida|date:"d/m/Y"|default:"—" }}</td><td>{{ mov.dias_permanencia }} dias</td><td>{{ mov.responsavel.username }}</td><td><span class="lote-status {% if mov.vinculo_ativo %}lote-status-ativo{% else %}lote-status-inativo{% endif %}">{{ mov.situacao_descricao }}</span></td><td class="lote-observacoes">{{ mov.observacoes|default:"—" }}</td></tr>{% empty %}<tr><td colspan="7" class="text-center text-muted py-4">Nenhuma movimentação encontrada.</td></tr>{% endfor %}</tbody></table></div><div class="card-footer">{% with filtro="situacao="|add:situacao %}{% include "lotes/includes/paginacao.html" with pagina=pagina parametros_filtro=filtro only %}{% endwith %}</div></section>
+
+    <nav aria-label="breadcrumb">
+
+        <ol class="breadcrumb small">
+
+            <li class="breadcrumb-item">
+                <a href="{% url 'dashboard' %}">
+                    Dashboard
+                </a>
+            </li>
+
+            <li class="breadcrumb-item">
+                <a href="{% url 'lotes:lista' %}">
+                    Lotes
+                </a>
+            </li>
+
+            <li class="breadcrumb-item active">
+                Histórico de movimentações
+            </li>
+
+        </ol>
+
+    </nav>
+
+    <div class="pagina-cabecalho">
+
+        <div>
+
+            <h1 class="pagina-titulo">
+
+                <i class="bi bi-clock-history"></i>
+
+                Histórico de movimentações
+
+            </h1>
+
+            <p class="pagina-descricao">
+
+                {{ lote.nome }}
+
+                · {{ lote.propriedade.nome }}
+
+            </p>
+
+        </div>
+
+        <div class="pagina-acoes">
+
+            <a href="{% url 'lotes:detalhe' lote.pk %}"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left"></i>
+
+                Voltar
+
+            </a>
+
+        </div>
+
+    </div>
+
+    {% include "lotes/includes/contexto.html" %}
+
+    <section class="card lote-card mb-4">
+
+        <div class="card-header">
+
+            <i class="bi bi-funnel"></i>
+
+            Filtros de pesquisa
+
+        </div>
+
+        <div class="card-body">
+
+            <form method="get">
+
+                {{ form.non_field_errors }}
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+
+                        {% include "lotes/includes/campo.html" with campo=form.busca only %}
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        {% include "lotes/includes/campo.html" with campo=form.responsavel only %}
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        {% include "lotes/includes/campo.html" with campo=form.situacao only %}
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        {% include "lotes/includes/campo.html" with campo=form.data_inicio only %}
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        {% include "lotes/includes/campo.html" with campo=form.data_fim only %}
+
+                    </div>
+
+                    <div class="col-md-6
+                                d-flex
+                                align-items-end
+                                gap-2">
+
+                        <button type="submit"
+                                class="btn btn-success">
+
+                            <i class="bi bi-search"></i>
+
+                            Filtrar
+
+                        </button>
+
+                        <a href="{% url 'lotes:historico' lote.pk %}"
+                           class="btn btn-outline-secondary">
+
+                            Limpar filtros
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <div class="form-text mt-2">
+
+                    O período selecionado considera
+                    vínculos que estiveram registrados
+                    durante o intervalo informado.
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <section class="card lote-card">
+
+        <div class="card-header">
+
+            <i class="bi bi-clock-history"></i>
+
+            Movimentações registradas
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover
+                          align-middle lote-tabela mb-0">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Animal</th>
+
+                        <th>Entrada</th>
+
+                        <th>Saída</th>
+
+                        <th>Permanência</th>
+
+                        <th>Responsável pela entrada</th>
+
+                        <th>Situação</th>
+
+                        <th>Classificação indicativa</th>
+
+                        <th>Observações</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for mov in movimentacoes %}
+
+                    <tr>
+
+                        <td>
+
+                            <a class="lote-link"
+                               href="{% url 'lotes:historico_animal' mov.animal.pk %}">
+
+                                {{ mov.animal.identificacao }}
+
+                            </a>
+
+                        </td>
+
+                        <td>
+                            {{ mov.data_entrada|date:"d/m/Y" }}
+                        </td>
+
+                        <td>
+                            {{ mov.data_saida|date:"d/m/Y"|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ mov.dias_permanencia }} dias
+                        </td>
+
+                        <td>
+                            {{ mov.responsavel.username }}
+                        </td>
+
+                        <td>
+
+                            <span class="lote-status {% if mov.vinculo_ativo %}lote-status-ativo{% else %}lote-status-inativo{% endif %}">
+
+                                {{ mov.situacao_descricao }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {{ mov.classificacao_historico }}
+
+                        </td>
+
+                        <td class="lote-observacoes">
+
+                            {{ mov.observacoes|default:"—" }}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="8"
+                            class="text-center text-muted py-4">
+
+                            Nenhuma movimentação encontrada.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="card-footer">
+
+            {% include "lotes/includes/paginacao.html" with pagina=pagina parametros_filtro=parametros_filtro only %}
+
+        </div>
+
+    </section>
+
 </div>
+
 {% endblock %}

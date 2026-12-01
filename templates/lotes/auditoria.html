@@ -1,0 +1,377 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    Auditoria de lotes
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/lotes.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="pagina-modulo modulo-lotes">
+
+    <nav aria-label="breadcrumb">
+
+        <ol class="breadcrumb small">
+
+            <li class="breadcrumb-item">
+                <a href="{% url 'dashboard' %}">
+                    Dashboard
+                </a>
+            </li>
+
+            <li class="breadcrumb-item">
+                <a href="{% url 'lotes:lista' %}">
+                    Lotes
+                </a>
+            </li>
+
+            <li class="breadcrumb-item active">
+                Auditoria
+            </li>
+
+        </ol>
+
+    </nav>
+
+    <div class="pagina-cabecalho">
+
+        <div>
+
+            <h1 class="pagina-titulo">
+
+                <i class="bi bi-shield-check"></i>
+
+                Auditoria de lotes
+
+            </h1>
+
+            <p class="pagina-descricao">
+
+                Verificação da integridade dos
+                vínculos e movimentações.
+
+            </p>
+
+        </div>
+
+        <div class="pagina-acoes">
+
+            <a href="{% url 'lotes:auditoria' %}"
+               class="btn btn-success">
+
+                <i class="bi bi-arrow-clockwise"></i>
+
+                Executar auditoria
+
+            </a>
+
+            <a href="{% url 'lotes:lista' %}"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left"></i>
+
+                Voltar
+
+            </a>
+
+        </div>
+
+    </div>
+
+    {% include "lotes/includes/contexto.html" %}
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+
+            {% include "lotes/includes/indicador.html" with titulo="Lotes verificados" valor=auditoria.lotes_verificados icone="bi-collection" classe="icone-neutro" only %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "lotes/includes/indicador.html" with titulo="Movimentações" valor=auditoria.movimentacoes_verificadas icone="bi-clock-history" classe="icone-azul" only %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "lotes/includes/indicador.html" with titulo="Ocorrências críticas" valor=auditoria.total_criticas icone="bi-exclamation-octagon" classe="icone-amarelo" only %}
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            {% include "lotes/includes/indicador.html" with titulo="Gravidade alta" valor=auditoria.total_altas icone="bi-exclamation-triangle" classe="icone-amarelo" only %}
+
+        </div>
+
+    </div>
+
+    {% if auditoria.integridade_ok %}
+
+        <div class="alert alert-success">
+
+            <i class="bi bi-check-circle me-1"></i>
+
+            Nenhuma inconsistência detectada
+            no escopo auditado.
+
+        </div>
+
+    {% else %}
+
+        <div class="alert alert-warning">
+
+            <i class="bi bi-exclamation-triangle me-1"></i>
+
+            Foram identificadas
+
+            <strong>
+                {{ auditoria.total_ocorrencias }}
+            </strong>
+
+            ocorrências de integridade.
+
+        </div>
+
+    {% endif %}
+
+    <div class="lote-orientacao mb-4">
+
+        Auditoria somente de leitura.
+        Nenhum registro é alterado automaticamente.
+
+        Referência:
+        {{ auditoria.data_referencia|date:"d/m/Y" }}.
+
+    </div>
+
+    <section class="card lote-card mb-4">
+
+        <div class="card-header">
+
+            <i class="bi bi-list-check"></i>
+
+            Resumo das verificações
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover
+                          align-middle lote-tabela mb-0">
+
+                <thead>
+
+                    <tr>
+                        <th>Código</th>
+                        <th>Verificação</th>
+                        <th>Gravidade</th>
+                        <th>Ocorrências</th>
+                        <th>Ações</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in auditoria.resumo %}
+
+                    <tr>
+
+                        <td>{{ item.codigo }}</td>
+
+                        <td>{{ item.descricao }}</td>
+
+                        <td>{{ item.gravidade }}</td>
+
+                        <td>
+
+                            {% if item.quantidade %}
+
+                                <strong class="text-danger">
+                                    {{ item.quantidade }}
+                                </strong>
+
+                            {% else %}
+
+                                <span class="text-success">
+                                    0
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if item.quantidade %}
+
+                            <a class="btn btn-sm
+                                      btn-outline-secondary"
+                               href="?codigo={{ item.codigo }}#ocorrencias">
+
+                                Detalhes
+
+                            </a>
+
+                            {% else %}
+
+                                <i class="bi bi-check-circle
+                                          text-success"></i>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="card lote-card"
+             id="ocorrencias">
+
+        <div class="card-header
+                    d-flex justify-content-between">
+
+            <span>
+
+                <i class="bi bi-exclamation-circle"></i>
+
+                Ocorrências identificadas
+
+            </span>
+
+            <a href="{% url 'lotes:auditoria' %}#ocorrencias"
+               class="small">
+
+                Exibir todas
+
+            </a>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover
+                          align-middle lote-tabela mb-0">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Código</th>
+
+                        <th>Descrição</th>
+
+                        <th>Animal</th>
+
+                        <th>Lote</th>
+
+                        <th>Detalhes</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in ocorrencias %}
+
+                    <tr>
+
+                        <td>{{ item.codigo }}</td>
+
+                        <td>{{ item.descricao }}</td>
+
+                        <td>
+
+                            {% if item.animal %}
+
+                            <a class="lote-link"
+                               href="{% url 'lotes:historico_animal' item.animal.pk %}">
+
+                                {{ item.animal.identificacao }}
+
+                            </a>
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if item.lote %}
+
+                            <a class="lote-link"
+                               href="{% url 'lotes:detalhe' item.lote.pk %}">
+
+                                {{ item.lote.nome }}
+
+                            </a>
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>{{ item.detalhe|default:"—" }}</td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="5"
+                            class="text-center text-muted py-4">
+
+                            Nenhuma ocorrência encontrada.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="card-footer">
+
+            {% with filtro="codigo="|add:codigo %}
+                {% include "lotes/includes/paginacao.html" with pagina=pagina parametros_filtro=filtro only %}
+            {% endwith %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
