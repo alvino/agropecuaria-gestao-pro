@@ -15,6 +15,10 @@ from apps.pesagens.rebanho_services import (
     resumir_rebanho,
 )
 
+from apps.lotes.integracao_services import (
+    resumir_lotes_dashboard,
+)
+
 
 def obter_indicadores_dashboard(
     propriedades,
@@ -380,4 +384,34 @@ def obter_indicadores_dashboard(
 
     })
 
+    
+    # ======================================
+    # INTEGRAÇÃO COM O MÓDULO LOTES
+    # ======================================
+
+    resumo["resumo_lotes"] = (
+        resumir_lotes_dashboard(
+
+            propriedades,
+
+            propriedades_pesagens=(
+                propriedades_autorizadas
+            ),
+
+            pode_visualizar_lotes=(
+                pode_visualizar_lotes
+            ),
+
+            pode_visualizar_animais=(
+                pode_visualizar_animais
+            ),
+
+            pode_visualizar_pesagens=(
+                pode_visualizar_pesagens
+            ),
+
+        )
+    )
+
     return resumo
+

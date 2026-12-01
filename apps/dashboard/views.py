@@ -14,6 +14,7 @@ from django.views.decorators.http import (
     require_GET,
 )
 
+from apps.lotes.auditoria_services import pode_auditar_lotes
 from apps.propriedades.contexto import (
     propriedades_do_contexto,
     normalizar_id,
@@ -167,6 +168,7 @@ def dashboard(request):
 
     )
 
+    
     contexto = {
 
         "cliente": cliente,
@@ -183,7 +185,22 @@ def dashboard(request):
             propriedades.exists()
         ),
 
+        "pode_auditar_lotes": (
+
+            cliente_id is not None
+
+            and pode_auditar_lotes(
+
+                usuario=request.user,
+
+                cliente_id=cliente_id,
+
+            )
+
+        ),
+
     }
+
 
     return render(
 

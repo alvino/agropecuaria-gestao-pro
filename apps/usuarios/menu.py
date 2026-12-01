@@ -76,13 +76,93 @@ MENU_PRINCIPAL = [
         ],
     },
 
+    
+    # ======================================
+    # GESTÃO DE LOTES
+    # ======================================
+
     {
+
         "titulo": "Lotes",
+
         "icone": "bi-collection",
-        "url": "lotes:lista",
+
+        "id": "menuLotes",
+
         "permissao": "lotes.view_lote",
-        "namespace": "lotes",
+
+        "filhos": [
+
+            {
+
+                "titulo": "Gerenciar lotes",
+
+                "icone": "bi-list-ul",
+
+                "url": "lotes:lista",
+
+                "permissao": "lotes.view_lote",
+
+                "atalho": True,
+
+                "rotas_ativas": (
+
+                    "lotes:detalhe",
+
+                    "lotes:editar",
+
+                    "lotes:inativar",
+
+                    "lotes:reativar",
+
+                    "lotes:entrada",
+
+                    "lotes:retirada",
+
+                    "lotes:transferencia",
+
+                    "lotes:coletivo",
+
+                    "lotes:historico",
+
+                    "lotes:historico_animal",
+
+                ),
+
+            },
+
+            {
+
+                "titulo": "Novo lote",
+
+                "icone": "bi-plus-circle",
+
+                "url": "lotes:novo",
+
+                "permissao": "lotes.add_lote",
+
+                "atalho": True,
+
+            },
+
+            {
+
+                "titulo": "Auditoria de lotes",
+
+                "icone": "bi-shield-check",
+
+                "url": "lotes:auditoria",
+
+                "permissao": "animais.view_animal",
+
+                "somente_admin": True,
+
+            },
+
+        ],
+
     },
+
     {
         "titulo": "Pesagens",
         "icone": "bi-speedometer",
