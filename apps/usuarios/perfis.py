@@ -60,6 +60,97 @@ PERMISSOES_ADMINISTRADOR = (
 )
 
 
+# ==========================================
+# PERMISSÕES - REPRODUÇÃO / IATF
+# ==========================================
+
+
+MODELOS_REPRODUCAO = (
+
+    "protocoloiatf",
+
+    "animalprotocoloiatf",
+
+    "etapaprotocoloiatf",
+
+    "execucaoetapaiatf",
+
+    "inseminacaoiatf",
+
+    "diagnosticogestacao",
+
+)
+
+
+def gerar_permissoes_reproducao(acoes):
+
+    return frozenset(
+
+        f"reproducao.{acao}_{modelo}"
+
+        for modelo in MODELOS_REPRODUCAO
+
+        for acao in acoes
+
+    )
+
+
+PERMISSOES_CONSULTA = (
+
+    PERMISSOES_CONSULTA
+
+    | gerar_permissoes_reproducao(
+        ("view",)
+    )
+
+)
+
+
+PERMISSOES_OPERADOR = (
+
+    PERMISSOES_OPERADOR
+
+    | gerar_permissoes_reproducao(
+
+        ("view", "add", "change")
+
+    )
+
+)
+
+
+PERMISSOES_GERENTE = (
+
+    PERMISSOES_GERENTE
+
+    | gerar_permissoes_reproducao(
+
+        ("view", "add", "change")
+
+    )
+
+)
+
+
+PERMISSOES_ADMINISTRADOR = (
+
+    PERMISSOES_ADMINISTRADOR
+
+    | gerar_permissoes_reproducao(
+
+        ("view", "add", "change")
+
+    )
+
+    | frozenset({
+
+        "reproducao.delete_protocoloiatf",
+
+    })
+
+)
+
+
 PERMISSOES_POR_PAPEL = {
 
     Papel.ADMINISTRADOR:
