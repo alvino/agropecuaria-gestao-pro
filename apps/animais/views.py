@@ -16,6 +16,7 @@ from django.views.decorators.http import (
 )
 
 from apps.lotes.integracao_services import obter_integracao_lote_animal
+from apps.reproducao.integracao_services import obter_integracao_iatf_animal
 from apps.usuarios.decorators import (
     permissao_necessaria,
 )
@@ -295,7 +296,6 @@ def novo_animal(request):
 # ==========================================
 
 
-
 @permissao_necessaria("animais.view_animal")
 @require_GET
 def detalhe_animal(request, pk):
@@ -371,6 +371,14 @@ def detalhe_animal(request, pk):
         )
     )
 
+    integracao_iatf = obter_integracao_iatf_animal(
+        usuario=request.user,
+        cliente_id=cliente.pk,
+        animal_id=animal.pk,
+        propriedade_id=propriedade_id,
+        
+    )
+
     contexto = {
 
         "cliente": cliente,
@@ -384,6 +392,7 @@ def detalhe_animal(request, pk):
         "integracao_lotes": (
             integracao_lotes
         ),
+        "integracao_iatf": integracao_iatf,
 
     }
 
@@ -396,7 +405,6 @@ def detalhe_animal(request, pk):
         contexto,
 
     )
-
 
 
 # ==========================================

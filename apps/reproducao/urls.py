@@ -1,8 +1,19 @@
 from django.urls import path
-from . import views, acompanhamento_views, diagnostico_views, indicadores_views
+from . import views, acompanhamento_views, diagnostico_views, indicadores_views, integracao_views
 
 app_name = 'reproducao'
 urlpatterns = [
+    path(
+    "acompanhamento/",
+    integracao_views.acompanhamento_geral,
+    name="acompanhamento_geral",
+),
+
+path(
+    "diagnostico/",
+    integracao_views.diagnostico_geral,
+    name="diagnostico_geral",
+),
     path("indicadores/", indicadores_views.painel, name="indicadores"),
     path("indicadores/exportar/", indicadores_views.exportar, name="indicadores_csv"),
     path("<int:pk>/painel-diagnostico/", diagnostico_views.painel, name="painel_diagnostico"),

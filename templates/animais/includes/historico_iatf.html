@@ -1,0 +1,296 @@
+
+{% if integracao_iatf %}
+
+<section class="card animal-form-card mb-4"
+         id="integracaoIATFAnimal">
+
+    <div class="card-header">
+
+        <i class="bi bi-calendar-heart"></i>
+
+        Histórico reprodutivo
+
+    </div>
+
+    <div class="card-body">
+
+        <!-- INDICADORES -->
+
+        <div class="row g-2 text-center mb-3">
+
+            <div class="col-4">
+
+                <div class="border rounded p-2">
+
+                    <strong class="fs-5">
+
+                        {{ integracao_iatf.total_participacoes }}
+
+                    </strong>
+
+                    <div class="small text-muted">
+
+                        Protocolos
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-4">
+
+                <div class="border rounded p-2">
+
+                    <strong class="fs-5">
+
+                        {{ integracao_iatf.total_inseminacoes }}
+
+                    </strong>
+
+                    <div class="small text-muted">
+
+                        Inseminações
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-4">
+
+                <div class="border rounded p-2">
+
+                    <strong class="fs-5">
+
+                        {{ integracao_iatf.total_diagnosticos }}
+
+                    </strong>
+
+                    <div class="small text-muted">
+
+                        Diagnósticos
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- PROTOCOLOS ABERTOS -->
+
+        {% for p in integracao_iatf.protocolos_abertos %}
+
+            <div class="alert alert-info">
+
+                <strong>
+
+                    <i class="bi bi-calendar-check"></i>
+
+                    Protocolo aberto
+
+                </strong>
+
+                <div class="mt-1">
+
+                    <a href="{% url 'reproducao:detalhe' p.protocolo.pk %}">
+
+                        {{ p.protocolo.nome }}
+
+                    </a>
+
+                </div>
+
+                <div class="small">
+
+                    {{ p.protocolo.get_situacao_display }}
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+        <!-- ÚLTIMA INSEMINAÇÃO -->
+
+        {% if integracao_iatf.ultima_inseminacao %}
+
+            <div class="border rounded p-3 mb-3">
+
+                <div class="small text-muted">
+
+                    Última inseminação
+
+                </div>
+
+                <strong>
+
+                    {{ integracao_iatf.ultima_inseminacao.data_inseminacao|date:"d/m/Y" }}
+
+                </strong>
+
+            </div>
+
+            {% if integracao_iatf.ultimo_diagnostico %}
+
+                {% with d=integracao_iatf.ultimo_diagnostico %}
+
+                    <div class="border rounded p-3 mb-3">
+
+                        <div class="small text-muted">
+
+                            Último diagnóstico desta inseminação
+
+                        </div>
+
+                        {% if d.resultado == 'positivo' %}
+
+                            <strong class="text-success">
+
+                                <i class="bi bi-check-circle"></i>
+
+                                {{ d.get_resultado_display }}
+
+                            </strong>
+
+                        {% elif d.resultado == 'negativo' %}
+
+                            <strong class="text-danger">
+
+                                <i class="bi bi-x-circle"></i>
+
+                                {{ d.get_resultado_display }}
+
+                            </strong>
+
+                        {% else %}
+
+                            <strong class="text-warning">
+
+                                <i class="bi bi-exclamation-circle"></i>
+
+                                {{ d.get_resultado_display }}
+
+                            </strong>
+
+                        {% endif %}
+
+                        <div class="small text-muted mt-1">
+
+                            {{ d.data_diagnostico|date:"d/m/Y" }}
+
+                        </div>
+
+                    </div>
+
+                {% endwith %}
+
+            {% else %}
+
+                <div class="alert alert-warning">
+
+                    Última inseminação sem diagnóstico.
+
+                </div>
+
+            {% endif %}
+
+        {% endif %}
+
+        <!-- PARTICIPAÇÕES -->
+
+        <h6 class="mt-3">
+
+            Últimas participações
+
+        </h6>
+
+        {% for p in integracao_iatf.ultimas_participacoes %}
+
+            <div class="border-bottom py-2">
+
+                <a href="{% url 'reproducao:detalhe' p.protocolo.pk %}"
+                   class="text-success fw-semibold">
+
+                    {{ p.protocolo.nome }}
+
+                </a>
+
+                <div class="small text-muted">
+
+                    {{ p.protocolo.data_inicio|date:"d/m/Y" }}
+
+                    · {{ p.get_situacao_display }}
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="text-center py-3">
+
+                <i class="bi bi-calendar-heart fs-2 text-muted"></i>
+
+                <p class="text-muted mt-2 mb-0">
+
+                    Nenhuma participação IATF registrada.
+
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+        <!-- DIAGNÓSTICOS -->
+
+        {% if integracao_iatf.ultimos_diagnosticos %}
+
+            <h6 class="mt-3">
+
+                Últimos diagnósticos
+
+            </h6>
+
+            {% for d in integracao_iatf.ultimos_diagnosticos %}
+
+                <div class="border-bottom py-2">
+
+                    <strong>
+
+                        {{ d.get_resultado_display }}
+
+                    </strong>
+
+                    <div class="small text-muted">
+
+                        {{ d.data_diagnostico|date:"d/m/Y" }}
+
+                        · {{ d.inseminacao.participante.protocolo.nome }}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+        <p class="small text-muted mt-3 mb-0">
+
+            Resultados históricos não representam
+            necessariamente a condição gestacional atual.
+
+            Exibindo até dez registros recentes por seção.
+
+        </p>
+
+    </div>
+
+</section>
+
+{% endif %}
+

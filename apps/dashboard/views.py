@@ -24,6 +24,7 @@ from apps.propriedades.acesso_permissions import (
     obter_propriedades_autorizadas,
 )
 
+from apps.reproducao.integracao_services import obter_resumo_dashboard_iatf
 from apps.usuarios.permissions import (
     possui_permissao,
 )
@@ -168,7 +169,18 @@ def dashboard(request):
 
     )
 
-    
+    indicadores["resumo_iatf"] = (
+        obter_resumo_dashboard_iatf(
+            usuario=request.user,
+            cliente_id=cliente_id,
+            propriedade_id=(
+                propriedade_selecionada.pk
+                if propriedade_selecionada
+                else None
+            ),
+        )
+    )
+
     contexto = {
 
         "cliente": cliente,
@@ -200,7 +212,6 @@ def dashboard(request):
         ),
 
     }
-
 
     return render(
 
