@@ -1,0 +1,5 @@
+<nav aria-label="Paginação">
+{% if pagina.has_previous %}<a href="?{{ parametros_filtro }}&amp;page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}
+{% if pagina.has_next %}<a href="?{{ parametros_filtro }}&amp;page={{ pagina.next_page_number }}">Próxima</a>{% endif %}
+</nav>

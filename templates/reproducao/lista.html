@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Reprodução / IATF{% endblock %}
+{% block content %}
+<h1>{% if historico %}Histórico IATF{% else %}Painel IATF{% endif %}</h1>
+<a href="{% url 'reproducao:painel' %}">Painel</a> | <a href="{% url 'reproducao:historico' %}">Histórico</a>
+{% if pode_cadastrar %}<a class="btn btn-success" href="{% url 'reproducao:novo' %}">Novo protocolo</a>{% endif %}
+<form method="get">{{ form.as_p }}<button class="btn btn-outline-success">Filtrar</button></form>
+<table class="table"><thead><tr><th>Protocolo</th><th>Propriedade</th><th>Início</th><th>Situação</th></tr></thead><tbody>
+{% for p in pagina %}<tr><td><a href="{% url 'reproducao:detalhe' p.pk %}">{{ p.nome }}</a></td><td>{{ p.propriedade.nome }}</td><td>{{ p.data_inicio|date:'d/m/Y' }}</td><td>{{ p.get_situacao_display }}</td></tr>{% empty %}<tr><td colspan="4">Nenhum protocolo encontrado.</td></tr>{% endfor %}
+</tbody></table>{% include 'reproducao/paginacao.html' %}
+{% endblock %}

@@ -44,6 +44,11 @@ urlpatterns = [
     ),
 
     path(
+        "reproducao/",
+        include("apps.reproducao.urls"),
+    ),
+
+    path(
         "usuarios/",
         include("apps.usuarios.urls"),
     ),
