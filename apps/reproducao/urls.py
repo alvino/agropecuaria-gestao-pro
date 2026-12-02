@@ -1,8 +1,10 @@
 from django.urls import path
-from . import views
+from . import views, acompanhamento_views
 
 app_name = 'reproducao'
 urlpatterns = [
+    path("<int:pk>/coletivo/<str:operacao>/", acompanhamento_views.coletivo, name="coletivo"),
+    path("<int:pk>/participantes/<int:participante_id>/retirar/", acompanhamento_views.retirada, name="retirada"),
     path('', views.painel, name='painel'),
     path('historico/', views.historico, name='historico'),
     path('novo/', views.novo, name='novo'),
@@ -17,7 +19,7 @@ urlpatterns = [
     path('<int:pk>/cronograma/<int:etapa_id>/editar/', views.editar_etapa, name='editar_etapa'),
     path('<int:pk>/cronograma/<int:etapa_id>/excluir/', views.excluir_etapa, name='excluir_etapa'),
     path('<int:pk>/iniciar/', views.iniciar, name='iniciar'),
-    path('<int:pk>/acompanhamento/', views.acompanhamento, name='acompanhamento'),
+    path('<int:pk>/acompanhamento/', acompanhamento_views.painel, name='acompanhamento'),
     path('<int:pk>/executar/', views.executar, name='executar'),
     path('<int:pk>/inseminacao/', views.inseminacao, name='inseminacao'),
     path('<int:pk>/inseminacoes/', views.inseminacoes, name='inseminacoes'),
