@@ -1,0 +1,217 @@
+
+{% if indicadores.resumo_iatf is not None %}
+{% with dados=indicadores.resumo_iatf %}
+
+<section class="card mb-4" id="resumoIATFDashboard">
+
+    <div class="card-header bg-white">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2">
+
+            <strong>
+                <i class="bi bi-calendar-heart me-1"></i>
+                Resumo reprodutivo
+            </strong>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a href="{% url 'reproducao:painel' %}"
+                   class="btn btn-sm btn-outline-success">
+
+                    Painel IATF
+
+                </a>
+
+                <a href="{% url 'reproducao:indicadores' %}{% if propriedade_selecionada %}?propriedade={{ propriedade_selecionada.pk }}{% endif %}"
+                   class="btn btn-sm btn-success">
+
+                    Indicadores
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="row g-3">
+
+            <div class="col-6 col-lg-3">
+
+                <div class="border rounded p-3 h-100">
+
+                    <div class="small text-muted">
+                        Protocolos abertos
+                    </div>
+
+                    <div class="fs-3 fw-bold">
+                        {{ dados.protocolos_abertos }}
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-lg-3">
+
+                <div class="border rounded p-3 h-100">
+
+                    <div class="small text-muted">
+                        Em andamento
+                    </div>
+
+                    <div class="fs-3 fw-bold text-primary">
+                        {{ dados.em_andamento }}
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-lg-3">
+
+                <div class="border rounded p-3 h-100">
+
+                    <div class="small text-muted">
+                        Aguardando diagnóstico
+                    </div>
+
+                    <div class="fs-3 fw-bold text-warning">
+                        {{ dados.aguardando_diagnostico }}
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-lg-3">
+
+                <div class="border rounded p-3 h-100">
+
+                    <div class="small text-muted">
+                        Concluídos
+                    </div>
+
+                    <div class="fs-3 fw-bold text-success">
+                        {{ dados.concluidos }}
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-lg-3">
+
+                <div class="border rounded p-3 h-100">
+
+                    <div class="small text-muted">
+                        Inseminações registradas
+                    </div>
+
+                    <div class="fs-3 fw-bold">
+                        {{ dados.inseminadas }}
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-lg-3">
+
+                <div class="border rounded p-3 h-100">
+
+                    <div class="small text-muted">
+                        Diagnósticos positivos
+                    </div>
+
+                    <div class="fs-3 fw-bold text-success">
+                        {{ dados.positivas }}
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-lg-3">
+
+                <div class="border rounded p-3 h-100">
+
+                    <div class="small text-muted">
+                        Pendências operacionais
+                    </div>
+
+                    <div class="fs-3 fw-bold text-warning">
+                        {{ dados.pendencias_operacionais }}
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-lg-3">
+
+                <div class="border rounded p-3 h-100">
+
+                    <div class="small text-muted">
+                        Taxa de prenhez
+                    </div>
+
+                    <div class="fs-3 fw-bold text-success">
+
+                        {% if dados.taxa_prenhez is not None %}
+
+                            {{ dados.taxa_prenhez|floatformat:2 }}%
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% if dados.pendencias_operacionais %}
+
+            <div class="alert alert-warning mt-3 mb-0">
+
+                <i class="bi bi-exclamation-triangle"></i>
+
+                Existem avaliações pendentes nos protocolos
+                aguardando diagnóstico.
+
+                <a href="{% url 'reproducao:diagnostico_geral' %}"
+                   class="alert-link">
+
+                    Consultar protocolos
+
+                </a>
+
+            </div>
+
+        {% endif %}
+
+        <p class="small text-muted mt-3 mb-0">
+
+            Taxa de prenhez calculada entre diagnósticos
+            conclusivos. Os totais representam participações
+            e inseminações, não necessariamente animais únicos.
+
+        </p>
+
+    </div>
+
+</section>
+
+{% endwith %}
+{% endif %}
+

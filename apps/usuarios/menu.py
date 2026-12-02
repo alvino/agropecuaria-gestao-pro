@@ -76,7 +76,7 @@ MENU_PRINCIPAL = [
         ],
     },
 
-    
+
     # ======================================
     # GESTÃO DE LOTES
     # ======================================
@@ -195,39 +195,82 @@ MENU_PRINCIPAL = [
             },
         ],
     },
+
     {
         "titulo": "Reprodução / IATF",
         "icone": "bi-calendar-heart",
         "id": "menuReproducao",
-        "habilitado": False,
+        "permissao": "reproducao.view_protocoloiatf",
         "filhos": [
             {
-                "titulo": "Painel reprodutivo",
+                "titulo": "Painel IATF",
+                "icone": "bi-speedometer2",
                 "url": "reproducao:painel",
-                "permissao": "reproducao.view_protocolo",
+                "permissao": "reproducao.view_protocoloiatf",
+                "atalho": True,
+                "rotas_ativas": (
+                    "reproducao:detalhe",
+                    "reproducao:editar",
+                    "reproducao:participantes",
+                    "reproducao:selecao_individual",
+                    "reproducao:selecao_lote",
+                    "reproducao:cronograma",
+                    "reproducao:nova_etapa",
+                    "reproducao:editar_etapa",
+                    "reproducao:cancelar",
+                    "reproducao:excluir",
+                ),
             },
             {
-                "titulo": "Protocolos IATF",
-                "url": "reproducao:protocolos",
-                "permissao": "reproducao.view_protocolo",
+                "titulo": "Novo protocolo IATF",
+                "icone": "bi-plus-circle",
+                "url": "reproducao:novo",
+                "permissao": "reproducao.add_protocoloiatf",
+                "atalho": True,
             },
             {
-                "titulo": "Novo protocolo",
-                "url": "reproducao:novo_protocolo",
-                "permissao": "reproducao.add_protocolo",
+                "titulo": "Acompanhamento",
+                "icone": "bi-calendar-check",
+                "url": "reproducao:acompanhamento_geral",
+                "permissao": "reproducao.view_execucaoetapaiatf",
+                "rotas_ativas": (
+                    "reproducao:acompanhamento",
+                    "reproducao:executar",
+                    "reproducao:coletivo",
+                    "reproducao:inseminacao",
+                    "reproducao:inseminacoes",
+                    "reproducao:retirada",
+                ),
             },
             {
                 "titulo": "Diagnóstico de gestação",
-                "url": "reproducao:diagnosticos",
+                "icone": "bi-clipboard-check",
+                "url": "reproducao:diagnostico_geral",
+                "permissao": "reproducao.view_diagnosticogestacao",
+                "rotas_ativas": (
+                    "reproducao:painel_diagnostico",
+                    "reproducao:diagnostico",
+                    "reproducao:diagnostico_individual",
+                    "reproducao:diagnostico_coletivo",
+                    "reproducao:diagnosticos",
+                    "reproducao:pendentes",
+                ),
+            },
+            {
+                "titulo": "Indicadores reprodutivos",
+                "icone": "bi-bar-chart-line",
+                "url": "reproducao:indicadores",
                 "permissao": "reproducao.view_diagnosticogestacao",
             },
             {
-                "titulo": "Controle de partos",
-                "url": "reproducao:partos",
-                "permissao": "reproducao.view_parto",
+                "titulo": "Histórico",
+                "icone": "bi-clock-history",
+                "url": "reproducao:historico",
+                "permissao": "reproducao.view_protocoloiatf",
             },
         ],
     },
+
     {
         "titulo": "Sanidade",
         "icone": "bi-shield-plus",
