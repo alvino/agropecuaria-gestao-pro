@@ -1,11 +1,14 @@
-{% extends 'base.html' %}
-{% block title %}Reprodução / IATF{% endblock %}
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Painel IATF | Reprodução / IATF{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/reproducao.css' %}">{% endblock %}
+{% block extra_js %}<script defer src="{% static 'js/reproducao.js' %}"></script>{% endblock %}
 {% block content %}
-<h1>{% if historico %}Histórico IATF{% else %}Painel IATF{% endif %}</h1>
-<a href="{% url 'reproducao:painel' %}">Painel</a> | <a href="{% url 'reproducao:historico' %}">Histórico</a>
-{% if pode_cadastrar %}<a class="btn btn-success" href="{% url 'reproducao:novo' %}">Novo protocolo</a>{% endif %}
-<form method="get">{{ form.as_p }}<button class="btn btn-outline-success">Filtrar</button></form>
-<table class="table"><thead><tr><th>Protocolo</th><th>Propriedade</th><th>Início</th><th>Situação</th></tr></thead><tbody>
-{% for p in pagina %}<tr><td><a href="{% url 'reproducao:detalhe' p.pk %}">{{ p.nome }}</a></td><td>{{ p.propriedade.nome }}</td><td>{{ p.data_inicio|date:'d/m/Y' }}</td><td>{{ p.get_situacao_display }}</td></tr>{% empty %}<tr><td colspan="4">Nenhum protocolo encontrado.</td></tr>{% endfor %}
-</tbody></table>{% include 'reproducao/paginacao.html' %}
+<div class="pagina-modulo modulo-reproducao">
+{% include "reproducao/includes/contexto.html" %}
+<header class="pagina-cabecalho"><div><h1 class="pagina-titulo"><i class="bi bi-calendar-heart"></i> {% if historico %}Histórico IATF{% else %}Painel IATF{% endif %}</h1><p class="pagina-descricao">Planejamento e acompanhamento reprodutivo.</p></div><div class="pagina-acoes"><a class="btn btn-outline-secondary" href="{% url 'reproducao:painel' %}">Painel</a><a class="btn btn-outline-secondary" href="{% url 'reproducao:historico' %}">Histórico</a>{% if pode_cadastrar %}<a class="btn btn-success" href="{% url 'reproducao:novo' %}"><i class="bi bi-plus-lg"></i> Novo protocolo</a>{% endif %}</div></header>
+<div class="row g-3 mb-4"><div class="col-sm-6 col-xl-4">{% include 'reproducao/includes/indicador.html' with titulo='Protocolos encontrados' valor=pagina.paginator.count icone='bi-clipboard-data' only %}</div></div>
+<section class="card iatf-card mb-4"><div class="card-header"><i class="bi bi-funnel"></i> Filtros de pesquisa</div><div class="card-body"><form method="get">{{ form.non_field_errors }}<div class="row g-3">{% for campo in form %}<div class="col-md-6 col-xl-4">{% include 'reproducao/includes/campo.html' with campo=campo only %}</div>{% endfor %}</div><div class="d-flex gap-2 mt-3"><button class="btn btn-success" type="submit">Pesquisar</button><a class="btn btn-outline-secondary" href="{% if historico %}{% url 'reproducao:historico' %}{% else %}{% url 'reproducao:painel' %}{% endif %}">Limpar filtros</a></div></form></div></section>
+<section class="card iatf-card"><div class="card-header">Protocolos cadastrados</div><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th scope="col">Protocolo</th><th scope="col">Propriedade</th><th scope="col">Início</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody>{% for p in pagina %}<tr><td><a class="iatf-link" href="{% url 'reproducao:detalhe' p.pk %}">{{ p.nome }}</a><div class="small text-muted">{{ p.codigo|default:'—' }}</div></td><td>{{ p.propriedade.nome }}</td><td>{{ p.data_inicio|date:'d/m/Y' }}</td><td>{% include 'reproducao/includes/situacao.html' with protocolo=p only %}</td><td><a class="btn btn-sm btn-outline-success" href="{% url 'reproducao:detalhe' p.pk %}">Detalhes</a></td></tr>{% empty %}<tr><td colspan="5" class="iatf-vazio">Nenhum protocolo encontrado.</td></tr>{% endfor %}</tbody></table></div><div class="card-footer">{% include 'reproducao/paginacao.html' %}</div></section>
+</div>
 {% endblock %}

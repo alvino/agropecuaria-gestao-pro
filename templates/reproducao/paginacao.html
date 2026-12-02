@@ -1,5 +1,1 @@
-<nav aria-label="Paginação">
-{% if pagina.has_previous %}<a href="?{{ parametros_filtro }}&amp;page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
-Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}
-{% if pagina.has_next %}<a href="?{{ parametros_filtro }}&amp;page={{ pagina.next_page_number }}">Próxima</a>{% endif %}
-</nav>
+{% if pagina.paginator.num_pages > 1 %}<nav class="d-flex flex-wrap gap-2 align-items-center justify-content-between" aria-label="Paginação">{% if pagina.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?{% if parametros_filtro %}{{ parametros_filtro }}&amp;{% endif %}page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}<span class="small text-muted">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>{% if pagina.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?{% if parametros_filtro %}{{ parametros_filtro }}&amp;{% endif %}page={{ pagina.next_page_number }}">Próxima</a>{% endif %}</nav>{% endif %}
