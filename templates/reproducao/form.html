@@ -1,9 +1,17 @@
-{% extends 'base.html' %}
-{% block title %}{{ titulo }}{% endblock %}
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ titulo }} | Reprodução / IATF{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/reproducao.css' %}">{% endblock %}
+{% block extra_js %}<script defer src="{% static 'js/reproducao.js' %}"></script>{% endblock %}
 {% block content %}
-<h1>{{ titulo }}</h1>
-{% if protocolo %}<p>{{ protocolo.nome }}</p><a href="{% url 'reproducao:detalhe' protocolo.pk %}">Voltar</a>{% else %}<a href="{% url 'reproducao:painel' %}">Voltar</a>{% endif %}
-{% if selecao_lote %}<form method="get"><label for="lote_busca">Escolha o lote para carregar os animais</label><select id="lote_busca" name="lote" class="form-select"><option value="">Selecione</option>{% for lote in form.fields.lote.queryset %}<option value="{{ lote.pk }}" {% if form.lote.value|stringformat:'s' == lote.pk|stringformat:'s' %}selected{% endif %}>{{ lote.nome }}</option>{% endfor %}</select><button class="btn btn-outline-success">Carregar animais</button></form>{% endif %}
-{% if selecao_individual %}<form method="get"><label for="busca">Identificação</label><input id="busca" name="busca" value="{{ request.GET.busca }}" class="form-control"><button class="btn btn-outline-success">Pesquisar</button></form>{% endif %}
-<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit" class="btn btn-success">Confirmar</button></form>
+<div class="pagina-modulo modulo-reproducao">
+{% include "reproducao/includes/contexto.html" %}
+
+<h1 class="pagina-titulo mb-3">{{ titulo }}</h1>
+{% if protocolo %}<p>{{ protocolo.nome }}</p><a class="btn btn-sm btn-outline-secondary" href="{% url 'reproducao:detalhe' protocolo.pk %}">Voltar</a>{% else %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'reproducao:painel' %}">Voltar</a>{% endif %}
+{% if selecao_lote %}<form method="get" class="card iatf-card p-3 my-3"><label for="lote_busca">Escolha o lote para carregar os animais</label><select id="lote_busca" name="lote" class="form-select"><option value="">Selecione</option>{% for lote in form.fields.lote.queryset %}<option value="{{ lote.pk }}" {% if form.lote.value|stringformat:'s' == lote.pk|stringformat:'s' %}selected{% endif %}>{{ lote.nome }}</option>{% endfor %}</select><button type="submit" class="btn btn-outline-success mt-2">Carregar animais</button></form>{% endif %}
+{% if selecao_individual %}<form method="get" class="card iatf-card p-3 my-3"><label for="busca">Identificação</label><input id="busca" name="busca" value="{{ request.GET.busca }}" class="form-control"><button type="submit" class="btn btn-outline-success mt-2">Pesquisar</button></form>{% endif %}
+<section class="card iatf-card mt-4"><div class="card-header">Dados da operação</div><div class="card-body"><form method="post" id="iatf-form">{% csrf_token %}{{ form.non_field_errors }}<div class="row g-3">{% for campo in form %}{% if campo.name == 'animais' and selecao_lote %}<div class="col-12"><fieldset data-iatf-selecao><legend class="h6">{{ campo.label }}</legend><div class="d-flex flex-wrap gap-2 align-items-center mb-2"><input type="search" class="form-control iatf-busca" data-iatf-busca placeholder="Pesquisar animais" aria-label="Pesquisar animais disponíveis"><button type="button" class="btn btn-sm btn-outline-success" data-iatf-marcar>Marcar visíveis</button><button type="button" class="btn btn-sm btn-outline-secondary" data-iatf-limpar>Limpar seleção</button><span data-iatf-contador aria-live="polite">Até 500 animais por operação</span></div><div class="iatf-selecao">{{ campo }}</div>{% for erro in campo.errors %}<div class="text-danger" role="alert">{{ erro }}</div>{% endfor %}<p class="form-text">Ao alterar o lote, utilize Carregar animais antes de confirmar.</p></fieldset></div>{% else %}<div class="{% if campo.name == 'observacoes' or campo.name == 'descricao' or campo.name == 'confirmacao' %}col-12{% else %}col-md-6{% endif %}">{% include 'reproducao/includes/campo.html' with campo=campo only %}</div>{% endif %}{% endfor %}</div><div class="mt-4"><button type="submit" class="btn btn-success" data-iatf-submit>Confirmar</button></div></form></div></section>
+
+</div>
 {% endblock %}

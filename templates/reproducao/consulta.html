@@ -1,21 +1,29 @@
-{% extends 'base.html' %}
-{% block title %}{{ titulo }}{% endblock %}
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ titulo }} | Reprodução / IATF{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/reproducao.css' %}">{% endblock %}
+{% block extra_js %}<script defer src="{% static 'js/reproducao.js' %}"></script>{% endblock %}
 {% block content %}
-<h1>{{ titulo }}</h1><p>{{ protocolo.nome }}</p><a href="{% url 'reproducao:detalhe' protocolo.pk %}">Voltar</a>
+<div class="pagina-modulo modulo-reproducao">
+{% include "reproducao/includes/contexto.html" %}
+
+<h1 class="pagina-titulo">{{ titulo }}</h1><p>{{ protocolo.nome }}</p><a class="btn btn-sm btn-outline-success" href="{% url 'reproducao:detalhe' protocolo.pk %}">Voltar</a>
 {% if pode_editar %}
 {% if protocolo.situacao == 'planejado' %}
-{% if tipo == 'participantes' %}<a href="{% url 'reproducao:selecao_individual' protocolo.pk %}">Seleção individual</a> <a href="{% url 'reproducao:selecao_lote' protocolo.pk %}">Seleção por lote</a>{% endif %}
-{% if tipo == 'cronograma' %}<a href="{% url 'reproducao:nova_etapa' protocolo.pk %}">Nova etapa</a>{% endif %}
+{% if tipo == 'participantes' %}<a class="btn btn-sm btn-outline-success" href="{% url 'reproducao:selecao_individual' protocolo.pk %}">Seleção individual</a> <a class="btn btn-sm btn-outline-success" href="{% url 'reproducao:selecao_lote' protocolo.pk %}">Seleção por lote</a>{% endif %}
+{% if tipo == 'cronograma' %}<a class="btn btn-sm btn-outline-success" href="{% url 'reproducao:nova_etapa' protocolo.pk %}">Nova etapa</a>{% endif %}
 {% endif %}
-{% if tipo == 'acompanhamento' and protocolo.situacao == 'em_andamento' %}<a href="{% url 'reproducao:executar' protocolo.pk %}">Registrar procedimento</a> <a href="{% url 'reproducao:inseminacao' protocolo.pk %}">Registrar inseminação</a>{% endif %}
-{% if protocolo.situacao == 'aguardando_diagnostico' and tipo == 'diagnosticos' or protocolo.situacao == 'aguardando_diagnostico' and tipo == 'pendentes' %}<a href="{% url 'reproducao:diagnostico' protocolo.pk %}">Registrar diagnóstico</a>{% endif %}
+{% if tipo == 'acompanhamento' and protocolo.situacao == 'em_andamento' %}<a class="btn btn-sm btn-outline-success" href="{% url 'reproducao:executar' protocolo.pk %}">Registrar procedimento</a> <a class="btn btn-sm btn-outline-success" href="{% url 'reproducao:inseminacao' protocolo.pk %}">Registrar inseminação</a>{% endif %}
+{% if protocolo.situacao == 'aguardando_diagnostico' and tipo == 'diagnosticos' or protocolo.situacao == 'aguardando_diagnostico' and tipo == 'pendentes' %}<a class="btn btn-sm btn-outline-success" href="{% url 'reproducao:diagnostico' protocolo.pk %}">Registrar diagnóstico</a>{% endif %}
 {% endif %}
-<table class="table"><tbody>{% for item in pagina %}<tr>
-{% if tipo == 'participantes' %}<td>{{ item.animal.identificacao }}</td><td>{{ item.get_situacao_display }}</td>{% if pode_editar and protocolo.situacao == 'planejado' %}<td><form method="post" action="{% url 'reproducao:remover_participante' protocolo.pk item.pk %}">{% csrf_token %}<button>Remover seleção</button></form></td>{% endif %}
-{% elif tipo == 'cronograma' %}<td>{{ item.ordem }}</td><td>{{ item.nome }}</td><td>{{ item.data_prevista|date:'d/m/Y' }}</td>{% if pode_editar and protocolo.situacao == 'planejado' %}<td><a href="{% url 'reproducao:editar_etapa' protocolo.pk item.pk %}">Editar</a><form method="post" action="{% url 'reproducao:excluir_etapa' protocolo.pk item.pk %}">{% csrf_token %}<button>Excluir etapa</button></form></td>{% endif %}
+<section class="card iatf-card mt-4"><div class="card-header">Registros encontrados: {{ pagina.paginator.count }}</div><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr>{% if tipo == 'participantes' %}<th>Animal</th><th>Situação</th>{% if pode_editar and protocolo.situacao == 'planejado' %}<th>Ações</th>{% endif %}{% elif tipo == 'cronograma' %}<th>Ordem</th><th>Etapa</th><th>Data prevista</th>{% if pode_editar and protocolo.situacao == 'planejado' %}<th>Ações</th>{% endif %}{% elif tipo == 'acompanhamento' %}<th>Animal</th><th>Etapa</th><th>Data prevista</th>{% elif tipo == 'diagnosticos' %}<th>Animal</th><th>Data</th><th>Resultado</th>{% else %}<th>Animal</th><th>Inseminação</th>{% endif %}</tr></thead><tbody>{% for item in pagina %}<tr>
+{% if tipo == 'participantes' %}<td>{{ item.animal.identificacao }}</td><td>{{ item.get_situacao_display }}</td>{% if pode_editar and protocolo.situacao == 'planejado' %}<td><form method="post" action="{% url 'reproducao:remover_participante' protocolo.pk item.pk %}">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger" data-iatf-confirm="Confirma a remoção deste planejamento?">Remover seleção</button></form></td>{% endif %}
+{% elif tipo == 'cronograma' %}<td>{{ item.ordem }}</td><td>{{ item.nome }}</td><td>{{ item.data_prevista|date:'d/m/Y' }}</td>{% if pode_editar and protocolo.situacao == 'planejado' %}<td><a class="btn btn-sm btn-outline-success" href="{% url 'reproducao:editar_etapa' protocolo.pk item.pk %}">Editar</a><form method="post" action="{% url 'reproducao:excluir_etapa' protocolo.pk item.pk %}">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger" data-iatf-confirm="Confirma a remoção deste planejamento?">Excluir etapa</button></form></td>{% endif %}
 {% elif tipo == 'acompanhamento' %}<td>{{ item.participante.animal.identificacao }}</td><td>{{ item.etapa.nome }}</td><td>{{ item.etapa.data_prevista|date:'d/m/Y' }}</td>
-{% elif tipo == 'diagnosticos' %}<td>{{ item.inseminacao.participante.animal.identificacao }}</td><td>{{ item.data_diagnostico|date:'d/m/Y' }}</td><td>{{ item.get_resultado_display }}</td>
+{% elif tipo == 'diagnosticos' %}<td>{{ item.inseminacao.participante.animal.identificacao }}</td><td>{{ item.data_diagnostico|date:'d/m/Y' }}</td><td><span class="iatf-status iatf-status-{{ item.resultado }}">{{ item.get_resultado_display }}</span></td>
 {% else %}<td>{{ item.participante.animal.identificacao }}</td><td>{{ item.data_inseminacao|date:'d/m/Y' }}</td>{% endif %}
-</tr>{% empty %}<tr><td>Nenhum registro encontrado.</td></tr>{% endfor %}</tbody></table>
+</tr>{% empty %}<tr><td colspan="4" class="iatf-vazio">Nenhum registro encontrado.</td></tr>{% endfor %}</tbody></table></div><div class="card-footer">
 {% include 'reproducao/paginacao.html' %}
+</div></section>
+</div>
 {% endblock %}
