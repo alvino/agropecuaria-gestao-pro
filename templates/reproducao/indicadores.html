@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Indicadores reprodutivos | Reprodução / IATF{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/reproducao.css' %}">{% endblock %}
+{% block content %}
+<div class="pagina-modulo modulo-reproducao">
+{% include 'reproducao/includes/contexto.html' %}
+<header class="pagina-cabecalho"><div><h1 class="pagina-titulo"><i class="bi bi-bar-chart"></i> Indicadores reprodutivos</h1><p class="pagina-descricao">Resultados por coorte de protocolos IATF.</p></div><div class="pagina-acoes"><a href="{% url 'reproducao:painel' %}" class="btn btn-outline-secondary">Painel IATF</a>{% if dados %}<a class="btn btn-success" href="{% url 'reproducao:indicadores_csv' %}{% if parametros_filtro %}?{{ parametros_filtro }}{% endif %}"><i class="bi bi-download"></i> Exportar CSV</a>{% endif %}</div></header>
+<section class="card iatf-card mb-4"><div class="card-header">Filtros</div><div class="card-body"><form method="get">{{ form.non_field_errors }}<div class="row g-3">{% for campo in form %}<div class="col-md-6">{% include 'reproducao/includes/campo.html' with campo=campo only %}</div>{% endfor %}</div><div class="d-flex gap-2 mt-3"><button type="submit" class="btn btn-success">Pesquisar</button><a href="{% url 'reproducao:indicadores' %}" class="btn btn-outline-secondary">Limpar filtros</a></div></form></div></section>
+{% if dados %}
+<p class="small text-muted">Referência: {{ dados.data_referencia|date:'d/m/Y' }}. O período filtra a data inicial do protocolo; os resultados incluem os diagnósticos até a referência. Inclui protocolos cancelados para preservar resultados históricos. Participantes excluídas não entram nas taxas. As categorias são estimadas na data da inseminação, usando o cadastro atual.</p>
+{% with r=dados.resumo %}
+<div class="row g-3 mb-4">
+<div class="col-6 col-xl-3">{% include 'reproducao/includes/indicador.html' with titulo='Protocolos' valor=r.total_protocolos icone='bi-clipboard-data' only %}</div>
+<div class="col-6 col-xl-3">{% include 'reproducao/includes/indicador.html' with titulo='Participações' valor=r.participantes icone='bi-people' only %}</div>
+<div class="col-6 col-xl-3">{% include 'reproducao/includes/indicador.html' with titulo='Inseminadas' valor=r.inseminadas icone='bi-clipboard-check' only %}</div>
+<div class="col-6 col-xl-3">{% include 'reproducao/includes/indicador.html' with titulo='Excluídas' valor=r.excluidas icone='bi-person-dash' only %}</div>
+<div class="col-6 col-xl-3">{% include 'reproducao/includes/indicador.html' with titulo='Positivas' valor=r.positivas icone='bi-check-circle' only %}</div>
+<div class="col-6 col-xl-3">{% include 'reproducao/includes/indicador.html' with titulo='Negativas' valor=r.negativas icone='bi-x-circle' only %}</div>
+<div class="col-6 col-xl-3">{% include 'reproducao/includes/indicador.html' with titulo='Inconclusivas' valor=r.inconclusivas icone='bi-question-circle' only %}</div>
+<div class="col-6 col-xl-3">{% include 'reproducao/includes/indicador.html' with titulo='Sem diagnóstico' valor=r.sem_diagnostico icone='bi-clock' only %}</div>
+</div>
+<section class="card iatf-card mb-4"><div class="card-header">Taxas (%)</div><div class="card-body"><div class="row g-3">
+<div class="col-md-4"><span class="text-muted">Inseminação</span><div class="h4">{% if r.taxa_inseminacao is None %}—{% else %}{{ r.taxa_inseminacao|floatformat:2 }}{% endif %}</div></div>
+<div class="col-md-4"><span class="text-muted">Prenhez entre conclusivas</span><div class="h4 text-success">{% if r.taxa_prenhez is None %}—{% else %}{{ r.taxa_prenhez|floatformat:2 }}{% endif %}</div></div>
+<div class="col-md-4"><span class="text-muted">Prenhez sobre inseminadas</span><div class="h4">{% if r.taxa_prenhez_inseminadas is None %}—{% else %}{{ r.taxa_prenhez_inseminadas|floatformat:2 }}{% endif %}</div></div>
+<div class="col-md-4"><span class="text-muted">Cobertura de diagnóstico</span><div class="h4">{% if r.cobertura is None %}—{% else %}{{ r.cobertura|floatformat:2 }}{% endif %}</div></div>
+<div class="col-md-4"><span class="text-muted">Cobertura conclusiva</span><div class="h4">{% if r.cobertura_conclusiva is None %}—{% else %}{{ r.cobertura_conclusiva|floatformat:2 }}{% endif %}</div></div>
+<div class="col-md-4"><span class="text-muted">Pendências</span><div class="h4">{{ r.pendentes }}</div></div>
+</div></div></section>
+{% endwith %}
+{% for grupo in dados.grupos %}
+<section class="card iatf-card mb-4" id="indicadores-{{ grupo.codigo }}"><div class="card-header">Resultados por {{ grupo.titulo }}</div>
+{% if grupo.codigo == 'mes' %}<div class="card-body"><p class="small text-muted">Evolução mensal — prenhez confirmada sobre inseminadas (%)</p>{% for linha in grupo.linhas %}<div class="mb-3"><div class="d-flex justify-content-between"><span>{{ linha.nome }}</span><strong>{{ linha.taxa_prenhez_inseminadas|floatformat:2 }}%</strong></div><div class="progress" role="progressbar" aria-label="Prenhez confirmada {{ linha.nome }}" aria-valuenow="{{ linha.taxa_prenhez_inseminadas|floatformat:'2u' }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-success" style="width: {{ linha.taxa_prenhez_inseminadas|floatformat:'2u' }}%"></div></div></div>{% empty %}<p class="text-muted">Sem inseminações no período.</p>{% endfor %}</div>{% endif %}
+<div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th scope="col">Grupo</th><th scope="col">Participações</th><th scope="col">Excl.</th><th scope="col">Ins.</th><th scope="col">Pos.</th><th scope="col">Neg.</th><th scope="col">Inc.</th><th scope="col">Sem diag.</th><th scope="col">Inseminação (%)</th><th scope="col">Prenhez conclusivas (%)</th><th scope="col">Prenhez / ins. (%)</th><th scope="col">Cobertura (%)</th></tr></thead><tbody>{% for linha in grupo.linhas %}<tr><td>{{ linha.nome }}</td><td>{{ linha.participantes|default_if_none:'—' }}</td><td>{{ linha.excluidas|default_if_none:'—' }}</td><td>{{ linha.inseminadas }}</td><td>{{ linha.positivas }}</td><td>{{ linha.negativas }}</td><td>{{ linha.inconclusivas }}</td><td>{{ linha.sem_diagnostico }}</td><td>{{ linha.taxa_inseminacao|default_if_none:'—' }}</td><td>{{ linha.taxa_prenhez|default_if_none:'—' }}</td><td>{{ linha.taxa_prenhez_inseminadas|default_if_none:'—' }}</td><td>{{ linha.cobertura|default_if_none:'—' }}</td></tr>{% empty %}<tr><td colspan="12" class="text-center text-muted py-3">Nenhum registro encontrado.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endfor %}
+<p class="small text-muted">Grupos por categoria, touro, inseminador, sêmen e mês utilizam somente inseminações. As taxas de inseminação não se aplicam a esses grupos. As comparações são descritivas, não causais.</p>
+{% endif %}
+</div>
+{% endblock %}
