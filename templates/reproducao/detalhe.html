@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ protocolo.nome }}{% endblock %}
+{% block content %}
+<h1>{{ protocolo.nome }}</h1><p>{{ protocolo.propriedade.nome }} · {{ protocolo.get_situacao_display }}</p>
+<a href="{% url 'reproducao:painel' %}">Painel IATF</a>
+{% if pode_participantes %}<a href="{% url 'reproducao:participantes' protocolo.pk %}">Participantes</a>{% endif %}
+{% if pode_etapas %}<a href="{% url 'reproducao:cronograma' protocolo.pk %}">Cronograma</a>{% endif %}
+{% if pode_execucoes %}<a href="{% url 'reproducao:acompanhamento' protocolo.pk %}">Acompanhamento</a>{% endif %}
+{% if pode_diagnosticos %}<a href="{% url 'reproducao:diagnosticos' protocolo.pk %}">Diagnósticos</a><a href="{% url 'reproducao:inseminacoes' protocolo.pk %}">Inseminações</a><a href="{% url 'reproducao:pendentes' protocolo.pk %}">Pendentes</a>{% endif %}
+{% if resumo %}<p>Participantes: {{ resumo.total_participantes }} | Inseminadas: {{ resumo.inseminadas }} | Positivas: {{ resumo.positivas }} | Pendentes: {{ resumo.pendentes }}</p>{% endif %}
+{% if pode_editar %}
+{% if protocolo.situacao == 'planejado' %}<a href="{% url 'reproducao:editar' protocolo.pk %}">Editar</a><form method="post" action="{% url 'reproducao:iniciar' protocolo.pk %}">{% csrf_token %}<button>Iniciar protocolo</button></form>{% endif %}
+{% if protocolo.situacao == 'em_andamento' %}<form method="post" action="{% url 'reproducao:aguardar_diagnostico' protocolo.pk %}">{% csrf_token %}<button>Aguardar diagnóstico</button></form>{% endif %}
+{% if protocolo.situacao == 'aguardando_diagnostico' %}<form method="post" action="{% url 'reproducao:concluir' protocolo.pk %}">{% csrf_token %}<button>Concluir</button></form>{% endif %}
+{% if pode_admin and not protocolo.encerrado %}<a href="{% url 'reproducao:cancelar' protocolo.pk %}">Cancelar</a>{% endif %}
+{% if pode_admin and protocolo.situacao == 'planejado' %}<a href="{% url 'reproducao:excluir' protocolo.pk %}">Excluir planejamento</a>{% endif %}
+{% endif %}
+{% endblock %}

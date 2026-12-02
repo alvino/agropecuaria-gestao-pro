@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<h1>{{ titulo }}</h1>
+{% if protocolo %}<p>{{ protocolo.nome }}</p><a href="{% url 'reproducao:detalhe' protocolo.pk %}">Voltar</a>{% else %}<a href="{% url 'reproducao:painel' %}">Voltar</a>{% endif %}
+{% if selecao_lote %}<form method="get"><label for="lote_busca">Escolha o lote para carregar os animais</label><select id="lote_busca" name="lote" class="form-select"><option value="">Selecione</option>{% for lote in form.fields.lote.queryset %}<option value="{{ lote.pk }}" {% if form.lote.value|stringformat:'s' == lote.pk|stringformat:'s' %}selected{% endif %}>{{ lote.nome }}</option>{% endfor %}</select><button class="btn btn-outline-success">Carregar animais</button></form>{% endif %}
+{% if selecao_individual %}<form method="get"><label for="busca">Identificação</label><input id="busca" name="busca" value="{{ request.GET.busca }}" class="form-control"><button class="btn btn-outline-success">Pesquisar</button></form>{% endif %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit" class="btn btn-success">Confirmar</button></form>
+{% endblock %}
