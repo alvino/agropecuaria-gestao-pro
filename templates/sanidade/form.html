@@ -1,8 +1,8 @@
 {% extends 'sanidade/base.html' %}
 {% block sanidade_content %}
-<form method="post" class="card card-body" novalidate>
-  {% csrf_token %}
-  {{ form.as_p }}
-  <div class="d-flex gap-2"><button class="btn btn-success" type="submit">Confirmar</button><a class="btn btn-outline-secondary" href="{{ url_voltar }}">Voltar</a></div>
-</form>
-{% endblock %}
+<form method="post" class="san-card" novalidate id="formSanidade">{% csrf_token %}
+{% if form.errors %}<div class="alert alert-danger" role="alert">Revise os campos indicados. Nenhuma operação foi confirmada.</div>{% endif %}{{ form.non_field_errors }}
+{% for campo in form.hidden_fields %}{{ campo }}{{ campo.errors }}{% endfor %}
+<div class="row g-3">{% for campo in form.visible_fields %}{% include 'sanidade/includes/campo.html' %}{% endfor %}</div>
+{% if form.carencia_abate_dias %}<p class="san-note mt-3">Carências em branco significam não informadas. Informe zero somente quando confirmado pela orientação técnica. Previsões administrativas não certificam liberação.</p>{% endif %}
+<div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top"><button class="btn btn-success" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i> Confirmar</button><a class="btn btn-outline-secondary" href="{{ url_voltar }}">Voltar</a></div></form>{% endblock %}

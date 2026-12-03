@@ -1,11 +1,16 @@
 {% extends 'sanidade/base.html' %}
 {% block sanidade_content %}
 <div class="row g-3" id="painelSanidade">
-<div class="col-md-4"><div class="card card-body">Aplicações <strong class="fs-3">{{ resumo.total_aplicacoes }}</strong></div></div>
-<div class="col-md-4"><div class="card card-body">Vacinações <strong class="fs-3">{{ resumo.vacinacoes }}</strong></div></div>
-<div class="col-md-4"><div class="card card-body">Animais com aplicações <strong class="fs-3">{{ resumo.animais_atendidos }}</strong></div></div>
-<div class="col-md-4"><div class="card card-body">Ocorrências abertas <strong class="fs-3">{{ resumo.ocorrencias_abertas }}</strong></div></div>
-<div class="col-md-4"><div class="card card-body">Tratamentos em andamento <strong class="fs-3">{{ resumo.tratamentos_em_andamento }}</strong></div></div>
-<div class="col-md-4"><div class="card card-body">Agendamentos atrasados <strong class="fs-3">{{ resumo.agendamentos_atrasados }}</strong></div></div>
-</div><p class="text-muted mt-3">Referência: {{ resumo.data_referencia|date:'d/m/Y' }}. Dados do contexto autorizado.</p>
+{% include "sanidade/includes/indicador.html" with rotulo="Aplicações" valor=resumo.total_aplicacoes icone="journal-medical" cor="success" only %}
+{% include "sanidade/includes/indicador.html" with rotulo="Vacinações" valor=resumo.vacinacoes icone="shield-check" cor="success" only %}
+{% include "sanidade/includes/indicador.html" with rotulo="Animais com aplicações" valor=resumo.animais_atendidos icone="database" cor="success" only %}
+{% include "sanidade/includes/indicador.html" with rotulo="Ocorrências abertas" valor=resumo.ocorrencias_abertas icone="clipboard2-pulse" cor="warning" only %}
+{% include "sanidade/includes/indicador.html" with rotulo="Tratamentos em andamento" valor=resumo.tratamentos_em_andamento icone="clipboard2-plus" cor="warning" only %}
+{% include "sanidade/includes/indicador.html" with rotulo="Agendamentos atrasados" valor=resumo.agendamentos_atrasados icone="calendar-x" cor="danger" only %}
+{% include "sanidade/includes/indicador.html" with rotulo="Vermifugações" valor=resumo.vermifugacoes icone="shield" cor="success" only %}
+{% include "sanidade/includes/indicador.html" with rotulo="Antiparasitários" valor=resumo.antiparasitarios icone="bug" cor="success" only %}
+{% include "sanidade/includes/indicador.html" with rotulo="Procedimentos" valor=resumo.total_procedimentos icone="clipboard-check" cor="success" only %}
+{% include "sanidade/includes/indicador.html" with rotulo="Agendamentos pendentes" valor=resumo.agendamentos_pendentes icone="calendar3" cor="secondary" only %}
+{% include "sanidade/includes/indicador.html" with rotulo="Agendamentos hoje" valor=resumo.agendamentos_hoje icone="calendar-event" cor="warning" only %}
+</div><p class="small text-muted mt-3">Referência: {{ resumo.data_referencia|date:"d/m/Y" }}. Dados do contexto autorizado.</p>
 {% endblock %}
