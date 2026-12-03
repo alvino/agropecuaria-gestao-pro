@@ -151,6 +151,23 @@ PERMISSOES_ADMINISTRADOR = (
 )
 
 
+# PERMISSOES SANIDADE 13.2
+MODELOS_SANIDADE = (
+    "produtosanitario", "ocorrenciasanitaria", "tratamentosanitario",
+    "aplicacaosanitaria", "procedimentosanitario", "agendamentosanitario",
+)
+
+
+def gerar_permissoes_sanidade(acoes):
+    return frozenset(f"sanidade.{acao}_{modelo}" for modelo in MODELOS_SANIDADE for acao in acoes)
+
+
+PERMISSOES_CONSULTA |= gerar_permissoes_sanidade(("view",))
+PERMISSOES_OPERADOR |= gerar_permissoes_sanidade(("view", "add", "change")) - frozenset({"sanidade.change_aplicacaosanitaria", "sanidade.change_procedimentosanitario"})
+PERMISSOES_GERENTE |= gerar_permissoes_sanidade(("view", "add", "change")) - frozenset({"sanidade.change_aplicacaosanitaria", "sanidade.change_procedimentosanitario"})
+PERMISSOES_ADMINISTRADOR |= gerar_permissoes_sanidade(("view", "add", "change")) - frozenset({"sanidade.change_aplicacaosanitaria", "sanidade.change_procedimentosanitario"})
+
+
 PERMISSOES_POR_PAPEL = {
 
     Papel.ADMINISTRADOR:

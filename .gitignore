@@ -2,3 +2,7 @@
 .env
 .env.example
 estrutura_usuarios.txt
+*.pyc
+*/*/__pycache__/perfis.cpython-312.pyc
+apps/usuarios/__pycache__/perfis.cpython-312.pyc
+hell -c "
