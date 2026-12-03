@@ -2,9 +2,16 @@ from django.urls import path
 from . import views, produtos_views, ocorrencias_views, tratamentos_views, aplicacoes_views, procedimentos_views, agendamentos_views
 
 from . import parasitas_views, vacinacao_views
+from . import medicamentos_views, carencias_views, acompanhamento_tratamentos_views
 
 app_name = "sanidade"
 urlpatterns = [
+    path('medicamentos/', medicamentos_views.lista, name='medicamentos'),
+    path('medicamentos/novo/', medicamentos_views.novo, name='medicamento_novo'),
+    path('medicamentos/coletivo/', medicamentos_views.coletivo, name='medicamento_coletivo'),
+    path('tratamentos/<int:pk>/acompanhamento/', acompanhamento_tratamentos_views.acompanhar, name='tratamento_acompanhamento'),
+    path('carencias/relatorio/', carencias_views.painel, name='carencias_relatorio'),
+    path('carencias/exportar/', carencias_views.exportar, name='carencias_csv'),
     path('parasitas/', parasitas_views.lista, name='parasitas'),
     path('parasitas/novo/', parasitas_views.novo, name='parasitas_novo'),
     path('parasitas/coletivo/', parasitas_views.coletivo, name='parasitas_coletivo'),

@@ -1,0 +1,8 @@
+{% extends 'sanidade/base.html' %}
+{% block sanidade_content %}
+<div class="san-card mb-3" id="acompanhamentoTratamento"><h2 class="h5">{{ tratamento.nome }}</h2><p>Animal: {{ tratamento.animal.identificacao }} · {{ tratamento.propriedade.nome }}</p><p>{{ tratamento.get_situacao_display }} · Início: {{ tratamento.data_inicio|date:'d/m/Y' }}</p><p>Orientação: {{ tratamento.orientacao|default:'—'|linebreaksbr }}</p><a class="btn btn-outline-secondary" href="{% url 'sanidade:tratamento_detalhe' tratamento.pk %}">Voltar ao tratamento</a></div>
+{% for secao in secoes %}<section class="san-card mb-3"><h3 class="h5">{{ secao.titulo }} ({{ secao.pagina.paginator.count }})</h3><ul class="list-group list-group-flush">
+{% for r in secao.pagina %}<li class="list-group-item"><a href="{% url secao.rota r.pk %}">{% if secao.chave == 'aplicacoes' %}{{ r.produto.nome }} — {{ r.data_aplicacao|date:'d/m/Y' }}{% elif secao.chave == 'procedimentos' %}{{ r.descricao|truncatechars:100 }} — {{ r.data_procedimento|date:'d/m/Y' }}{% else %}{{ r.titulo }} — {{ r.data_prevista|date:'d/m/Y' }} — {{ r.get_situacao_display }}{% endif %}</a></li>{% empty %}<li class="list-group-item">Nenhum registro.</li>{% endfor %}</ul>
+<nav class="d-flex gap-3 mt-3" aria-label="Paginação {{ secao.titulo }}">{% if secao.pagina.has_previous %}<a href="?{{ secao.chave }}={{ secao.pagina.previous_page_number }}">Anterior</a>{% endif %}Página {{ secao.pagina.number }} de {{ secao.pagina.paginator.num_pages }}{% if secao.pagina.has_next %}<a href="?{{ secao.chave }}={{ secao.pagina.next_page_number }}">Próxima</a>{% endif %}</nav></section>{% endfor %}
+<p class="alert alert-warning">O encerramento do tratamento não encerra a carência das aplicações.</p>
+{% endblock %}
