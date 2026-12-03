@@ -1,0 +1,8 @@
+{% extends 'sanidade/base.html' %}
+{% block sanidade_content %}
+<form method="post" class="card card-body" novalidate>
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="d-flex gap-2"><button class="btn btn-success" type="submit">Confirmar</button><a class="btn btn-outline-secondary" href="{{ url_voltar }}">Voltar</a></div>
+</form>
+{% endblock %}

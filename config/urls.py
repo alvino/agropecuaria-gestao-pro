@@ -53,4 +53,5 @@ urlpatterns = [
         include("apps.usuarios.urls"),
     ),
 
+    path("sanidade/", include("apps.sanidade.urls")),
 ]
