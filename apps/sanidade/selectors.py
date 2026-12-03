@@ -204,7 +204,7 @@ def listar_tratamentos(**ctx):
 
 
 def listar_aplicacoes(**ctx):
-    qs, f = _listar(AplicacaoSanitaria, 'data_aplicacao', extras=('produto', 'tipo', 'lote', 'tratamento', 'partida', 'operacao_coletiva'), **ctx)
+    qs, f = _listar(AplicacaoSanitaria, 'data_aplicacao', extras=('produto', 'tipo', 'lote', 'tratamento', 'partida', 'operacao_coletiva', 'finalidade'), **ctx)
     qs = _por_id(qs, f, 'produto', 'produto_id')
     tipo = _escolha(f.get('tipo'), ProdutoSanitario.Tipo.values)
     if tipo not in ('', 'todos'):
@@ -213,6 +213,9 @@ def listar_aplicacoes(**ctx):
         if f.get(chave) not in (None, ''):
             _permissoes(ctx['usuario'], ctx['cliente_id'], perm)
             qs = _por_id(qs, f, chave, campo)
+    finalidade = _escolha(f.get('finalidade'), (*AplicacaoSanitaria.Finalidade.values, 'nao_informada'))
+    if finalidade not in ('', 'todos'):
+        qs = qs.filter(finalidade='' if finalidade == 'nao_informada' else finalidade)
     partida = _texto(f.get('partida'))
     if partida:
         qs = qs.filter(partida__icontains=partida)
@@ -227,8 +230,12 @@ def listar_aplicacoes(**ctx):
 
 def _tipo_aplicacao(tipo, ctx):
     ctx = dict(ctx)
-    filtros = _filtros(ctx.pop('filtros', None), COMUNS + ('produto','tipo','lote','tratamento','partida','operacao_coletiva'))
+    filtros = _filtros(ctx.pop('filtros', None), COMUNS + ('produto','tipo','lote','tratamento','partida','operacao_coletiva','finalidade'))
     return listar_aplicacoes(**ctx, filtros=dict(filtros, tipo=tipo))
+
+
+def listar_controle_parasitas(**ctx):
+    return listar_aplicacoes(**ctx).filter(produto__tipo__in=('vermifugo', 'antiparasitario'))
 
 
 def listar_vacinacoes(**ctx):

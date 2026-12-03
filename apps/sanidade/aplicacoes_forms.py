@@ -1,4 +1,5 @@
 
+from decimal import Decimal
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
@@ -35,6 +36,12 @@ class DadosAplicacaoForm(forms.Form):
         queryset=ProdutoSanitario.objects.none(),
     )
 
+    finalidade = forms.ChoiceField(
+        choices=AplicacaoSanitaria.Finalidade.choices, required=False,
+        label='Finalidade da aplicação (controle de parasitas)',
+        help_text='Informe conforme orientação técnica; deixe em branco para outros produtos.',
+    )
+
     data_aplicacao = campo_data("Data da aplicação")
 
     partida = forms.CharField(
@@ -50,7 +57,7 @@ class DadosAplicacaoForm(forms.Form):
     dose = forms.DecimalField(
         max_digits=12,
         decimal_places=3,
-        min_value=0.001,
+        min_value=Decimal("0.001"),
     )
 
     unidade = forms.CharField(max_length=30)
@@ -98,6 +105,7 @@ class DadosAplicacaoForm(forms.Form):
             "sanidade.add_aplicacaosanitaria",
         )
 
+        self.tipos_permitidos = (tipo_produto,) if tipo_produto else None
         filtros = {"situacao": "ativos"}
 
         if tipo_produto:
@@ -133,6 +141,9 @@ class DadosAplicacaoForm(forms.Form):
 
         data = dados.get("data_aplicacao")
         validade = dados.get("validade_produto")
+        produto = dados.get('produto')
+        if dados.get('finalidade') and produto and produto.tipo not in ('vermifugo', 'antiparasitario'):
+            self.add_error('finalidade', 'Finalidade parasitária exige produto de controle de parasitas.')
 
         if data and validade and validade < data:
 
@@ -262,9 +273,15 @@ class AplicacaoSanitariaForm(
         return services.registrar_aplicacao(
             **dados,
             produto_id=produto.pk,
+            tipos_permitidos=self.tipos_permitidos,
             tratamento_id=tratamento.pk if tratamento else None,
             lote_origem_id=lote.pk if lote else None,
         )
+
+
+class AnimalSelecaoField(forms.ModelMultipleChoiceField):
+    def label_from_instance(self, animal):
+        return ' | '.join(str(v) for v in (animal.identificacao, animal.brinco_visual, animal.brinco_eletronico, animal.nome) if v)
 
 
 class AplicacaoColetivaForm(
@@ -282,7 +299,7 @@ class AplicacaoColetivaForm(
         label="Lote de origem",
     )
 
-    animais = forms.ModelMultipleChoiceField(
+    animais = AnimalSelecaoField(
         queryset=Animal.objects.none(),
         widget=forms.CheckboxSelectMultiple,
     )
@@ -413,6 +430,7 @@ class AplicacaoColetivaForm(
             propriedade_id=propriedade.pk,
             propriedade_ativa_id=self.propriedade_id,
             produto_id=produto.pk,
+            tipos_permitidos=self.tipos_permitidos,
             animais_ids=list(
                 animais.values_list("pk", flat=True)
             ),

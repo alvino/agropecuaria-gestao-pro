@@ -1,0 +1,8 @@
+{% extends 'sanidade/base.html' %}
+{% block sanidade_content %}
+{% include 'sanidade/includes/filtros.html' %}
+<p class="san-note">Percentual de animais atualmente ativos com pelo menos uma aplicação de vacina registrada na propriedade no período. Não mede imunidade, adequação de protocolo nem cobertura de uma vacina específica.</p>
+<div class="san-card table-responsive"><table class="table align-middle"><thead><tr><th>Propriedade</th><th>Ativos atuais</th><th>Animais atendidos</th><th>Aplicações</th><th>Percentual</th></tr></thead><tbody>
+{% for r in linhas %}<tr><td>{{ r.propriedade.nome }}</td><td>{{ r.total }}</td><td>{{ r.atendidos }}</td><td>{{ r.aplicacoes }}</td><td>{% if r.percentual is not None %}{{ r.percentual|floatformat:2 }}%{% else %}—{% endif %}</td></tr>{% empty %}<tr><td colspan="5">Nenhum registro encontrado.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

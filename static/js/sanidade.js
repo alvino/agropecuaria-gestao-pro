@@ -1,5 +1,5 @@
 "use strict";
-document.querySelectorAll('[data-san-selection]').forEach(root => {
+document.querySelectorAll('[data-san-selection]:not([data-san-url])').forEach(root => {
   const boxes = Array.from(root.querySelectorAll('input[type=checkbox][name]'));
   const search = root.querySelector('[data-san-search]');
   const count = root.querySelector('[data-san-count]');
