@@ -1,8 +1,15 @@
 from django.urls import path
 from . import views, produtos_views, ocorrencias_views, tratamentos_views, aplicacoes_views, procedimentos_views, agendamentos_views
 
+from . import parasitas_views, vacinacao_views
+
 app_name = "sanidade"
 urlpatterns = [
+    path('parasitas/', parasitas_views.lista, name='parasitas'),
+    path('parasitas/novo/', parasitas_views.novo, name='parasitas_novo'),
+    path('parasitas/coletivo/', parasitas_views.coletivo, name='parasitas_coletivo'),
+    path('vacinacoes/indicadores/', vacinacao_views.indicadores, name='indicadores_vacinais'),
+    path('api/animais-disponiveis/', vacinacao_views.animais_disponiveis, name='animais_disponiveis'),
     path('', views.painel, name='painel'),
     path('carencias/', views.carencias, name='carencias'),
     path('historico/<int:pk>/', views.historico, name='historico'),

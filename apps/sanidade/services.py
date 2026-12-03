@@ -160,35 +160,39 @@ def encerrar_tratamento(*, usuario, cliente_id, propriedade_id, animal_id, trata
     return obj
 
 
-def _aplicar(ctx,p,a,produto,*,dose,unidade,via,data_aplicacao=None,partida='',validade_produto=None,carencia_abate_dias=None,carencia_leite_dias=None,medico_veterinario='',observacoes='',tratamento_id=None,lote_origem_id=None,permitir_repeticao=False,operacao_coletiva=None):
+def _aplicar(ctx,p,a,produto,*,dose,unidade,via,data_aplicacao=None,partida='',validade_produto=None,carencia_abate_dias=None,carencia_leite_dias=None,medico_veterinario='',observacoes='',tratamento_id=None,lote_origem_id=None,permitir_repeticao=False,operacao_coletiva=None,finalidade=''):
     t = _registro(ctx,p,a,TratamentoSanitario,tratamento_id) if tratamento_id is not None else None
     lote = None
     if lote_origem_id is not None:
         _extra(ctx,'lotes.view_lote')
         lote = _buscar(Lote.objects.filter(propriedade=p),lote_origem_id)
-    obj = AplicacaoSanitaria(propriedade=p,animal=a,responsavel=ctx['usuario'],produto=produto,tratamento=t,lote_origem=lote,data_aplicacao=_data(data_aplicacao),dose=v.validar_dose(dose),unidade=unidade,via=via,partida=partida,validade_produto=validade_produto,carencia_abate_dias=carencia_abate_dias,carencia_leite_dias=carencia_leite_dias,medico_veterinario=medico_veterinario,observacoes=observacoes,operacao_coletiva=operacao_coletiva)
+    obj = AplicacaoSanitaria(propriedade=p,animal=a,responsavel=ctx['usuario'],produto=produto,tratamento=t,lote_origem=lote,data_aplicacao=_data(data_aplicacao),dose=v.validar_dose(dose),unidade=unidade,via=via,partida=partida,validade_produto=validade_produto,carencia_abate_dias=carencia_abate_dias,carencia_leite_dias=carencia_leite_dias,medico_veterinario=medico_veterinario,observacoes=observacoes,operacao_coletiva=operacao_coletiva,finalidade=finalidade)
     v.validar_aplicacao(obj,permitir_repeticao=permitir_repeticao)
     obj.save()
     return obj
 
 
 @transaction.atomic
-def registrar_aplicacao(*, usuario, cliente_id, propriedade_id, animal_id, produto_id, dose, unidade, via, data_aplicacao=None, partida='', validade_produto=None, carencia_abate_dias=None, carencia_leite_dias=None, medico_veterinario='', observacoes='', tratamento_id=None, lote_origem_id=None, permitir_repeticao=False, propriedade_ativa_id=None):
+def registrar_aplicacao(*, usuario, cliente_id, propriedade_id, animal_id, produto_id, dose, unidade, via, data_aplicacao=None, partida='', validade_produto=None, carencia_abate_dias=None, carencia_leite_dias=None, medico_veterinario='', observacoes='', tratamento_id=None, lote_origem_id=None, permitir_repeticao=False, propriedade_ativa_id=None, finalidade='', tipos_permitidos=None):
     ctx,p = _contexto(usuario,cliente_id,propriedade_id,propriedade_ativa_id,AplicacaoSanitaria,'add')
     a = _animal(ctx,p,animal_id)
     produto = _produto(ctx,p,produto_id)
-    return _aplicar(ctx,p,a,produto,dose=dose,unidade=unidade,via=via,data_aplicacao=data_aplicacao,partida=partida,validade_produto=validade_produto,carencia_abate_dias=carencia_abate_dias,carencia_leite_dias=carencia_leite_dias,medico_veterinario=medico_veterinario,observacoes=observacoes,tratamento_id=tratamento_id,lote_origem_id=lote_origem_id,permitir_repeticao=permitir_repeticao)
+    if tipos_permitidos is not None and produto.tipo not in tipos_permitidos:
+        raise ValidationError('Tipo de produto incompatível com a operação.')
+    return _aplicar(ctx,p,a,produto,dose=dose,unidade=unidade,via=via,data_aplicacao=data_aplicacao,partida=partida,validade_produto=validade_produto,carencia_abate_dias=carencia_abate_dias,carencia_leite_dias=carencia_leite_dias,medico_veterinario=medico_veterinario,observacoes=observacoes,tratamento_id=tratamento_id,lote_origem_id=lote_origem_id,permitir_repeticao=permitir_repeticao,finalidade=finalidade)
 
 
 @transaction.atomic
-def registrar_aplicacoes_coletivas(*, usuario, cliente_id, propriedade_id, animais_ids, produto_id, dose, unidade, via, data_aplicacao=None, partida='', validade_produto=None, carencia_abate_dias=None, carencia_leite_dias=None, medico_veterinario='', observacoes='', lote_origem_id=None, permitir_repeticao=False, propriedade_ativa_id=None):
+def registrar_aplicacoes_coletivas(*, usuario, cliente_id, propriedade_id, animais_ids, produto_id, dose, unidade, via, data_aplicacao=None, partida='', validade_produto=None, carencia_abate_dias=None, carencia_leite_dias=None, medico_veterinario='', observacoes='', lote_origem_id=None, permitir_repeticao=False, propriedade_ativa_id=None, finalidade='', tipos_permitidos=None):
     ctx,p = _contexto(usuario,cliente_id,propriedade_id,propriedade_ativa_id,AplicacaoSanitaria,'add')
     ids = v.normalizar_animais_ids(animais_ids)
     animais = [_animal(ctx,p,pk) for pk in ids]
     produto = _produto(ctx,p,produto_id)
+    if tipos_permitidos is not None and produto.tipo not in tipos_permitidos:
+        raise ValidationError('Tipo de produto incompatível com a operação.')
     operacao = uuid4()
     data = _data(data_aplicacao)
-    return [_aplicar(ctx,p,a,produto,dose=dose,unidade=unidade,via=via,data_aplicacao=data,partida=partida,validade_produto=validade_produto,carencia_abate_dias=carencia_abate_dias,carencia_leite_dias=carencia_leite_dias,medico_veterinario=medico_veterinario,observacoes=observacoes,lote_origem_id=lote_origem_id,permitir_repeticao=permitir_repeticao,operacao_coletiva=operacao) for a in animais]
+    return [_aplicar(ctx,p,a,produto,dose=dose,unidade=unidade,via=via,data_aplicacao=data,partida=partida,validade_produto=validade_produto,carencia_abate_dias=carencia_abate_dias,carencia_leite_dias=carencia_leite_dias,medico_veterinario=medico_veterinario,observacoes=observacoes,lote_origem_id=lote_origem_id,permitir_repeticao=permitir_repeticao,operacao_coletiva=operacao,finalidade=finalidade) for a in animais]
 
 
 @transaction.atomic

@@ -7,8 +7,7 @@
 {% include "sanidade/includes/indicador.html" with rotulo="Ocorrências abertas" valor=resumo.ocorrencias_abertas icone="clipboard2-pulse" cor="warning" only %}
 {% include "sanidade/includes/indicador.html" with rotulo="Tratamentos em andamento" valor=resumo.tratamentos_em_andamento icone="clipboard2-plus" cor="warning" only %}
 {% include "sanidade/includes/indicador.html" with rotulo="Agendamentos atrasados" valor=resumo.agendamentos_atrasados icone="calendar-x" cor="danger" only %}
-{% include "sanidade/includes/indicador.html" with rotulo="Vermifugações" valor=resumo.vermifugacoes icone="shield" cor="success" only %}
-{% include "sanidade/includes/indicador.html" with rotulo="Antiparasitários" valor=resumo.antiparasitarios icone="bug" cor="success" only %}
+{% include "sanidade/includes/indicador.html" with rotulo="Controle de Parasitas" valor=resumo.vermifugacoes|add:resumo.antiparasitarios icone="bug" cor="success" only %}
 {% include "sanidade/includes/indicador.html" with rotulo="Procedimentos" valor=resumo.total_procedimentos icone="clipboard-check" cor="success" only %}
 {% include "sanidade/includes/indicador.html" with rotulo="Agendamentos pendentes" valor=resumo.agendamentos_pendentes icone="calendar3" cor="secondary" only %}
 {% include "sanidade/includes/indicador.html" with rotulo="Agendamentos hoje" valor=resumo.agendamentos_hoje icone="calendar-event" cor="warning" only %}

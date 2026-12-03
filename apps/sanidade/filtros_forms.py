@@ -12,7 +12,7 @@ from django.utils import timezone
 from apps.propriedades.models import Propriedade
 
 from .forms import ContextoForm, campo_data
-from .models import ProdutoSanitario
+from .models import ProdutoSanitario, AplicacaoSanitaria
 from . import validators
 
 
@@ -215,6 +215,11 @@ class FiltroTratamentosForm(FiltroRegistrosForm):
 
 
 class FiltroAplicacoesForm(FiltroRegistrosForm):
+
+    finalidade = forms.ChoiceField(required=False, label='Finalidade da aplicação', choices=[
+        ('', 'Todas'), ('nao_informada', 'Não informada'),
+        *[(v, l) for v, l in AplicacaoSanitaria.Finalidade.choices if v],
+    ])
 
     produto = forms.ModelChoiceField(
         queryset=ProdutoSanitario.objects.none(),
