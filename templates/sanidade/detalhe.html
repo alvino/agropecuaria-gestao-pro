@@ -1,5 +1,6 @@
 {% extends 'sanidade/base.html' %}
 {% block sanidade_content %}
+{% if tipo == 'tratamento' and pode_aplicacoes and pode_procedimentos and pode_agendamentos and pode_tratamentos %}<div class="mb-3"><a class="btn btn-success" href="{% url 'sanidade:tratamento_acompanhamento' registro.pk %}">Acompanhar tratamento</a></div>{% endif %}
 <div class="san-card mb-3"><h2 class="h5"><i class="bi bi-clipboard-data" aria-hidden="true"></i> Registro #{{ registro.pk }}</h2>
 {% if tipo == 'produto' %}<p>{{ registro.nome }} — {{ registro.get_tipo_display }}</p><p>Código: {{ registro.codigo|default:'—' }} · Fabricante: {{ registro.fabricante|default:'—' }}</p><p>Princípio ativo: {{ registro.principio_ativo|default:'—' }} · Registro: {{ registro.registro|default:'—' }}</p><p>{{ registro.ativo|yesno:'Ativo,Inativo' }}</p>
 {% else %}<p>Animal: {{ registro.animal.identificacao }} · Propriedade: {{ registro.propriedade.nome }}</p><p>Responsável: {{ registro.responsavel }}</p>

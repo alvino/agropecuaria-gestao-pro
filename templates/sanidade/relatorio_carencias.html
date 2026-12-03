@@ -1,0 +1,15 @@
+{% extends 'sanidade/base.html' %}
+{% block sanidade_content %}
+{% include 'sanidade/includes/filtros.html' %}
+<p class="alert alert-warning">Histórico não certificado como completo. Ausência de restrição registrada não autoriza abate ou comercialização do leite.</p>
+{% if resumo %}<div class="row g-3 mb-3" id="resumoCarencias">
+<div class="col-md-3"><div class="san-card">Animais consultados <strong class="d-block fs-3">{{ resumo.total }}</strong></div></div>
+<div class="col-md-3"><div class="san-card">Restrição vigente <strong class="d-block fs-3 text-danger">{{ resumo.restricao }}</strong></div></div>
+<div class="col-md-3"><div class="san-card">Indeterminada <strong class="d-block fs-3">{{ resumo.indeterminada }}</strong></div></div>
+<div class="col-md-3"><div class="san-card">Sem restrição registrada <strong class="d-block fs-3">{{ resumo.sem_restricao_registrada }}</strong></div></div>
+</div><p>Animais com pelo menos uma carência desconhecida: {{ resumo.com_desconhecidas }} (pode coincidir com restrição vigente).</p>
+<a class="btn btn-outline-success mb-3" href="{% url 'sanidade:carencias_csv' %}?{{ parametros_filtro }}">Exportar CSV</a>{% endif %}
+<div class="san-card table-responsive"><table class="table align-middle"><thead><tr><th>Animal</th><th>Situação registrada</th><th>Previsão</th><th>Desconhecidas</th><th>Vigentes</th></tr></thead><tbody>
+{% for r in pagina %}<tr><td>{{ r.animal.identificacao }}<br><small>{{ r.animal.propriedade.nome }}</small></td><td>{% if r.situacao == 'restricao' %}<span class="text-danger">Restrição vigente</span>{% elif r.situacao == 'indeterminada' %}Indeterminada{% else %}Sem restrição registrada{% endif %}</td><td>{{ r.previsao|date:'d/m/Y'|default:'—' }}</td><td>{{ r.desconhecidas }}</td><td>{{ r.vigentes }}</td></tr>{% empty %}<tr><td colspan="5">Nenhum registro encontrado.</td></tr>{% endfor %}
+</tbody></table></div>{% include 'sanidade/paginacao.html' %}
+{% endblock %}
