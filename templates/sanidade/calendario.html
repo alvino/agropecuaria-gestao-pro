@@ -1,0 +1,20 @@
+{% extends 'sanidade/base.html' %}
+{% block sanidade_content %}
+{% if pode_cadastrar %}<a class="btn btn-success mb-3" href="{% url 'sanidade:agendamento_novo' %}"><i class="bi bi-plus-circle"></i> Novo agendamento</a>{% endif %}
+{% include 'sanidade/includes/filtros.html' %}
+{% if resultado %}
+<section class="san-card mb-3" id="calendarioSanitario">
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+<h2 class="h5 mb-0">{{ resultado.inicio|date:'d/m/Y' }} a {{ resultado.fim|date:'d/m/Y' }}</h2>
+<div class="btn-group" aria-label="Navegação do calendário">{% if navegacao.anterior %}<a class="btn btn-outline-secondary" href="?{{ navegacao.anterior }}">Anterior</a>{% endif %}<a class="btn btn-outline-success" href="?{{ navegacao.hoje }}">Hoje</a>{% if navegacao.proxima %}<a class="btn btn-outline-secondary" href="?{{ navegacao.proxima }}">Próximo</a>{% endif %}</div>
+</div>
+<p class="text-muted">{{ resultado.total }} agendamentos no período. Classificação de atraso relativa à data atual.</p>
+{% if resultado.modo == 'diario' %}
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Compromisso</th><th>Animal</th><th>Propriedade</th><th>Situação</th></tr></thead><tbody>
+{% for r in resultado.pagina %}<tr><td><a href="{% url 'sanidade:agendamento_detalhe' r.pk %}">{{ r.titulo }}</a></td><td>{{ r.animal.identificacao }}</td><td>{{ r.propriedade.nome }}</td><td>{{ r.get_situacao_display }}{% if r.situacao == 'pendente' and r.data_prevista < resultado.hoje %} — Atrasado{% endif %}</td></tr>{% empty %}<tr><td colspan="4">Nenhum registro encontrado.</td></tr>{% endfor %}</tbody></table></div>
+{% include 'sanidade/paginacao.html' with pagina=resultado.pagina %}
+{% else %}
+<div class="table-responsive"><table class="table table-bordered align-top" style="min-width:840px;table-layout:fixed"><thead><tr><th scope="col">Seg</th><th scope="col">Ter</th><th scope="col">Qua</th><th scope="col">Qui</th><th scope="col">Sex</th><th scope="col">Sáb</th><th scope="col">Dom</th></tr></thead><tbody>
+{% for semana in resultado.semanas %}<tr>{% for dia in semana %}<td {% if not dia.dentro %}class="table-light text-muted"{% elif dia.hoje %}class="table-success"{% endif %}><a class="fw-semibold" href="?{{ dia.url }}">{{ dia.data|date:'d/m' }}</a>{% if dia.dentro %}<div class="small text-muted">{{ dia.total }} registro(s)</div>{% for item in dia.registros %}<div class="small mt-2 border-start border-3 ps-2 {% if item.classificacao == 'atrasado' %}border-danger{% elif item.classificacao == 'hoje' %}border-warning{% elif item.classificacao == 'realizado' %}border-success{% else %}border-secondary{% endif %}"><a href="{% url 'sanidade:agendamento_detalhe' item.registro.pk %}">{{ item.registro.titulo|truncatechars:35 }}</a><br>{{ item.registro.animal.identificacao }} · {{ item.classificacao }}</div>{% endfor %}{% if dia.total > 5 %}<a class="small" href="?{{ dia.url }}">Ver todos</a>{% endif %}{% endif %}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>{% endif %}</section>{% endif %}
+{% endblock %}

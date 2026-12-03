@@ -5,7 +5,11 @@ from . import parasitas_views, vacinacao_views
 from . import medicamentos_views, carencias_views, acompanhamento_tratamentos_views
 
 app_name = "sanidade"
+from . import calendario_views
+
 urlpatterns = [
+    path('calendario/', calendario_views.calendario, name='calendario'),
+    path('alertas/', calendario_views.alertas, name='alertas'),
     path('medicamentos/', medicamentos_views.lista, name='medicamentos'),
     path('medicamentos/novo/', medicamentos_views.novo, name='medicamento_novo'),
     path('medicamentos/coletivo/', medicamentos_views.coletivo, name='medicamento_coletivo'),
