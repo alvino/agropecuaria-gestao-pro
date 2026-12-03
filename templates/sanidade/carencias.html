@@ -1,0 +1,6 @@
+{% extends 'sanidade/base.html' %}
+{% block sanidade_content %}
+<form method="get" class="card card-body mb-3">{{ form.as_p }}<div><button class="btn btn-primary">Consultar</button></div></form>
+<p class="alert alert-warning">Histórico não certificado como completo. Ausência de restrição registrada não autoriza abate ou comercialização do leite.</p>
+<div class="table-responsive"><table class="table"><thead><tr><th>Animal</th><th>Situação registrada</th><th>Previsão</th><th>Desconhecidas</th><th>Vigentes</th></tr></thead><tbody>{% for r in pagina %}<tr><td>{{ r.animal.identificacao }}</td><td>{% if r.situacao == 'restricao' %}Restrição vigente{% elif r.situacao == 'indeterminada' %}Indeterminada{% else %}Sem restrição registrada{% endif %}</td><td>{{ r.previsao|date:'d/m/Y'|default:'—' }}</td><td>{{ r.desconhecidas }}</td><td>{{ r.vigentes }}</td></tr>{% empty %}<tr><td colspan="5">Nenhum registro encontrado.</td></tr>{% endfor %}</tbody></table></div>{% include 'sanidade/paginacao.html' %}
+{% endblock %}

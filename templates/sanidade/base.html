@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }} | AgroPecuária Gestão Pro{% endblock %}
+{% block content %}
+<div class="container-fluid py-3 modulo-sanidade">
+  <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Sanidade Animal">
+    {% if pode_painel %}<a class="btn btn-outline-success btn-sm" href="{% url 'sanidade:painel' %}">Painel</a>{% endif %}
+    {% if pode_produtos %}<a class="btn btn-outline-success btn-sm" href="{% url 'sanidade:produtos' %}">Produtos</a>{% endif %}
+    {% if pode_ocorrencias %}<a class="btn btn-outline-success btn-sm" href="{% url 'sanidade:ocorrencias' %}">Ocorrências</a>{% endif %}
+    {% if pode_tratamentos %}<a class="btn btn-outline-success btn-sm" href="{% url 'sanidade:tratamentos' %}">Tratamentos</a>{% endif %}
+    {% if pode_aplicacoes %}<a class="btn btn-outline-success btn-sm" href="{% url 'sanidade:aplicacoes' %}">Aplicações</a><a class="btn btn-outline-success btn-sm" href="{% url 'sanidade:vacinacoes' %}">Vacinação</a><a class="btn btn-outline-success btn-sm" href="{% url 'sanidade:vermifugacoes' %}">Vermifugação</a><a class="btn btn-outline-success btn-sm" href="{% url 'sanidade:antiparasitarios' %}">Parasitas</a>{% endif %}
+    {% if pode_procedimentos %}<a class="btn btn-outline-success btn-sm" href="{% url 'sanidade:procedimentos' %}">Procedimentos</a>{% endif %}
+    {% if pode_agendamentos %}<a class="btn btn-outline-success btn-sm" href="{% url 'sanidade:agendamentos' %}">Agenda</a>{% endif %}
+    {% if pode_carencias %}<a class="btn btn-outline-success btn-sm" href="{% url 'sanidade:carencias' %}">Carências</a>{% endif %}
+  </nav>
+  <h1 class="h3 mb-3">{{ titulo }}</h1>
+  {% block sanidade_content %}{% endblock %}
+</div>
+{% endblock %}
