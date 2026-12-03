@@ -17,6 +17,8 @@
     {% if pode_agendamentos %}<a class="btn btn-sm {% if request.resolver_match.url_name == 'agendamentos' %}btn-success{% else %}btn-outline-success{% endif %}" {% if request.resolver_match.url_name == 'agendamentos' %}aria-current="page"{% endif %} href="{% url 'sanidade:agendamentos' %}"><i class="bi bi-calendar3" aria-hidden="true"></i> Agenda</a>{% endif %}
     {% if pode_carencias %}<a class="btn btn-sm {% if request.resolver_match.url_name == 'carencias' %}btn-success{% else %}btn-outline-success{% endif %}" {% if request.resolver_match.url_name == 'carencias' %}aria-current="page"{% endif %} href="{% url 'sanidade:carencias' %}"><i class="bi bi-clock" aria-hidden="true"></i> Carências</a>{% endif %}
     {% if pode_carencias %}<a class="btn btn-sm btn-outline-success" href="{% url 'sanidade:carencias_relatorio' %}">Relatório de carências</a>{% endif %}
+      {% if pode_agendamentos %}<a class="btn btn-sm {% if request.resolver_match.url_name == 'calendario' %}btn-success{% else %}btn-outline-success{% endif %}" href="{% url 'sanidade:calendario' %}"><i class="bi bi-calendar3"></i> Calendário</a>{% endif %}
+    {% if pode_agendamentos or pode_carencias %}<a class="btn btn-sm {% if request.resolver_match.url_name == 'alertas' %}btn-success{% else %}btn-outline-success{% endif %}" href="{% url 'sanidade:alertas' %}"><i class="bi bi-bell"></i> Alertas</a>{% endif %}
   </nav>
 
   {% block sanidade_content %}{% endblock %}

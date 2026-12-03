@@ -1,0 +1,11 @@
+{% extends 'sanidade/base.html' %}
+{% block sanidade_content %}
+{% include 'sanidade/includes/filtros.html' %}
+{% if resultado %}<div id="alertasSanitarios" class="mb-3"><p class="text-muted">Referência {{ resultado.hoje|date:'d/m/Y' }} · próximos {{ resultado.dias }} dias, até {{ resultado.fim|date:'d/m/Y' }}.</p>
+{% if resultado.carencias %}<div class="alert alert-warning">Histórico não certificado como completo. Previsões de término de carência não autorizam abate ou comercialização de leite.</div>{% endif %}
+{% for secao in secoes %}<section class="san-card mb-3"><h2 class="h5">{{ secao.titulo }} <span class="badge text-bg-secondary">{{ secao.pagina.paginator.count }}</span></h2>
+{% if secao.tipo == 'carencia' %}<p class="small text-muted">No contexto filtrado: {{ secao.grupo.indeterminadas }} animais com situação indeterminada e {{ secao.grupo.com_desconhecidas }} com carências desconhecidas (podem se sobrepor a restrições vigentes).</p>{% endif %}
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Animal</th><th>Propriedade</th><th>Registro</th><th>Data</th></tr></thead><tbody>
+{% for r in secao.pagina %}<tr><td>{{ r.animal.identificacao }}</td><td>{% if secao.tipo == 'agenda' %}{{ r.propriedade.nome }}{% else %}{{ r.animal.propriedade.nome }}{% endif %}</td><td>{% if secao.tipo == 'agenda' %}<a href="{% url 'sanidade:agendamento_detalhe' r.pk %}">{{ r.titulo }}</a>{% else %}Restrição vigente{% if r.desconhecidas %} · informações pendentes{% endif %}{% endif %}</td><td>{% if secao.tipo == 'agenda' %}{{ r.data_prevista|date:'d/m/Y' }}{% else %}{{ r.previsao|date:'d/m/Y' }}{% endif %}</td></tr>{% empty %}<tr><td colspan="4">Nenhum registro encontrado.</td></tr>{% endfor %}</tbody></table></div>
+<nav class="d-flex gap-3" aria-label="Paginação de {{ secao.titulo }}">{% if secao.pagina.has_previous %}<a href="?{{ secao.parametros }}&amp;{{ secao.chave }}={{ secao.pagina.previous_page_number }}">Anterior</a>{% endif %}<span>Página {{ secao.pagina.number }} de {{ secao.pagina.paginator.num_pages }}</span>{% if secao.pagina.has_next %}<a href="?{{ secao.parametros }}&amp;{{ secao.chave }}={{ secao.pagina.next_page_number }}">Próxima</a>{% endif %}</nav></section>{% endfor %}</div>{% endif %}
+{% endblock %}
