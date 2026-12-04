@@ -1,0 +1,1 @@
+<p><strong>{{ rotulo }}:</strong> {% if c.situacao == 'restricao' %}<span class="text-danger">Restrição vigente</span>{% elif c.situacao == 'indeterminada' %}<span class="text-warning-emphasis">Indeterminada</span>{% else %}Sem restrição registrada{% endif %} · Previsão: {{ c.previsao|date:'d/m/Y'|default:'—' }} · Desconhecidas: {{ c.desconhecidas }}</p>

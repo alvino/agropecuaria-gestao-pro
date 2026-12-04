@@ -7,7 +7,11 @@ from . import medicamentos_views, carencias_views, acompanhamento_tratamentos_vi
 app_name = "sanidade"
 from . import calendario_views
 
+from . import integracao_views
+
 urlpatterns = [
+    path("indicadores/", integracao_views.indicadores, name="indicadores"),
+    path("historicos/", integracao_views.historicos, name="historicos"),
     path('calendario/', calendario_views.calendario, name='calendario'),
     path('alertas/', calendario_views.alertas, name='alertas'),
     path('medicamentos/', medicamentos_views.lista, name='medicamentos'),

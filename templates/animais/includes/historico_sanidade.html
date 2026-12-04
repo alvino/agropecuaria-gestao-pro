@@ -1,0 +1,12 @@
+{% if integracao_sanidade %}
+<section class="card animal-form-card mb-4" id="integracaoSanidadeAnimal">
+<div class="card-header"><i class="bi bi-shield-plus"></i> Histórico sanitário</div>
+<div class="card-body"><div class="row g-2 mb-3">
+<div class="col-6">Aplicações: <strong>{{ integracao_sanidade.total_aplicacoes }}</strong></div><div class="col-6">Ocorrências: <strong>{{ integracao_sanidade.total_ocorrencias }}</strong></div><div class="col-6">Tratamentos abertos: <strong>{{ integracao_sanidade.tratamentos_abertos }}</strong></div><div class="col-6">Agendamentos pendentes: <strong>{{ integracao_sanidade.agendamentos_pendentes }}</strong></div></div>
+<h3 class="h6">Últimas aplicações</h3><ul class="list-group list-group-flush mb-3">{% for a in integracao_sanidade.ultimas_aplicacoes %}<li class="list-group-item"><a href="{% url 'sanidade:aplicacao_detalhe' a.pk %}">{{ a.produto.nome }}</a> — {{ a.data_aplicacao|date:'d/m/Y' }}</li>{% empty %}<li class="list-group-item">Nenhuma aplicação registrada.</li>{% endfor %}</ul>
+<h3 class="h6">Carências registradas</h3>
+{% include 'sanidade/includes/carencia_integracao.html' with rotulo='Abate' c=integracao_sanidade.abate only %}
+{% include 'sanidade/includes/carencia_integracao.html' with rotulo='Leite' c=integracao_sanidade.leite only %}
+<p class="small text-muted">Histórico não certificado como completo. Ausência de restrição registrada não autoriza abate ou comercialização do leite.</p>
+<a class="btn btn-outline-success btn-sm" href="{% url 'sanidade:historico' animal.pk %}">Histórico completo dos registros autorizados</a></div></section>
+{% endif %}

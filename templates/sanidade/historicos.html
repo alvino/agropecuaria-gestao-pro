@@ -1,0 +1,5 @@
+{% extends 'sanidade/base.html' %}
+{% block sanidade_content %}
+<form method="get" class="san-card mb-3">{{ form.as_p }}<button class="btn btn-success">Pesquisar</button></form>
+<div class="table-responsive"><table class="table"><thead><tr><th>Animal</th><th>Propriedade</th><th>Situação</th><th>Ação</th></tr></thead><tbody>{% for a in pagina %}<tr><td>{{ a.identificacao }}</td><td>{{ a.propriedade.nome }}</td><td>{{ a.get_situacao_display }}</td><td><a href="{% url 'sanidade:historico' a.pk %}">Histórico</a></td></tr>{% empty %}<tr><td colspan="4">Nenhum animal encontrado.</td></tr>{% endfor %}</tbody></table></div>{% include 'sanidade/paginacao.html' %}
+{% endblock %}

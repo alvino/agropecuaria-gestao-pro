@@ -304,7 +304,11 @@ def detalhe_propriedade(request, pk):
         propriedade_id=propriedade.pk,
     )
 
+    from apps.sanidade.integracao_services import obter_resumo_dashboard_sanidade
+    ativa = request.contexto_ativo.propriedade
+    resumo_sanidade = obter_resumo_dashboard_sanidade(usuario=request.user, cliente_id=cliente.pk, propriedade_id=propriedade.pk) if not ativa or ativa.pk == propriedade.pk else None
     contexto = {
+        "resumo_sanidade": resumo_sanidade,
         "cliente": cliente,
         "propriedade": propriedade,
         "indicadores": indicadores,

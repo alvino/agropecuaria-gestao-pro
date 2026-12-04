@@ -19,6 +19,7 @@
     {% if pode_carencias %}<a class="btn btn-sm btn-outline-success" href="{% url 'sanidade:carencias_relatorio' %}">Relatório de carências</a>{% endif %}
       {% if pode_agendamentos %}<a class="btn btn-sm {% if request.resolver_match.url_name == 'calendario' %}btn-success{% else %}btn-outline-success{% endif %}" href="{% url 'sanidade:calendario' %}"><i class="bi bi-calendar3"></i> Calendário</a>{% endif %}
     {% if pode_agendamentos or pode_carencias %}<a class="btn btn-sm {% if request.resolver_match.url_name == 'alertas' %}btn-success{% else %}btn-outline-success{% endif %}" href="{% url 'sanidade:alertas' %}"><i class="bi bi-bell"></i> Alertas</a>{% endif %}
+    {% if pode_painel %}<a class="btn btn-sm btn-outline-success" href="{% url 'sanidade:indicadores' %}">Indicadores e relatórios</a><a class="btn btn-sm btn-outline-success" href="{% url 'sanidade:historicos' %}">Histórico sanitário</a>{% endif %}
   </nav>
 
   {% block sanidade_content %}{% endblock %}
