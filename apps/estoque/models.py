@@ -73,3 +73,5 @@ class Movimento(models.Model):
         constraints = [models.CheckConstraint(condition=Q(quantidade__gt=0,valor__gte=0),name='estoque_movimento_positivo')]
     def __str__(self):
         return f'{self.get_tipo_display()} #{self.pk}'
+
+from .integracoes_models import VinculoInsumo
