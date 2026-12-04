@@ -52,6 +52,8 @@ PERMISSOES_PAINEL = set().union(*(requisitos(m) for _,_,m in SECOES))
 
 def interface(request):
     links = []
+    if permitido(request,*requisitos(Piquete)):
+        links.append(('Cadastro de áreas',reverse('pastagens:cadastro_areas')))
     if permitido(request,*PERMISSOES_PAINEL):
         links.append(('Painel',reverse('pastagens:painel')))
     for nome,titulo,modelo in SECOES:
