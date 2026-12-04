@@ -1,0 +1,15 @@
+.modulo-pastagens { --past-verde: #198754; }
+.modulo-pastagens .past-card { border-radius: .85rem; border: 1px solid var(--bs-border-color); box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+.modulo-pastagens .past-numero { font-size: clamp(1.3rem,2.5vw,1.8rem); font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.modulo-pastagens .past-contexto { border-inline-start: 4px solid var(--past-verde); background: var(--bs-tertiary-bg); padding: .85rem; border-radius: .35rem; }
+.modulo-pastagens .table th { white-space: nowrap; background: var(--bs-tertiary-bg); }
+.modulo-pastagens .table td { padding: .85rem; }
+.modulo-pastagens .past-condicao { font-weight: 600; }
+.modulo-pastagens .past-boa { color: var(--bs-success-text-emphasis); }
+.modulo-pastagens .past-regular { color: var(--bs-secondary-color); }
+.modulo-pastagens .past-ruim { color: var(--bs-warning-text-emphasis); }
+.modulo-pastagens .past-degradada { color: var(--bs-danger-text-emphasis); }
+.modulo-pastagens .progress { height: .8rem; }
+.modulo-pastagens .progress-bar { width: 0; }
+.modulo-pastagens .errorlist { margin-bottom: 0; }
+@media(max-width: 575.98px) { .modulo-pastagens .past-nav .btn { flex: 1 0 auto; } .modulo-pastagens .table td { padding: .5rem; } }

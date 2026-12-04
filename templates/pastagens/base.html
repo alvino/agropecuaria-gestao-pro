@@ -1,5 +1,13 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}{{ titulo }} | AgroPecuária Gestão Pro{% endblock %}
-{% block content %}<div class="container-fluid py-3 modulo-pastagens">
-<nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Gestão de Pastagens">{% for nome,url in links_pastagens %}<a class="btn btn-outline-success btn-sm" href="{{ url }}">{{ nome }}</a>{% endfor %}</nav>
-<h1 class="h3 mb-3">{{ titulo }}</h1>{% block pastagens_content %}{% endblock %}</div>{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pastagens.css' %}">{% endblock %}
+{% block content %}
+<div class="container-fluid py-3 modulo-pastagens">
+  <nav aria-label="Localização"><ol class="breadcrumb small"><li class="breadcrumb-item">Gerenciamento</li><li class="breadcrumb-item active">Gestão de Pastagens</li></ol></nav>
+  <header class="pagina-cabecalho mb-3"><h1 class="h3 pagina-titulo"><i class="bi bi-tree me-2" aria-hidden="true"></i>{{ titulo }}</h1><p class="text-secondary mb-0">Gestão de áreas, ocupações e manejo do rebanho.</p></header>
+  <nav class="past-nav d-flex flex-wrap gap-2 mb-4" aria-label="Gestão de Pastagens">{% for nome,url in links_pastagens %}<a class="btn btn-sm {% if request.path == url %}btn-success{% else %}btn-outline-success{% endif %}" href="{{ url }}" {% if request.path == url %}aria-current="page"{% endif %}>{{ nome }}</a>{% endfor %}</nav>
+  {% block pastagens_content %}{% endblock %}
+</div>
+{% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'js/pastagens.js' %}" defer></script>{% endblock %}

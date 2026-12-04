@@ -1,1 +1,13 @@
-{% extends 'pastagens/base.html' %}{% block pastagens_content %}<div id="painelPastagens" class="row g-3">{% for nome,valor in resumo.items %}<div class="col-sm-6 col-lg-3"><div class="card h-100"><div class="card-body"><small class="text-secondary">{{ nome }}</small><div class="h4">{{ valor }}</div></div></div></div>{% endfor %}</div>{% endblock %}
+{% extends 'pastagens/base.html' %}{% block pastagens_content %}
+<p class="small text-secondary">Referência: {{ resumo.data_referencia|date:'d/m/Y' }}</p>
+<div id="painelPastagens" class="row g-3">
+{% include 'pastagens/includes/indicador.html' with rotulo='Pastos ativos' valor=resumo.total_pastos icone='bi-map' %}
+{% include 'pastagens/includes/indicador.html' with rotulo='Piquetes ativos' valor=resumo.total_piquetes icone='bi-grid' %}
+{% include 'pastagens/includes/indicador.html' with rotulo='Área total de pastos' valor=resumo.area_pastos unidade='ha' icone='bi-geo-alt' %}
+{% include 'pastagens/includes/indicador.html' with rotulo='Área operacional' valor=resumo.area_operacional unidade='ha' icone='bi-tree' %}
+{% include 'pastagens/includes/indicador.html' with rotulo='Ocupações abertas' valor=resumo.ocupacoes_abertas icone='bi-calendar-check' %}
+{% include 'pastagens/includes/indicador.html' with rotulo='Lotes ocupantes' valor=resumo.lotes_ocupantes icone='bi-collection' %}
+{% include 'pastagens/includes/indicador.html' with rotulo='Avaliações registradas' valor=resumo.total_avaliacoes icone='bi-clipboard-check' %}
+{% include 'pastagens/includes/indicador.html' with rotulo='Manejos registrados' valor=resumo.total_manejos icone='bi-tools' %}
+</div><section class="card past-card mt-4"><div class="card-body"><h2 class="h5">Acesso rápido</h2><div class="d-flex flex-wrap gap-2">{% for nome,url in links_pastagens %}<a class="btn btn-outline-success" href="{{ url }}">{{ nome }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>{% endfor %}</div></div></section>
+{% endblock %}
