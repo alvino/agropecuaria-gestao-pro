@@ -213,13 +213,6 @@ class AplicacaoSanitaria(RegistroAnimalSanidade):
         TOPICA = 'topica', 'Tópica'
         OUTRA = 'outra', 'Outra'
 
-    finalidade = models.CharField(
-        max_length=20,
-        choices=Finalidade.choices,
-        blank=True,
-        default="",
-        verbose_name="Finalidade da aplicação",
-    )
     produto = models.ForeignKey(
         ProdutoSanitario, on_delete=models.PROTECT, related_name='aplicacoes')
     tratamento = models.ForeignKey(
