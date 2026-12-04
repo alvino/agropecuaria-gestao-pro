@@ -25,6 +25,7 @@ from apps.propriedades.acesso_permissions import (
 )
 
 from apps.reproducao.integracao_services import obter_resumo_dashboard_iatf
+from apps.sanidade.integracao_services import obter_resumo_dashboard_sanidade
 from apps.usuarios.permissions import (
     possui_permissao,
 )
@@ -179,6 +180,11 @@ def dashboard(request):
                 else None
             ),
         )
+    )
+
+    indicadores["resumo_sanidade"] = obter_resumo_dashboard_sanidade(
+        usuario=request.user, cliente_id=cliente_id,
+        propriedade_id=propriedade_selecionada.pk if propriedade_selecionada else None,
     )
 
     contexto = {

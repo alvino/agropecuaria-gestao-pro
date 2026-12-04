@@ -96,6 +96,13 @@ def menu_dinamico(request):
             if not administrador:
                 return False
 
+        # Permissões cumulativas para módulos com consultas relacionadas.
+        if item.get("permissoes"):
+            if cliente_id is None:
+                return False
+            if not superusuario and not set(item["permissoes"]).issubset(permissoes):
+                return False
+
         permissao = item.get("permissao")
 
         if permissao:

@@ -1,0 +1,9 @@
+{% extends 'sanidade/base.html' %}
+{% block sanidade_content %}
+{% include 'sanidade/includes/filtros.html' %}
+{% if resultado %}
+{% include 'dashboard/includes/resumo_sanidade.html' with resumo_sanidade=resultado.resumo only %}
+<section class="san-card mb-3"><h2 class="h5">Aplicações por propriedade no período</h2><div class="table-responsive"><table class="table"><thead><tr><th>Propriedade</th><th>Aplicações</th><th>Animais distintos</th></tr></thead><tbody>{% for r in resultado.propriedades %}<tr><td>{{ r.propriedade__nome }}</td><td>{{ r.aplicacoes }}</td><td>{{ r.animais }}</td></tr>{% empty %}<tr><td colspan="3">Nenhum registro encontrado.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="san-card"><h2 class="h5">Carências atuais dos animais ativos</h2><p>Independentes do período de aplicações selecionado.</p><table class="table"><thead><tr><th>Finalidade</th><th>Restrição</th><th>Indeterminada</th><th>Total</th></tr></thead><tbody>{% for finalidade,c in resultado.carencias.items %}<tr><td>{{ finalidade|capfirst }}</td><td>{{ c.restricao }}</td><td>{{ c.indeterminada }}</td><td>{{ c.total }}</td></tr>{% endfor %}</tbody></table><p class="small text-muted">Histórico não certificado. Não constitui liberação sanitária.</p><a href="{% url 'sanidade:carencias_relatorio' %}">Relatório e exportação de carências</a></section>
+{% endif %}
+{% endblock %}

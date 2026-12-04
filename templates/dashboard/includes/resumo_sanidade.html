@@ -1,0 +1,13 @@
+{% if resumo_sanidade %}
+<section class="card mb-4" id="resumoSanidadeDashboard">
+<div class="card-header"><h2 class="h6 mb-0"><i class="bi bi-shield-plus text-success me-2"></i>Resumo de Sanidade Animal</h2></div>
+<div class="card-body"><div class="row g-3">
+{% include 'dashboard/includes/indicador.html' with titulo='Aplicações sanitárias' valor=resumo_sanidade.total_aplicacoes icone='bi-journal-medical' descricao='Registros autorizados' only %}
+{% include 'dashboard/includes/indicador.html' with titulo='Vacinação' valor=resumo_sanidade.vacinacoes icone='bi-shield-check' only %}
+{% include 'dashboard/includes/indicador.html' with titulo='Controle de Parasitas' valor=resumo_sanidade.parasitas icone='bi-bug' only %}
+{% include 'dashboard/includes/indicador.html' with titulo='Medicamentos' valor=resumo_sanidade.medicamentos icone='bi-capsule' only %}
+{% include 'dashboard/includes/indicador.html' with titulo='Ocorrências abertas' valor=resumo_sanidade.ocorrencias_abertas icone='bi-clipboard2-pulse' only %}
+{% include 'dashboard/includes/indicador.html' with titulo='Tratamentos em andamento' valor=resumo_sanidade.tratamentos_em_andamento icone='bi-clipboard2-plus' only %}
+{% include 'dashboard/includes/indicador.html' with titulo='Agendamentos atrasados' valor=resumo_sanidade.agendamentos_atrasados icone='bi-calendar-x' only %}
+</div><p class="small text-muted mt-3">Dados do contexto autorizado. Referência: {{ resumo_sanidade.data_referencia|date:'d/m/Y' }}.</p><a class="btn btn-outline-success btn-sm" href="{% url 'sanidade:painel' %}">Painel sanitário (contexto ativo)</a></div></section>
+{% endif %}
