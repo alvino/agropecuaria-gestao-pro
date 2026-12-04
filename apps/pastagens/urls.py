@@ -42,3 +42,10 @@ urlpatterns = [
     path("manejos/novo/", manejos_views.novo, name="manejo_novo"),
     path("manejos/<int:pk>/", manejos_views.detalhes, name="manejo_detalhe"),
 ]
+
+from . import rotacao_views
+urlpatterns += [
+    path("rotacao/", rotacao_views.painel_rotacao, name="rotacao"),
+    path("pastos/<int:pk>/historico-rotacao/", rotacao_views.historico_rotacao, name="pasto_historico_rotacao"),
+    path("piquetes/<int:pk>/historico-rotacao/", rotacao_views.historico_rotacao, {"piquete": True}, name="piquete_historico_rotacao"),
+]

@@ -61,6 +61,8 @@ def interface(request):
     for nome,titulo,modelo in SECOES:
         if permitido(request,*requisitos(modelo)):
             links.append((titulo,reverse('pastagens:'+nome)))
+    if permitido(request,*requisitos(OcupacaoPastagem)):
+        links.append(('Pastejo rotacionado',reverse('pastagens:rotacao')))
     return {'links_pastagens':links}
 
 
