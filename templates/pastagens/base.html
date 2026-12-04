@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }} | AgroPecuária Gestão Pro{% endblock %}
+{% block content %}<div class="container-fluid py-3 modulo-pastagens">
+<nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Gestão de Pastagens">{% for nome,url in links_pastagens %}<a class="btn btn-outline-success btn-sm" href="{{ url }}">{{ nome }}</a>{% endfor %}</nav>
+<h1 class="h3 mb-3">{{ titulo }}</h1>{% block pastagens_content %}{% endblock %}</div>{% endblock %}

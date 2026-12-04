@@ -1,0 +1,1 @@
+{% extends 'pastagens/base.html' %}{% block pastagens_content %}<div class="alert alert-danger">{% for erro in erros %}<p>{{ erro }}</p>{% endfor %}</div><a class="btn btn-secondary" href="{{ url_voltar }}">Voltar</a>{% endblock %}

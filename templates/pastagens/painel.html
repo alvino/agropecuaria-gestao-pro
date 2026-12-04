@@ -1,0 +1,1 @@
+{% extends 'pastagens/base.html' %}{% block pastagens_content %}<div id="painelPastagens" class="row g-3">{% for nome,valor in resumo.items %}<div class="col-sm-6 col-lg-3"><div class="card h-100"><div class="card-body"><small class="text-secondary">{{ nome }}</small><div class="h4">{{ valor }}</div></div></div></div>{% endfor %}</div>{% endblock %}
