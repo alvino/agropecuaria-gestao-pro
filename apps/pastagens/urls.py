@@ -1,8 +1,12 @@
 from django.urls import path
+from . import cadastro_views
 from . import views, forrageiras_views, pastos_views, piquetes_views, ocupacoes_views, avaliacoes_views, manejos_views
 
 app_name = "pastagens"
 urlpatterns = [
+    path("cadastro/", cadastro_views.painel_cadastral, name="cadastro_areas"),
+    path("pastos/<int:pk>/subdivisoes/", cadastro_views.subdivisoes, name="pasto_subdivisoes"),
+    path("pastos/<int:pk>/piquetes/novo/", cadastro_views.novo_piquete, name="pasto_piquete_novo"),
     path("", views.painel, name="painel"),
     path("forrageiras/", forrageiras_views.lista, name="forrageiras"),
     path("forrageiras/novo/", forrageiras_views.novo, name="forrageira_novo"),
