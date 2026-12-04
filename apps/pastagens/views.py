@@ -63,6 +63,8 @@ def interface(request):
             links.append((titulo,reverse('pastagens:'+nome)))
     if permitido(request,*requisitos(OcupacaoPastagem)):
         links.append(('Pastejo rotacionado',reverse('pastagens:rotacao')))
+    if permitido(request,*PERMISSOES_PAINEL):
+        links.append(('Indicadores e relatórios',reverse('pastagens:indicadores')))
     return {'links_pastagens':links}
 
 

@@ -1,3 +1,4 @@
+from apps.pastagens.integracao_services import obter_localizacao_lote
 
 from django.contrib import messages
 
@@ -419,6 +420,7 @@ def detalhe_lote(request, pk):
         "lotes/detalhe.html",
 
         {
+            "localizacao_pastagem": obter_localizacao_lote(usuario=request.user, cliente_id=contexto["cliente_id"], lote_id=lote.pk, propriedade_id=request.contexto_ativo.propriedade.pk if request.contexto_ativo.propriedade else None),
 
             **permissoes,
 

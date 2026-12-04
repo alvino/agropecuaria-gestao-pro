@@ -382,7 +382,8 @@
     {% include "dashboard/includes/resumo_lotes.html" %}
 
     {% include "dashboard/includes/resumo_iatf.html" %}
-    {% include "dashboard/includes/resumo_sanidade.html" with resumo_sanidade=indicadores.resumo_sanidade only %}
+    {% include "dashboard/includes/resumo_pastagens.html" with resumo_pastagens=resumo_pastagens only %}
+{% include "dashboard/includes/resumo_sanidade.html" with resumo_sanidade=indicadores.resumo_sanidade only %}
     <!-- ==========================================
          ALERTA DE ÁREA INDISPONÍVEL
          ========================================== -->
