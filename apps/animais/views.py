@@ -1,3 +1,4 @@
+from apps.pastagens.integracao_services import obter_localizacao_animal
 
 from django.contrib import messages
 
@@ -381,6 +382,7 @@ def detalhe_animal(request, pk):
     )
 
     contexto = {
+        "localizacao_pastagem": obter_localizacao_animal(usuario=request.user, cliente_id=cliente.pk, animal_id=animal.pk, propriedade_id=propriedade_id),
 
         "cliente": cliente,
 

@@ -49,3 +49,9 @@ urlpatterns += [
     path("pastos/<int:pk>/historico-rotacao/", rotacao_views.historico_rotacao, name="pasto_historico_rotacao"),
     path("piquetes/<int:pk>/historico-rotacao/", rotacao_views.historico_rotacao, {"piquete": True}, name="piquete_historico_rotacao"),
 ]
+
+from . import integracao_views
+urlpatterns += [
+    path("indicadores/", integracao_views.indicadores, name="indicadores"),
+    path("indicadores/exportar/", integracao_views.exportar, name="indicadores_csv"),
+]

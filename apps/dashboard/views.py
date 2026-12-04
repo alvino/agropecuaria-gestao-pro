@@ -1,3 +1,4 @@
+from apps.pastagens.integracao_services import obter_resumo_dashboard_pastagens
 
 from django.contrib.auth.decorators import (
     login_required,
@@ -188,6 +189,7 @@ def dashboard(request):
     )
 
     contexto = {
+        "resumo_pastagens": obter_resumo_dashboard_pastagens(usuario=request.user, cliente_id=cliente_id, propriedade_id=propriedade_selecionada.pk if propriedade_selecionada else None),
 
         "cliente": cliente,
 

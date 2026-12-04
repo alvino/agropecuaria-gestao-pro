@@ -1,3 +1,4 @@
+from apps.pastagens.integracao_services import obter_resumo_dashboard_pastagens
 
 from django.contrib import messages
 
@@ -308,6 +309,7 @@ def detalhe_propriedade(request, pk):
     ativa = request.contexto_ativo.propriedade
     resumo_sanidade = obter_resumo_dashboard_sanidade(usuario=request.user, cliente_id=cliente.pk, propriedade_id=propriedade.pk) if not ativa or ativa.pk == propriedade.pk else None
     contexto = {
+        "resumo_pastagens": obter_resumo_dashboard_pastagens(usuario=request.user, cliente_id=cliente.pk, propriedade_id=propriedade.pk) if not ativa or ativa.pk == propriedade.pk else None,
         "resumo_sanidade": resumo_sanidade,
         "cliente": cliente,
         "propriedade": propriedade,

@@ -183,7 +183,6 @@ class MenuPermissoesTests(TestCase):
         self.assertIn("Sanidade Animal", titulos)
 
         for modulo in (
-            "Pastagens",
             "Estoque",
             "Compras e vendas",
             "Financeiro",
@@ -3190,7 +3189,6 @@ class NavegacaoSistemaTests(TestCase):
         self.assertIn("Sanidade Animal", titulos)
 
         for modulo in (
-            "Pastagens",
             "Estoque",
             "Compras e vendas",
             "Financeiro",
