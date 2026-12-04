@@ -324,6 +324,12 @@ class Lote(models.Model):
                     "propriedade de um lote existente."
                 )
 
+            # PASTAGENS 14.9 — impedir inativação com ocupação aberta.
+            if not self.ativo:
+                from apps.pastagens.models import OcupacaoPastagem
+                if OcupacaoPastagem.objects.filter(lote_id=self.pk, data_saida__isnull=True).exists():
+                    erros["ativo"] = "Encerre a ocupação de pastagem antes de inativar o lote."
+
             # Impedir inativação de lote ocupado.
 
             if not self.ativo:
@@ -355,12 +361,13 @@ class Lote(models.Model):
 
     def save(self, *args, **kwargs):
 
-        self.full_clean()
-
-        return super().save(
-            *args,
-            **kwargs,
-        )
+        # PASTAGENS 14.9 — revalidar sob bloqueio do lote.
+        from django.db import transaction
+        with transaction.atomic():
+            if self.pk:
+                type(self).objects.select_for_update().filter(pk=self.pk).first()
+            self.full_clean()
+            return super().save(*args, **kwargs)
 
     # ======================================
     # PROPRIEDADES AUXILIARES

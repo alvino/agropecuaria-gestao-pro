@@ -52,6 +52,8 @@ PERMISSOES_PAINEL = set().union(*(requisitos(m) for _,_,m in SECOES))
 
 def interface(request):
     links = []
+    if permitido(request,*requisitos(OcupacaoPastagem)):
+        links.append(('Painel operacional',reverse('pastagens:operacional')))
     if permitido(request,*requisitos(Piquete)):
         links.append(('Cadastro de áreas',reverse('pastagens:cadastro_areas')))
     if permitido(request,*PERMISSOES_PAINEL):
