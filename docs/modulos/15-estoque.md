@@ -1,0 +1,9 @@
+# Módulo 15 — versão inicial integrada
+
+Instalar a partir da raiz do projeto, em branch de teste. O ZIP contém arquivos para o app inicial `apps.estoque`; não sobrescreva alterações próprias sem revisão. Execute `python instalar_modulo_15.py`, `python manage.py check`, `python manage.py makemigrations estoque`, revise a migração, `python manage.py migrate`, `python manage.py test apps.estoque --keepdb` e a suíte completa. Sincronize os grupos com o comando usado pelo projeto. Não use em produção antes de homologar.
+
+## Entregue
+Categorias, unidades, produtos, almoxarifados, saldo por lote de fabricação, entradas, saídas, transferências, inventário, fornecimento de suplemento em kg por lote com fotografia da quantidade de animais, custo médio por saldo, alertas de validade, mínimo por almoxarifado/produto com saldo cadastrado, histórico, CSV, menu, permissões e auditoria. Transferência restrita ao contexto autorizado. Custo médio por lote de fabricação e almoxarifado, não custo médio global. Quantidade física do inventário gera diferença; ajuste positivo exige custo. Movimentos usam UUID único e bloqueio de cliente dentro de transação. Não editar saldos diretamente. Auditoria compara valores e quantidades com o histórico. Dados de fornecimento não representam ingestão medida.
+
+## Pendências
+Migração inicial a gerar no projeto real; testes de serviços, HTTP e concorrência no MariaDB, estorno dedicado, edição e inativação segura dos cadastros, indicadores detalhados de consumo, integração automática ou vinculada com Sanidade, IATF, Pastagens, Dashboard principal, alertas de produtos sem saldo cadastrado, histórico filtrado por período, auditoria ampliada. Sem baixa automática em módulos anteriores. Nenhuma homologação de produção realizada. Não confundir este pacote inicial com entrega integral das etapas 15.1–15.12.
