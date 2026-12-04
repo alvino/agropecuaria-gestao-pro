@@ -1,0 +1,8 @@
+{% extends 'pastagens/base.html' %}
+{% block pastagens_content %}
+<h2 class="h5">{{ pasto.nome }}{% if piquete %} / {{ piquete.nome }}{% endif %}</h2>
+<p class="text-muted">{{ pasto.propriedade.nome }}. Cada linha representa a permanência de um lote, não necessariamente um ciclo exclusivo da área. Histórico conforme os registros disponíveis.</p>
+<a class="btn btn-outline-secondary mb-3" href="{% url 'pastagens:rotacao' %}">Voltar ao painel</a>
+<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Lote</th><th>Entrada</th><th>Saída</th><th>Dias</th><th>Ações</th></tr></thead><tbody>{% for o in pagina %}<tr><td>{{ o.lote.nome }}</td><td>{{ o.data_entrada|date:'d/m/Y' }}</td><td>{{ o.data_saida|date:'d/m/Y'|default:'Aberta' }}</td><td>{{ o.dias_ocupacao }}</td><td><a href="{% url 'pastagens:ocupacao_detalhe' o.pk %}">Detalhes</a>{% if o.aberta %}{% if pode_saida %} · <a href="{% url 'pastagens:ocupacao_saida' o.pk %}">Registrar saída</a>{% endif %}{% if pode_transferir %} · <a href="{% url 'pastagens:ocupacao_transferir' o.pk %}">Transferir</a>{% endif %}{% endif %}</td></tr>{% empty %}<tr><td colspan="5">Nenhuma ocupação registrada.</td></tr>{% endfor %}</tbody></table></div>
+{% include 'pastagens/paginacao.html' %}
+{% endblock %}
