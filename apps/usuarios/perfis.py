@@ -168,6 +168,16 @@ PERMISSOES_GERENTE |= gerar_permissoes_sanidade(("view", "add", "change")) - fro
 PERMISSOES_ADMINISTRADOR |= gerar_permissoes_sanidade(("view", "add", "change")) - frozenset({"sanidade.change_aplicacaosanitaria", "sanidade.change_procedimentosanitario"})
 
 
+# PERMISSOES PASTAGENS 14.2
+MODELOS_PASTAGENS = ("forrageira", "pasto", "piquete", "ocupacaopastagem", "avaliacaopastagem", "manejopastagem")
+PERMISSOES_PASTAGENS_CONSULTA = frozenset(f"pastagens.view_{m}" for m in MODELOS_PASTAGENS)
+PERMISSOES_PASTAGENS_ESCRITA = frozenset(f"pastagens.add_{m}" for m in MODELOS_PASTAGENS) | frozenset(f"pastagens.change_{m}" for m in MODELOS_PASTAGENS[:4])
+PERMISSOES_CONSULTA |= PERMISSOES_PASTAGENS_CONSULTA
+PERMISSOES_OPERADOR |= PERMISSOES_PASTAGENS_CONSULTA | PERMISSOES_PASTAGENS_ESCRITA
+PERMISSOES_GERENTE |= PERMISSOES_PASTAGENS_CONSULTA | PERMISSOES_PASTAGENS_ESCRITA
+PERMISSOES_ADMINISTRADOR |= PERMISSOES_PASTAGENS_CONSULTA | PERMISSOES_PASTAGENS_ESCRITA
+
+
 PERMISSOES_POR_PAPEL = {
 
     Papel.ADMINISTRADOR:
