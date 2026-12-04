@@ -1,0 +1,14 @@
+{
+  "totais": {
+    "produtosanitario": 0,
+    "ocorrenciasanitaria": 0,
+    "tratamentosanitario": 0,
+    "aplicacaosanitaria": 0,
+    "procedimentosanitario": 0,
+    "agendamentosanitario": 0
+  },
+  "achados": [],
+  "erros": 0,
+  "alertas": 0,
+  "historico_completo": false
+}
