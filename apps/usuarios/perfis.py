@@ -212,6 +212,15 @@ PERMISSOES_ADMINISTRADOR |= (
     COMERCIAL_LEITURA | COMERCIAL_ESCRITA
 )
 
+# MODULO 16 PACOTE 2 PERMISSOES
+CV2_LEITURA = frozenset('compras_vendas.view_'+m for m in ('pessoacomercial','compra','itemcompraanimal','itemcomprainsumo','despesacomercial','eventocomercial'))
+CV2_ESCRITA = frozenset({'compras_vendas.add_pessoacomercial','compras_vendas.change_pessoacomercial','compras_vendas.add_compra','compras_vendas.change_compra'})
+CV2_GESTAO = frozenset({'compras_vendas.confirmar_compra','compras_vendas.cancelar_compra'})
+PERMISSOES_CONSULTA |= CV2_LEITURA
+PERMISSOES_OPERADOR |= CV2_LEITURA | CV2_ESCRITA
+PERMISSOES_GERENTE |= CV2_LEITURA | CV2_ESCRITA | CV2_GESTAO
+PERMISSOES_ADMINISTRADOR |= CV2_LEITURA | CV2_ESCRITA | CV2_GESTAO
+
 PERMISSOES_POR_PAPEL = {
 
     Papel.ADMINISTRADOR:
