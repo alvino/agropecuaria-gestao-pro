@@ -13,5 +13,7 @@ def verificar_estorno(original, usuario, cliente_id, contexto=None):
         raise ValidationError('Movimento comercial: utilize o cancelamento da compra ou venda.')
 
 def verificar_reativacao(animal):
+    if animal.situacao == 'compra_cancelada':
+        raise ValidationError('Animal de compra cancelada: reativação independente bloqueada.')
     if ItemVendaAnimal.objects.filter(animal=animal,venda__situacao='confirmada').exists():
         raise ValidationError('Animal vinculado a venda confirmada. Regularização comercial assistida necessária.')

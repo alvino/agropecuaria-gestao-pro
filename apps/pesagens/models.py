@@ -84,6 +84,28 @@ class Pesagem(models.Model):
         if erros:
             raise ValidationError(erros)
 
+    def _cv16_pesagem_protegida(self, *args, **kwargs):
+        from django.db import transaction, router
+        from apps.animais.models import Animal
+        from apps.compras_vendas.complemento_final_services import pesagem_vinculada
+        using = kwargs.get('using') or router.db_for_write(type(self), instance=self)
+        with transaction.atomic(using=using):
+            qs = type(self).objects.using(using)
+            antigo = qs.filter(pk=self.pk).values_list('animal_id', flat=True).first() if self.pk else None
+            ids = {i for i in (antigo, self.animal_id) if i is not None}
+            animais = {a.pk:a for a in Animal.objects.using(using).select_for_update().filter(pk__in=ids).order_by('pk')}
+            atual = qs.filter(pk=self.pk).values_list('animal_id', flat=True).first() if self.pk else None
+            if antigo != atual:
+                raise ValidationError('Pesagem alterada simultaneamente; recarregue o registro.')
+            if self.pk and pesagem_vinculada(self):
+                raise ValidationError('Pesagem vinculada a operação comercial: registro protegido.')
+            if self.animal_id in animais and animais[self.animal_id].situacao == 'compra_cancelada':
+                raise ValidationError('Animal de compra cancelada não pode receber pesagens.')
+            return super().save(*args, **kwargs)
+
+    def save(self, *args, **kwargs):
+        return self._cv16_pesagem_protegida(*args, **kwargs)
+
     def __str__(self):
         return (
             f"{self.animal} - "

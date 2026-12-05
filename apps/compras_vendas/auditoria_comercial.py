@@ -5,6 +5,7 @@ from apps.estoque.models import Movimento
 from .compras_models import Compra
 from .vendas_models import Venda
 from .comercial_final_services import valor_parcelavel
+from .complemento_final_services import calcular_rateio, valor_entrada, validar_reversao_auditoria, validar_pesagem_auditoria
 
 
 def auditar(cliente_id=None):
@@ -23,9 +24,17 @@ def auditar(cliente_id=None):
             confirmado = 'confirmada' in acoes
             if acoes.count('criada') != 1 or acoes.count('confirmada') > 1 or acoes.count('cancelada') > 1 or (obj.situacao=='confirmada' and not confirmado) or (obj.situacao=='cancelada') != ('cancelada' in acoes) or (obj.situacao=='rascunho' and confirmado): erro('historico_inconsistente',obj)
             if acoes and (acoes[0]!='criada' or ('cancelada' in acoes and acoes[-1]!='cancelada') or (confirmado and 'cancelada' in acoes and acoes.index('cancelada')<acoes.index('confirmada'))): erro('ordem_eventos_invalida',obj)
-            if obj.situacao=='cancelada' and confirmado and obj.animais.all(): erro('cancelamento_animal_nao_suportado',obj)
+            if tipo=='compra':
+                itens_rateio = [("animal",x) for x in obj.animais.all()] + [("insumo",x) for x in obj.insumos.all()]
+                gravados = [x for _,x in itens_rateio if x.rateio_despesas is not None]
+                if gravados or 'custos_rateados' in acoes:
+                    esperado_rateio = {(r['tipo'],r['id']):r['rateio'] for r in calcular_rateio(obj)}
+                    if not confirmado or 'custos_rateados' not in acoes or len(gravados)!=len(itens_rateio) or any(x.rateio_despesas != esperado_rateio[(t,x.pk)] for t,x in itens_rateio): erro('rateio_aquisicao_divergente',obj)
+
             if obj.situacao=='confirmada' and not (obj.animais.all() or obj.insumos.all()): erro('documento_vazio',obj)
             for x in obj.animais.all():
+                if not validar_reversao_auditoria(obj,x,tipo,confirmado): erro('reversao_animal_inconsistente',obj,x.pk)
+                if not validar_pesagem_auditoria(obj,x,confirmado): erro('pesagem_comercial_inconsistente',obj,x.pk)
                 if tipo=='compra':
                     if x.lote_id and x.lote.propriedade_id!=pid: erro('lote_incompativel',obj,x.pk)
                     if bool(x.animal_id) != confirmado: erro('animal_compra_vinculo',obj,x.pk)
@@ -46,7 +55,7 @@ def auditar(cliente_id=None):
                 m=x.movimento; movimentos[m.pk]+=1
                 saldo=m.destino if tipo=='compra' else m.origem
                 if m.cliente_id!=cid or m.tipo!=('entrada' if tipo=='compra' else 'saida') or m.quantidade!=x.quantidade or not saldo or saldo.produto_id!=x.produto_id or saldo.almoxarifado_id!=x.almoxarifado_id or saldo.lote_fabricacao!=x.lote_fabricacao.strip(): erro('movimento_incompativel',obj,x.pk)
-                if tipo=='compra' and m.valor!=(x.quantidade*x.custo_unitario).quantize(Decimal('.000001'),rounding=ROUND_HALF_UP): erro('custo_movimento_divergente',obj,x.pk)
+                if tipo=='compra' and m.valor!=valor_entrada(x): erro('custo_movimento_divergente',obj,x.pk)
                 estornos=list(Movimento.objects.filter(estorno_de_id=m.pk))
                 esperado=obj.situacao=='cancelada' and confirmado
                 if bool(x.estorno_id)!=esperado or len(estornos)!=int(esperado) or (estornos and estornos[0].pk!=x.estorno_id): erro('estorno_comercial_inconsistente',obj,x.pk)
@@ -59,4 +68,10 @@ def auditar(cliente_id=None):
     for codigo, contador in [('animal_venda_duplicada',vendidos),('movimento_comercial_duplicado',movimentos)]:
         for pk,n in contador.items():
             if n>1: achados.append({'codigo':codigo,'id':pk,'total':n})
+    from apps.animais.models import Animal
+    from .compras_models import ItemCompraAnimal
+    validos = ItemCompraAnimal.objects.filter(compra__situacao='cancelada', animal__isnull=False, reversao__isnull=False).values('animal_id')
+    orfaos = Animal.objects.filter(situacao='compra_cancelada').exclude(pk__in=validos)
+    if cliente_id is not None: orfaos = orfaos.filter(propriedade__cliente_id=cliente_id)
+    for pk in orfaos.values_list('pk',flat=True): achados.append({'codigo':'animal_compra_cancelada_sem_reversao','id':pk})
     return {'documentos':docs,'erros':len(achados),'achados':achados}

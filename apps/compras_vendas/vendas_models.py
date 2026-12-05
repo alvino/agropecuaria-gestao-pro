@@ -39,6 +39,8 @@ class ItemVendaAnimal(models.Model):
     carcaca_kg = models.DecimalField(max_digits=9,decimal_places=3,null=True,blank=True,validators=[MinValueValidator(Decimal('.001'))])
     preco = models.DecimalField(max_digits=14,decimal_places=2,validators=[MinValueValidator(ZERO)])
     baixa = models.OneToOneField('animais.MovimentacaoAnimal',null=True,blank=True,on_delete=models.PROTECT,related_name='item_venda')
+    reversao = models.OneToOneField('animais.MovimentacaoAnimal', null=True, blank=True, on_delete=models.PROTECT, related_name='reversao_venda_comercial')
+    pesagem_comercial = models.OneToOneField('pesagens.Pesagem', null=True, blank=True, on_delete=models.PROTECT, related_name='pesagem_venda_comercial')
     class Meta:
         constraints=[models.UniqueConstraint(fields=['venda','animal'],name='cv_venda_animal_unico'),models.CheckConstraint(condition=models.Q(preco__gte=0),name='cv_venda_animal_preco')]
     def clean(self):
