@@ -5,3 +5,6 @@ urlpatterns=[path('',views.painel,name='painel'),path('pessoas/',views.lista,nam
 
 from .compras_urls import urlpatterns as compras_patterns
 urlpatterns += compras_patterns
+
+from .vendas_urls import urlpatterns as vendas_patterns
+urlpatterns += vendas_patterns

@@ -105,6 +105,6 @@ def cancelar(*,pk,motivo,**ctx):
         if c.animais.exists(): raise ValidationError('Compra com animais incorporados requer regularização assistida; cancelamento automático bloqueado.')
         for x in c.insumos.order_by('-pk'):
             if not x.movimento_id: raise ValidationError('Entrada de estoque ausente.')
-            x.estorno=estornar(usuario=ctx['usuario'],cliente_id=ctx['cliente_id'],propriedade_id=c.propriedade_id,movimento_id=x.movimento_id,chave=uuid4(),motivo=f'{c}: {motivo}')
+            x.estorno=estornar(usuario=ctx['usuario'],cliente_id=ctx['cliente_id'],propriedade_id=c.propriedade_id,movimento_id=x.movimento_id,chave=uuid4(),motivo=f'{c}: {motivo}',_comercial=('compra',c.pk))
             x.save(update_fields=['estorno'])
     c.situacao=Compra.Situacao.CANCELADA; c.save(update_fields=['situacao']); evento(c,ctx['usuario'],'cancelada',motivo.strip()); return c

@@ -7,7 +7,7 @@ from .services import bloquear
 from .selectors import movimentos
 
 @transaction.atomic
-def estornar(*, usuario, cliente_id, propriedade_id=None, movimento_id, chave, motivo):
+def estornar(*, usuario, cliente_id, propriedade_id=None, movimento_id, chave, motivo, _comercial=None):
     bloquear(usuario, cliente_id, 'estoque.add_movimento')
     ctx = dict(usuario=usuario, cliente_id=cliente_id, propriedade_id=propriedade_id)
     try:
@@ -19,6 +19,8 @@ def estornar(*, usuario, cliente_id, propriedade_id=None, movimento_id, chave, m
     original = movimentos(**ctx).filter(pk=movimento_id).first()
     if original is None:
         raise ValidationError('Movimento indisponível.')
+    from apps.compras_vendas.protecao_comercial import verificar_estorno
+    verificar_estorno(original, usuario, cliente_id, _comercial)
     if original.tipo == 'estorno' or Movimento.objects.filter(estorno_de=original).exists():
         raise ValidationError('Movimento já estornado ou não estornável.')
     if Movimento.objects.filter(cliente_id=cliente_id, chave=chave).exists():
