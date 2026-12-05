@@ -52,7 +52,9 @@ class BaixaForm(forms.Form):
 @csrf_protect
 def baixa(request):
     ctx=contexto(request); exigir(request.user,ctx['cliente_id'],'estoque.add_movimento')
-    form=BaixaForm(request.POST if request.method=='POST' else None,ctx=ctx)
+    from .final_services import origem_inicial
+    inicial=origem_inicial(ctx,request.GET) if request.method=='GET' else {}
+    form=BaixaForm(request.POST if request.method=='POST' else None,ctx=ctx,initial=inicial)
     if request.method=='POST' and form.is_valid():
         d=form.cleaned_data.copy(); d.pop('confirmar')
         for campo in ('produto','almoxarifado'): d[campo+'_id']=d.pop(campo).pk
