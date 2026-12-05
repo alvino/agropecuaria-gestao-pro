@@ -401,6 +401,9 @@ def reativar_animal(
         propriedade_id=propriedade_id,
     )
 
+    from apps.compras_vendas.protecao_comercial import verificar_reativacao
+    verificar_reativacao(animal)
+
     if animal.situacao not in TIPOS_BAIXA:
 
         raise ValidationError(

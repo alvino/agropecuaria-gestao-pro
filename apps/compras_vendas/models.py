@@ -55,3 +55,5 @@ class PessoaComercial(models.Model):
         return super().save(*args,**kwargs)
 
 from .compras_models import Compra, ItemCompraAnimal, ItemCompraInsumo, DespesaComercial, EventoComercial
+
+from .vendas_models import Venda, ItemVendaAnimal, ItemVendaInsumo, DespesaVenda, EventoVenda

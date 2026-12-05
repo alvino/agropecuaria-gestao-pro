@@ -221,6 +221,15 @@ PERMISSOES_OPERADOR |= CV2_LEITURA | CV2_ESCRITA
 PERMISSOES_GERENTE |= CV2_LEITURA | CV2_ESCRITA | CV2_GESTAO
 PERMISSOES_ADMINISTRADOR |= CV2_LEITURA | CV2_ESCRITA | CV2_GESTAO
 
+# MODULO 16 PACOTE 3
+CV3_LEITURA = frozenset('compras_vendas.view_'+m for m in ('venda','itemvendaanimal','itemvendainsumo','despesavenda','eventovenda'))
+CV3_ESCRITA = frozenset({'compras_vendas.add_venda','compras_vendas.change_venda'})
+CV3_GESTAO = frozenset({'compras_vendas.confirmar_venda','compras_vendas.cancelar_venda'})
+PERMISSOES_CONSULTA |= CV3_LEITURA
+PERMISSOES_OPERADOR |= CV3_LEITURA | CV3_ESCRITA
+PERMISSOES_GERENTE |= CV3_LEITURA | CV3_ESCRITA | CV3_GESTAO
+PERMISSOES_ADMINISTRADOR |= CV3_LEITURA | CV3_ESCRITA | CV3_GESTAO
+
 PERMISSOES_POR_PAPEL = {
 
     Papel.ADMINISTRADOR:
