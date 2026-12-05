@@ -82,6 +82,8 @@ def restricoes(a,data):
 @transaction.atomic
 def confirmar(*,pk,**ctx):
     bloquear(ctx,CONFIRM); v=obter(ctx,pk,True); rascunho(v); cabecalho(v)
+    from .comercial_final_services import validar_parcelas
+    validar_parcelas(v)
     if v.data!=timezone.localdate(): raise ValidationError('Confirmação exige data de hoje, para evitar saídas retroativas.')
     animais=list(v.animais.order_by('animal_id')); insumos=list(v.insumos.order_by('pk'))
     if not animais and not insumos: raise ValidationError('Inclua itens.')
@@ -110,4 +112,6 @@ def cancelar(*,pk,motivo,**ctx):
         for x in v.insumos.order_by('-pk'):
             if not x.movimento_id: raise ValidationError('Movimento ausente.')
             x.estorno=estornar(usuario=ctx['usuario'],cliente_id=ctx['cliente_id'],propriedade_id=v.propriedade_id,movimento_id=x.movimento_id,chave=uuid4(),motivo=f'{v}: {motivo}',_comercial=('venda',v.pk)); x.save(update_fields=['estorno'])
+    from .comercial_final_services import cancelar_parcelas
+    cancelar_parcelas(v)
     v.situacao='cancelada'; v.save(update_fields=['situacao']); evento(v,ctx['usuario'],'cancelada',motivo.strip()); return v

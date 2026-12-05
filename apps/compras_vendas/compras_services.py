@@ -80,6 +80,8 @@ def remover(*,pk,modelo,item_id,**ctx):
 @transaction.atomic
 def confirmar(*,pk,**ctx):
     bloquear(ctx,CONFIRM); c=obter(ctx,pk,True); rascunho(c); validar_cabecalho(c)
+    from .comercial_final_services import validar_parcelas
+    validar_parcelas(c)
     animais=list(c.animais.select_related('lote').order_by('pk')); insumos=list(c.insumos.select_related('produto','almoxarifado').order_by('pk'))
     if not animais and not insumos: raise ValidationError('Inclua ao menos um animal ou insumo.')
     u=ctx['usuario']; cid=ctx['cliente_id']; pid=c.propriedade_id
@@ -107,4 +109,6 @@ def cancelar(*,pk,motivo,**ctx):
             if not x.movimento_id: raise ValidationError('Entrada de estoque ausente.')
             x.estorno=estornar(usuario=ctx['usuario'],cliente_id=ctx['cliente_id'],propriedade_id=c.propriedade_id,movimento_id=x.movimento_id,chave=uuid4(),motivo=f'{c}: {motivo}',_comercial=('compra',c.pk))
             x.save(update_fields=['estorno'])
+    from .comercial_final_services import cancelar_parcelas
+    cancelar_parcelas(c)
     c.situacao=Compra.Situacao.CANCELADA; c.save(update_fields=['situacao']); evento(c,ctx['usuario'],'cancelada',motivo.strip()); return c

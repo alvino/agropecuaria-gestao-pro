@@ -188,7 +188,9 @@ def dashboard(request):
         propriedade_id=propriedade_selecionada.pk if propriedade_selecionada else None,
     )
 
+    from apps.compras_vendas.comercial_relatorios import resumo as resumo_comercial
     contexto = {
+        "resumo_comercial": resumo_comercial(dict(usuario=request.user, cliente_id=cliente_id, propriedade_id=propriedade_selecionada.pk if propriedade_selecionada else None)),
         "resumo_pastagens": obter_resumo_dashboard_pastagens(usuario=request.user, cliente_id=cliente_id, propriedade_id=propriedade_selecionada.pk if propriedade_selecionada else None),
 
         "cliente": cliente,
