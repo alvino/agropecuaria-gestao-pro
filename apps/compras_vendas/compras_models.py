@@ -42,6 +42,9 @@ class ItemCompraAnimal(models.Model):
     peso_kg = models.DecimalField(max_digits=9,decimal_places=3,null=True,blank=True,validators=[MinValueValidator(Decimal('0.001'))])
     valor = models.DecimalField(max_digits=14,decimal_places=2,validators=[MinValueValidator(ZERO)])
     animal = models.OneToOneField('animais.Animal',on_delete=models.PROTECT,null=True,blank=True)
+    reversao = models.OneToOneField('animais.MovimentacaoAnimal', null=True, blank=True, on_delete=models.PROTECT, related_name='reversao_compra_comercial')
+    pesagem_comercial = models.OneToOneField('pesagens.Pesagem', null=True, blank=True, on_delete=models.PROTECT, related_name='pesagem_compra_comercial')
+    rateio_despesas = models.DecimalField(max_digits=18, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(ZERO)])
     class Meta:
         constraints=[models.UniqueConstraint(fields=['compra','identificacao'],name='cv_compra_identificacao_unica'),models.CheckConstraint(condition=models.Q(valor__gte=0),name='cv_animal_valor_positivo')]
 
@@ -55,6 +58,7 @@ class ItemCompraInsumo(models.Model):
     custo_unitario = models.DecimalField(max_digits=17,decimal_places=6,validators=[MinValueValidator(ZERO)])
     movimento = models.OneToOneField('estoque.Movimento',on_delete=models.PROTECT,null=True,blank=True,related_name='item_compra')
     estorno = models.OneToOneField('estoque.Movimento',on_delete=models.PROTECT,null=True,blank=True,related_name='item_compra_estorno')
+    rateio_despesas = models.DecimalField(max_digits=18, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(ZERO)])
     class Meta:
         constraints=[models.CheckConstraint(condition=models.Q(quantidade__gt=0,custo_unitario__gte=0),name='cv_insumo_quantidade_custo')]
     @property

@@ -114,17 +114,6 @@ def venda_coletiva(*, pk, lote_id, animais_ids, preco, global_=False, **ctx):
 
 
 def rateio_aquisicao(compra):
-    """Rateio gerencial, sem alterar valores originais ou saldo contábil do estoque."""
-    itens = [('animal',x.pk,x.valor) for x in compra.animais.all()] + [('insumo',x.pk,x.valor) for x in compra.insumos.all()]
-    itens.sort(key=lambda x:(x[0],x[1]))
-    base = sum((v for _,_,v in itens), ZERO)
-    despesas = sum((x.valor for x in compra.despesas.all()), ZERO)
-    if not itens or not base: return []
-    centavos = int(despesas * 100)
-    pesos = [int(v * 100) for _,_,v in itens]
-    total = sum(pesos)
-    partes = [divmod(centavos * p,total) for p in pesos]
-    faltam = centavos - sum(q for q,_ in partes)
-    ordem = sorted(range(len(itens)),key=lambda i:(-partes[i][1],i))
-    extra = set(ordem[:faltam])
-    return [{'tipo':t,'id':pk,'valor':v,'rateio':Decimal(partes[i][0]+(i in extra))/100,'custo_total':v+Decimal(partes[i][0]+(i in extra))/100} for i,(t,pk,v) in enumerate(itens)]
+    """Prévia gerencial; compras novas congelam rateio na confirmação."""
+    from .complemento_final_services import rateio_exibicao
+    return rateio_exibicao(compra)

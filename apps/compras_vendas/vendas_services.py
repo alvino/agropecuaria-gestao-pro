@@ -80,10 +80,11 @@ def restricoes(a,data):
     if AnimalProtocoloIATF.objects.filter(animal=a,protocolo__situacao__in=['planejado','em_andamento','aguardando_diagnostico']).exists():
         raise ValidationError(f'Animal {a.identificacao}: protocolo IATF não encerrado.')
 @transaction.atomic
-def confirmar(*,pk,**ctx):
+def confirmar(*,pk,registrar_pesagens=False,**ctx):
     bloquear(ctx,CONFIRM); v=obter(ctx,pk,True); rascunho(v); cabecalho(v)
     from .comercial_final_services import validar_parcelas
     validar_parcelas(v)
+    from .complemento_final_services import registrar_pesagem
     if v.data!=timezone.localdate(): raise ValidationError('Confirmação exige data de hoje, para evitar saídas retroativas.')
     animais=list(v.animais.order_by('animal_id')); insumos=list(v.insumos.order_by('pk'))
     if not animais and not insumos: raise ValidationError('Inclua itens.')
@@ -92,6 +93,7 @@ def confirmar(*,pk,**ctx):
         acesso(ctx,'animais.view_animal','animais.change_animal','lotes.view_lote','lotes.change_lote','sanidade.view_aplicacaosanitaria','reproducao.view_protocoloiatf','reproducao.view_animalprotocoloiatf')
         a=Animal.objects.select_for_update().get(pk=x.animal_id); x.animal=a; validar_item(x,v); restricoes(a,v.data)
         if ItemVendaAnimal.objects.filter(animal=a,venda__situacao='confirmada').exists(): raise ValidationError('Animal já vendido comercialmente.')
+        if registrar_pesagens: registrar_pesagem(x,a,v,ctx)
         baixar_animal(responsavel=u,cliente_id=cid,propriedade_id=pid,animal_id=a.pk,nova_situacao=Animal.Situacao.VENDIDO,data=v.data,motivo=str(v))
         x.baixa=MovimentacaoAnimal.objects.filter(animal=a,tipo=MovimentacaoAnimal.Tipo.VENDA).order_by('-pk').first()
         if not x.baixa: raise ValidationError('Baixa não registrada.')
@@ -103,15 +105,22 @@ def confirmar(*,pk,**ctx):
         x.movimento=movimentar(usuario=u,cliente_id=cid,propriedade_id=pid,chave=uuid4(),tipo='saida',produto_id=x.produto_id,almoxarifado_id=x.almoxarifado_id,quantidade=x.quantidade,lote_fabricacao=x.lote_fabricacao,observacoes=str(v)); x.save(update_fields=['movimento'])
     v.situacao='confirmada'; v.save(update_fields=['situacao']); evento(v,u,'confirmada'); return v
 @transaction.atomic
-def cancelar(*,pk,motivo,**ctx):
+def cancelar(*,pk,motivo,reverter_animais=False,**ctx):
     bloquear(ctx,CANCEL); v=obter(ctx,pk,True)
     if not isinstance(motivo,str) or not motivo.strip(): raise ValidationError('Informe motivo.')
     if v.situacao=='cancelada': raise ValidationError('Venda já cancelada.')
+    from .complemento_final_services import preparar_reversao, efetivar_reversao, validar_estornos_sem_dependencias
+    planos = []
     if v.situacao=='confirmada':
-        if v.animais.exists(): raise ValidationError('Venda de animais confirmada exige regularização assistida; não há reversão automática.')
+        if v.animais.exists():
+            if reverter_animais is not True: raise ValidationError('Confirme explicitamente a reversão de animais.')
+            planos = preparar_reversao(v,ctx,compra=False)
+            validar_estornos_sem_dependencias(v)
         for x in v.insumos.order_by('-pk'):
             if not x.movimento_id: raise ValidationError('Movimento ausente.')
             x.estorno=estornar(usuario=ctx['usuario'],cliente_id=ctx['cliente_id'],propriedade_id=v.propriedade_id,movimento_id=x.movimento_id,chave=uuid4(),motivo=f'{v}: {motivo}',_comercial=('venda',v.pk)); x.save(update_fields=['estorno'])
     from .comercial_final_services import cancelar_parcelas
     cancelar_parcelas(v)
-    v.situacao='cancelada'; v.save(update_fields=['situacao']); evento(v,ctx['usuario'],'cancelada',motivo.strip()); return v
+    v.situacao='cancelada'; v.save(update_fields=['situacao'])
+    if planos: efetivar_reversao(v,ctx,planos,motivo.strip(),compra=False)
+    evento(v,ctx['usuario'],'cancelada',motivo.strip()); return v

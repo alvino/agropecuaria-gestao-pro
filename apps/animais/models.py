@@ -56,6 +56,8 @@ class Animal(models.Model):
         MORTO = "morto", "Morto"
         TRANSFERIDO = "transferido", "Transferido"
 
+        COMPRA_CANCELADA = "compra_cancelada", "Compra cancelada"
+
     class Origem(models.TextChoices):
 
         NASCIMENTO = "nascimento", "Nascimento"
@@ -829,6 +831,8 @@ class MovimentacaoAnimal(models.Model):
         AJUSTE = "ajuste", "Ajuste cadastral"
 
         SAIDA_TRANSFERENCIA = "saida_transferencia", "Saída por transferência"
+
+        CANCELAMENTO_COMPRA = "cancelamento_compra", "Cancelamento de compra"
 
     animal = models.ForeignKey(
         Animal,

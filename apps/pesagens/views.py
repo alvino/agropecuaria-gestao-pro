@@ -219,6 +219,11 @@ def editar_pesagem(request, pk):
         pk=pk,
     )
 
+    from apps.compras_vendas.complemento_final_services import pesagem_vinculada
+    if pesagem_vinculada(pesagem):
+        messages.error(request, "Pesagem vinculada a operação comercial: preserve o registro original.")
+        return redirect("pesagens:lista")
+
     if request.method == "POST":
         form = PesagemForm(
             request.POST if request.method == "POST" else None,
@@ -273,6 +278,11 @@ def excluir_pesagem(request, pk):
         Pesagem.objects.all(),
         pk=pk,
     )
+
+    from apps.compras_vendas.complemento_final_services import pesagem_vinculada
+    if pesagem_vinculada(pesagem):
+        messages.error(request, "Pesagem vinculada a operação comercial: preserve o registro original.")
+        return redirect("pesagens:lista")
 
     if request.method == "POST":
         pesagem.delete()

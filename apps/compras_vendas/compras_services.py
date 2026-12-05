@@ -78,10 +78,13 @@ def remover(*,pk,modelo,item_id,**ctx):
     x=get_object_or_404(modelo,pk=item_id,compra=c); x.delete(); evento(c,ctx['usuario'],'item_removido',f'{modelo.__name__} #{item_id}')
 
 @transaction.atomic
-def confirmar(*,pk,**ctx):
+def confirmar(*,pk,registrar_pesagens=False,**ctx):
     bloquear(ctx,CONFIRM); c=obter(ctx,pk,True); rascunho(c); validar_cabecalho(c)
     from .comercial_final_services import validar_parcelas
     validar_parcelas(c)
+    from .complemento_final_services import gravar_rateio, registrar_pesagem
+    gravar_rateio(c)
+    evento(c,ctx['usuario'],'custos_rateados')
     animais=list(c.animais.select_related('lote').order_by('pk')); insumos=list(c.insumos.select_related('produto','almoxarifado').order_by('pk'))
     if not animais and not insumos: raise ValidationError('Inclua ao menos um animal ou insumo.')
     u=ctx['usuario']; cid=ctx['cliente_id']; pid=c.propriedade_id
@@ -92,23 +95,33 @@ def confirmar(*,pk,**ctx):
         a=cadastrar_animal(responsavel=u,cliente_id=cid,propriedade_id=pid,dados={'propriedade':pid,'identificacao':x.identificacao,'sexo':x.sexo,'raca':x.raca,'origem':'compra','data_entrada':c.data.isoformat(),'data_nascimento':x.data_nascimento.isoformat() if x.data_nascimento else '', 'observacoes':str(c)})
         if x.lote_id: adicionar_animal_lote(animal_id=a.pk,lote_id=x.lote_id,responsavel=u,data_entrada=c.data,observacoes=str(c))
         x.animal=a; x.save(update_fields=['animal'])
+        if registrar_pesagens: registrar_pesagem(x,a,c,ctx)
     for x in insumos:
         validar_item(x,c)
-        m=movimentar(usuario=u,cliente_id=cid,propriedade_id=pid,chave=uuid4(),tipo='entrada',produto_id=x.produto_id,almoxarifado_id=x.almoxarifado_id,quantidade=x.quantidade,lote_fabricacao=x.lote_fabricacao,validade=x.validade,custo_unitario=x.custo_unitario,observacoes=str(c))
+        m=movimentar(usuario=u,cliente_id=cid,propriedade_id=pid,chave=uuid4(),tipo='entrada',produto_id=x.produto_id,almoxarifado_id=x.almoxarifado_id,quantidade=x.quantidade,lote_fabricacao=x.lote_fabricacao,validade=x.validade,custo_unitario=x.custo_unitario,observacoes=str(c),_item_compra_id=x.pk)
         x.movimento=m; x.save(update_fields=['movimento'])
     c.situacao=Compra.Situacao.CONFIRMADA; c.save(update_fields=['situacao']); evento(c,u,'confirmada'); return c
 
 @transaction.atomic
-def cancelar(*,pk,motivo,**ctx):
+def cancelar(*,pk,motivo,reverter_animais=False,**ctx):
     bloquear(ctx,CANCEL); c=obter(ctx,pk,True)
     if not isinstance(motivo,str) or not motivo.strip(): raise ValidationError('Informe o motivo.')
     if c.situacao==Compra.Situacao.CANCELADA: raise ValidationError('Compra já cancelada.')
+    from .complemento_final_services import preparar_reversao, efetivar_reversao, validar_estornos_sem_dependencias
+    planos = []
     if c.situacao==Compra.Situacao.CONFIRMADA:
-        if c.animais.exists(): raise ValidationError('Compra com animais incorporados requer regularização assistida; cancelamento automático bloqueado.')
+        if c.animais.exists():
+            if reverter_animais is not True: raise ValidationError('Confirme explicitamente a reversão de animais.')
+            planos = preparar_reversao(c,ctx,compra=True)
+            validar_estornos_sem_dependencias(c)
+        elif c.insumos.filter(rateio_despesas__gt=0).exists():
+            validar_estornos_sem_dependencias(c)
         for x in c.insumos.order_by('-pk'):
             if not x.movimento_id: raise ValidationError('Entrada de estoque ausente.')
             x.estorno=estornar(usuario=ctx['usuario'],cliente_id=ctx['cliente_id'],propriedade_id=c.propriedade_id,movimento_id=x.movimento_id,chave=uuid4(),motivo=f'{c}: {motivo}',_comercial=('compra',c.pk))
             x.save(update_fields=['estorno'])
     from .comercial_final_services import cancelar_parcelas
     cancelar_parcelas(c)
-    c.situacao=Compra.Situacao.CANCELADA; c.save(update_fields=['situacao']); evento(c,ctx['usuario'],'cancelada',motivo.strip()); return c
+    c.situacao=Compra.Situacao.CANCELADA; c.save(update_fields=['situacao'])
+    if planos: efetivar_reversao(c,ctx,planos,motivo.strip(),compra=True)
+    evento(c,ctx['usuario'],'cancelada',motivo.strip()); return c

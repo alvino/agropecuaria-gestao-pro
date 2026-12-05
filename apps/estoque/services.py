@@ -42,8 +42,10 @@ def cadastrar(*,usuario,cliente_id,propriedade_id=None,modelo,dados):
     obj=modelo(**dados); obj.full_clean(); obj.save(); return obj
 
 @transaction.atomic
-def movimentar(*,usuario,cliente_id,propriedade_id=None,chave,tipo,produto_id,almoxarifado_id,quantidade,lote_fabricacao='',validade=None,custo_unitario=None,destino_id=None,lote_id=None,dias=None,observacoes=''):
+def movimentar(*,usuario,cliente_id,propriedade_id=None,chave,tipo,produto_id,almoxarifado_id,quantidade,lote_fabricacao='',validade=None,custo_unitario=None,destino_id=None,lote_id=None,dias=None,observacoes='',_item_compra_id=None):
     bloquear(usuario,cliente_id,'estoque.add_movimento')
+    if _item_compra_id is not None and tipo != 'entrada':
+        raise ValidationError('Custo de aquisição somente em entrada comercial.')
     try: chave=UUID(str(chave))
     except (ValueError,TypeError): raise ValidationError('Chave inválida.')
     if Movimento.objects.filter(cliente_id=cliente_id,chave=chave).exists(): raise ValidationError('Operação já registrada.')
@@ -67,6 +69,11 @@ def movimentar(*,usuario,cliente_id,propriedade_id=None,chave,tipo,produto_id,al
     if entrada:
         custo=decimal(custo_unitario,Q6,zero=True)
         valor=(q*custo).quantize(Q6,rounding=ROUND_HALF_UP)
+        if _item_compra_id is not None:
+            from apps.compras_vendas.complemento_final_services import custo_entrada_comercial
+            valor = custo_entrada_comercial(item_id=_item_compra_id, usuario=usuario, cliente_id=cliente_id,
+                propriedade_id=propriedade_id, produto_id=produto_id, almoxarifado_id=almoxarifado_id,
+                quantidade=q, custo_unitario=custo, lote_fabricacao=lote_fabricacao, validade=validade)
         saldo.quantidade+=q; saldo.valor+=valor; destino=saldo
     else:
         if q>saldo.quantidade: raise ValidationError('Saldo insuficiente.')
