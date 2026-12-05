@@ -33,7 +33,7 @@ def vincular_baixa(*, usuario, cliente_id, propriedade_id=None, tipo, fonte_id, 
     if saldo.validade and saldo.validade<timezone.localdate(): raise ValidationError('Insumo vencido.')
     filtro={tipo:fonte}
     if tipo!='aplicacao': filtro['produto_id']=produto_id
-    if VinculoInsumo.objects.filter(**filtro).exists(): raise ValidationError('Origem já vinculada; revise o histórico.')
+    if VinculoInsumo.objects.filter(**filtro).exclude(movimento_id__in=Movimento.objects.filter(estorno_de__isnull=False).values('estorno_de_id')).exists(): raise ValidationError('Origem já vinculada; revise o histórico.')
     mov=movimentar(**ctx,chave=chave,tipo='saida',produto_id=produto_id,almoxarifado_id=almoxarifado_id,lote_fabricacao=lote_fabricacao,quantidade=quantidade,observacoes=observacoes)
     VinculoInsumo.objects.create(movimento=mov,produto_id=produto_id,**{tipo:fonte})
     return mov
@@ -76,4 +76,5 @@ def alertas(**ctx):
 def resumo_dashboard(**ctx):
     if not ctx.get('cliente_id') or not all(possui_permissao(ctx['usuario'],p,cliente_id=ctx['cliente_id']) for p in LEITURA): return None
     if not propriedades(**ctx).exists(): return None
-    r=selectors.resumo(**ctx); r['abaixo']=len(alertas(**ctx)['baixos']); return r
+    from .final_services import contar_minimos
+    r=selectors.resumo(**ctx); r['abaixo']=contar_minimos(**ctx); return r
