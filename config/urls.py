@@ -58,3 +58,11 @@ urlpatterns = [
 ]
 
 urlpatterns += [path("estoque/", include("apps.estoque.urls"))]
+
+# MODULO 16 - COMPRAS E VENDAS
+urlpatterns += [
+    path(
+        "compras-vendas/",
+        include("apps.compras_vendas.urls"),
+    ),
+]
