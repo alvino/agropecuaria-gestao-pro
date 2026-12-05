@@ -70,7 +70,7 @@ def saldos(request):
 @require_GET
 def historico(request):
     qs=sel.movimentos(**contexto(request)); tipo=request.GET.get('tipo','')
-    if tipo: qs=qs.filter(tipo=tipo,pode_movimentar=possui_permissao(request.user,'estoque.add_movimento',cliente_id=contexto(request)['cliente_id']))
+    if tipo: qs=qs.filter(tipo=tipo)
     return exibir(request,'historico',pagina=Paginator(qs,20).get_page(request.GET.get('page')),tipo=tipo,pode_movimentar=possui_permissao(request.user,'estoque.add_movimento',cliente_id=contexto(request)['cliente_id']))
 
 @login_required

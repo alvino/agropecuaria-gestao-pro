@@ -42,6 +42,8 @@ def estornar(*, usuario, cliente_id, propriedade_id=None, movimento_id, chave, m
             raise ValidationError('Saldo ou valor insuficiente para estorno histórico.')
         origem.full_clean(); origem.save()
     if destino:
+        if not destino.produto.ativo or not destino.almoxarifado.ativo or not destino.produto.categoria.ativo or not destino.produto.unidade.ativo:
+            raise ValidationError('Reative os cadastros antes de devolver estoque.')
         destino.quantidade += original.quantidade
         destino.valor += original.valor
         destino.full_clean(); destino.save()

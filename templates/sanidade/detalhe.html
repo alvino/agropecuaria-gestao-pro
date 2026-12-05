@@ -13,4 +13,5 @@
 {% if pode_painel %}<p><a href="{% url 'sanidade:historico' registro.animal_id %}">Histórico sanitário do animal</a></p>{% endif %}
 {% endif %}<p>Observações: {{ registro.observacoes|default:'—'|linebreaksbr }}</p></div>
 <div class="d-flex flex-wrap gap-2">{% for acao in acoes %}<a class="btn btn-outline-success" href="{{ acao.url }}">{{ acao.rotulo }}</a>{% endfor %}<a class="btn btn-outline-secondary" href="{{ url_voltar }}">Voltar</a></div>
+{% load estoque_integracao %}{% atalho_insumo registro %}
 {% endblock %}
