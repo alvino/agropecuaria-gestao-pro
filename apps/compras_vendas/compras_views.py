@@ -40,7 +40,8 @@ def nova(request):
 @require_GET
 def detalhe(request,pk):
     ctx=contexto(request); c=s.obter(ctx,pk)
-    return renderizar(request,'compra_detalhe',ctx,compra=c)
+    from .comercial_final_services import rateio_aquisicao
+    return renderizar(request,'compra_detalhe',ctx,compra=c,rateio=rateio_aquisicao(c))
 @login_required
 @require_http_methods(['GET','POST'])
 def adicionar(request,pk,grupo):

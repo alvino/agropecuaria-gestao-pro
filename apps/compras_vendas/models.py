@@ -57,3 +57,5 @@ class PessoaComercial(models.Model):
 from .compras_models import Compra, ItemCompraAnimal, ItemCompraInsumo, DespesaComercial, EventoComercial
 
 from .vendas_models import Venda, ItemVendaAnimal, ItemVendaInsumo, DespesaVenda, EventoVenda
+
+from .parcelas_models import ParcelaComercial

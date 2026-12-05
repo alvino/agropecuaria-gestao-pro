@@ -8,3 +8,6 @@ urlpatterns += compras_patterns
 
 from .vendas_urls import urlpatterns as vendas_patterns
 urlpatterns += vendas_patterns
+
+from .comercial_final_urls import urlpatterns as comercial_final_patterns
+urlpatterns += comercial_final_patterns
