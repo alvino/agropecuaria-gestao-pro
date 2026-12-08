@@ -1,0 +1,8 @@
+{% extends 'compras_vendas/base.html' %}
+{% block comercial_content %}
+<h2 class="h4">Dashboard comercial</h2>
+<form method="get" class="card card-body mb-3"><div class="row g-2">{% for f in form %}{% if f.name == 'inicio' or f.name == 'fim' or f.name == 'propriedade' %}<div class="col-md-4">{{ f.label_tag }}{{ f }}{{ f.errors }}</div>{% endif %}{% endfor %}</div>{{ form.non_field_errors }}<div class="mt-2"><button class="btn btn-success">Filtrar</button></div></form>
+{% include 'dashboard/includes/resumo_comercial.html' with resumo_comercial=resumo %}
+{% if resumo.meses %}<h3 class="h5 mt-3">Evolução mensal</h3><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Mês</th>{% if resumo.compra %}<th>Compras (R$)</th>{% endif %}{% if resumo.venda %}<th>Vendas brutas (R$)</th>{% endif %}</tr></thead><tbody>{% for m in resumo.meses %}<tr><td>{{ m.mes }}</td>{% if resumo.compra %}<td>{{ m.compras|floatformat:2 }}</td>{% endif %}{% if resumo.venda %}<td>{{ m.vendas|floatformat:2 }}</td>{% endif %}</tr>{% endfor %}</tbody></table></div>{% endif %}
+<a class="btn btn-outline-success" href="{% url 'compras_vendas:relatorios_comerciais' %}">Relatórios e CSV</a>
+{% endblock %}

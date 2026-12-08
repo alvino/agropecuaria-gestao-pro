@@ -53,3 +53,9 @@ class PessoaComercial(models.Model):
     def save(self,*args,**kwargs):
         self.full_clean()
         return super().save(*args,**kwargs)
+
+from .compras_models import Compra, ItemCompraAnimal, ItemCompraInsumo, DespesaComercial, EventoComercial
+
+from .vendas_models import Venda, ItemVendaAnimal, ItemVendaInsumo, DespesaVenda, EventoVenda
+
+from .parcelas_models import ParcelaComercial
