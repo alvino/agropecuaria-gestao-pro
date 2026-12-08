@@ -163,15 +163,21 @@ def gerar_permissoes_sanidade(acoes):
 
 
 PERMISSOES_CONSULTA |= gerar_permissoes_sanidade(("view",))
-PERMISSOES_OPERADOR |= gerar_permissoes_sanidade(("view", "add", "change")) - frozenset({"sanidade.change_aplicacaosanitaria", "sanidade.change_procedimentosanitario"})
-PERMISSOES_GERENTE |= gerar_permissoes_sanidade(("view", "add", "change")) - frozenset({"sanidade.change_aplicacaosanitaria", "sanidade.change_procedimentosanitario"})
-PERMISSOES_ADMINISTRADOR |= gerar_permissoes_sanidade(("view", "add", "change")) - frozenset({"sanidade.change_aplicacaosanitaria", "sanidade.change_procedimentosanitario"})
+PERMISSOES_OPERADOR |= gerar_permissoes_sanidade(("view", "add", "change")) - frozenset(
+    {"sanidade.change_aplicacaosanitaria", "sanidade.change_procedimentosanitario"})
+PERMISSOES_GERENTE |= gerar_permissoes_sanidade(("view", "add", "change")) - frozenset(
+    {"sanidade.change_aplicacaosanitaria", "sanidade.change_procedimentosanitario"})
+PERMISSOES_ADMINISTRADOR |= gerar_permissoes_sanidade(("view", "add", "change")) - frozenset(
+    {"sanidade.change_aplicacaosanitaria", "sanidade.change_procedimentosanitario"})
 
 
 # PERMISSOES PASTAGENS 14.2
-MODELOS_PASTAGENS = ("forrageira", "pasto", "piquete", "ocupacaopastagem", "avaliacaopastagem", "manejopastagem")
-PERMISSOES_PASTAGENS_CONSULTA = frozenset(f"pastagens.view_{m}" for m in MODELOS_PASTAGENS)
-PERMISSOES_PASTAGENS_ESCRITA = frozenset(f"pastagens.add_{m}" for m in MODELOS_PASTAGENS) | frozenset(f"pastagens.change_{m}" for m in MODELOS_PASTAGENS[:4])
+MODELOS_PASTAGENS = ("forrageira", "pasto", "piquete",
+                     "ocupacaopastagem", "avaliacaopastagem", "manejopastagem")
+PERMISSOES_PASTAGENS_CONSULTA = frozenset(
+    f"pastagens.view_{m}" for m in MODELOS_PASTAGENS)
+PERMISSOES_PASTAGENS_ESCRITA = frozenset(f"pastagens.add_{m}" for m in MODELOS_PASTAGENS) | frozenset(
+    f"pastagens.change_{m}" for m in MODELOS_PASTAGENS[:4])
 PERMISSOES_CONSULTA |= PERMISSOES_PASTAGENS_CONSULTA
 PERMISSOES_OPERADOR |= PERMISSOES_PASTAGENS_CONSULTA | PERMISSOES_PASTAGENS_ESCRITA
 PERMISSOES_GERENTE |= PERMISSOES_PASTAGENS_CONSULTA | PERMISSOES_PASTAGENS_ESCRITA
@@ -179,8 +185,10 @@ PERMISSOES_ADMINISTRADOR |= PERMISSOES_PASTAGENS_CONSULTA | PERMISSOES_PASTAGENS
 
 
 # PERMISSOES ESTOQUE 15
-ESTOQUE_LEITURA = tuple("estoque.view_" + m for m in ("categoria", "unidade", "produto", "almoxarifado", "saldo", "movimento"))
-ESTOQUE_ESCRITA = tuple("estoque.add_" + m for m in ("categoria", "unidade", "produto", "almoxarifado", "movimento"))
+ESTOQUE_LEITURA = tuple("estoque.view_" + m for m in ("categoria",
+                        "unidade", "produto", "almoxarifado", "saldo", "movimento"))
+ESTOQUE_ESCRITA = tuple("estoque.add_" + m for m in ("categoria",
+                        "unidade", "produto", "almoxarifado", "movimento"))
 PERMISSOES_CONSULTA |= frozenset(ESTOQUE_LEITURA)
 PERMISSOES_OPERADOR |= frozenset(ESTOQUE_LEITURA + ESTOQUE_ESCRITA)
 PERMISSOES_GERENTE |= frozenset(ESTOQUE_LEITURA + ESTOQUE_ESCRITA)
@@ -211,6 +219,45 @@ PERMISSOES_GERENTE |= (
 PERMISSOES_ADMINISTRADOR |= (
     COMERCIAL_LEITURA | COMERCIAL_ESCRITA
 )
+
+# MODULO 16 PACOTE 2 PERMISSOES
+CV2_LEITURA = frozenset('compras_vendas.view_'+m for m in ('pessoacomercial', 'compra',
+                        'itemcompraanimal', 'itemcomprainsumo', 'despesacomercial', 'eventocomercial'))
+CV2_ESCRITA = frozenset({'compras_vendas.add_pessoacomercial', 'compras_vendas.change_pessoacomercial',
+                        'compras_vendas.add_compra', 'compras_vendas.change_compra'})
+CV2_GESTAO = frozenset(
+    {'compras_vendas.confirmar_compra', 'compras_vendas.cancelar_compra'})
+PERMISSOES_CONSULTA |= CV2_LEITURA
+PERMISSOES_OPERADOR |= CV2_LEITURA | CV2_ESCRITA
+PERMISSOES_GERENTE |= CV2_LEITURA | CV2_ESCRITA | CV2_GESTAO
+PERMISSOES_ADMINISTRADOR |= CV2_LEITURA | CV2_ESCRITA | CV2_GESTAO
+
+# MODULO 16 PACOTE 3
+CV3_LEITURA = frozenset('compras_vendas.view_'+m for m in ('venda',
+                        'itemvendaanimal', 'itemvendainsumo', 'despesavenda', 'eventovenda'))
+CV3_ESCRITA = frozenset(
+    {'compras_vendas.add_venda', 'compras_vendas.change_venda'})
+CV3_GESTAO = frozenset(
+    {'compras_vendas.confirmar_venda', 'compras_vendas.cancelar_venda'})
+PERMISSOES_CONSULTA |= CV3_LEITURA
+PERMISSOES_OPERADOR |= CV3_LEITURA | CV3_ESCRITA
+PERMISSOES_GERENTE |= CV3_LEITURA | CV3_ESCRITA | CV3_GESTAO
+PERMISSOES_ADMINISTRADOR |= CV3_LEITURA | CV3_ESCRITA | CV3_GESTAO
+
+
+# PERMISSOES EDICAO ESTOQUE 15
+PERMISSOES_EDICAO_ESTOQUE = frozenset(
+    {"estoque.change_categoria", "estoque.change_unidade", "estoque.change_produto", "estoque.change_almoxarifado"})
+PERMISSOES_OPERADOR |= PERMISSOES_EDICAO_ESTOQUE
+PERMISSOES_GERENTE |= PERMISSOES_EDICAO_ESTOQUE
+PERMISSOES_ADMINISTRADOR |= PERMISSOES_EDICAO_ESTOQUE
+
+# MODULO 16 PACOTE 4
+CV4_LEITURA = frozenset({'compras_vendas.view_parcelacomercial'})
+PERMISSOES_CONSULTA |= CV4_LEITURA
+PERMISSOES_OPERADOR |= CV4_LEITURA
+PERMISSOES_GERENTE |= CV4_LEITURA
+PERMISSOES_ADMINISTRADOR |= CV4_LEITURA
 
 PERMISSOES_POR_PAPEL = {
 
