@@ -533,6 +533,7 @@ def incluir_animais_protocolo(
     lote_origem_id=None,
     idade_minima_meses=IDADE_MINIMA_MESES_PADRAO,
     observacoes="",
+    data_inclusao=None,
 ):
 
     protocolo = _bloquear_protocolo(
@@ -579,6 +580,13 @@ def incluir_animais_protocolo(
             lote_id=lote_origem_id,
         )
 
+    data_inclusao = (
+        timezone.localdate() if data_inclusao is None
+        else _validar_data(data_inclusao)
+    )
+    if data_inclusao > timezone.localdate():
+        raise ValidationError("A inclusão não pode ter data futura.")
+
     preparados = []
 
     # Validar todos antes da gravação.
@@ -613,7 +621,7 @@ def incluir_animais_protocolo(
                 protocolo=protocolo,
                 animal=animal,
                 lote_origem=lote,
-                data_inclusao=timezone.localdate(),
+                data_inclusao=data_inclusao,
                 situacao=SituacaoParticipante.SELECIONADA,
                 observacoes=observacoes,
             )
