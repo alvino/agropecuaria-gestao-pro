@@ -734,3 +734,11 @@ for _rel in MENU_PRINCIPAL:
             {'titulo':'Lotes e movimentações','url':'relatorios:lotes','permissoes':('animais.view_animal','lotes.view_lote'),'icone':'bi-list-ul'},
         ]})
         break
+
+# REL18_P2
+from apps.relatorios.catalogo_p2 import TITULOS as _titulos_rel18_p2, PERMISSOES as _perms_rel18_p2
+for _rel18_p2 in MENU_PRINCIPAL:
+    if _rel18_p2.get('id') == 'menuRelatorios':
+        for _tipo18, _titulo18 in _titulos_rel18_p2.items():
+            _rel18_p2['filhos'].append({'titulo':_titulo18,'url':'relatorios:'+_tipo18,'permissoes':_perms_rel18_p2[_tipo18],'icone':'bi-file-earmark-text'})
+        break

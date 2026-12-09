@@ -40,3 +40,7 @@ def relatorio(request,tipo):
     params=request.GET.copy(); params.pop('page',None); params.pop('movpage',None)
     if not request.GET: params.update({k:v for k,v in form.data.items() if k in form.fields})
     return render(request,'relatorios/relatorio.html',dict(tipo=tipo,titulo=TITULOS[tipo],form=form,d=dados,pagina=pagina,mov=mov,params=params.urlencode()))
+
+# REL18_P2
+from .catalogo_p2 import TITULOS as TITULOS_P2
+TITULOS.update(TITULOS_P2)
