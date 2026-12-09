@@ -625,12 +625,7 @@ MENU_PRINCIPAL = [
              'permissoes': ('compras_vendas.view_pessoacomercial',),
              'icone': 'bi-file-earmark-bar-graph',
              'rotas_ativas': ('compras_vendas:exportar_comercial',)}]},
-    {
-        "titulo": "Financeiro",
-        "icone": "bi-wallet2",
-        "url": "financeiro:painel",
-        "habilitado": False,
-    },
+    {'titulo': 'Financeiro', 'icone': 'bi-wallet2', 'id': 'menuFinanceiro', 'permissao': 'financeiro.view_planoconta', 'filhos': [{'titulo': 'Cadastros financeiros', 'icone': 'bi-list-ul', 'url': 'financeiro:painel', 'permissao': 'financeiro.view_planoconta', 'namespace': 'financeiro'}]},
     {
         "titulo": "Relatórios",
         "icone": "bi-file-earmark-text",
@@ -701,3 +696,29 @@ MENU_CONTA = [
         ),
     },
 ]
+
+# FIN17_P2_MENU
+for _grupo_fin in MENU_PRINCIPAL:
+    if _grupo_fin.get('id') == 'menuFinanceiro':
+        _grupo_fin['filhos'] += [
+            {'titulo':'Contas a pagar','icone':'bi-arrow-up-right','url':'financeiro:pagar','permissao':'financeiro.view_titulofinanceiro'},
+            {'titulo':'Contas a receber','icone':'bi-arrow-down-left','url':'financeiro:receber','permissao':'financeiro.view_titulofinanceiro'},
+            {'titulo':'Saldos financeiros','icone':'bi-wallet2','url':'financeiro:saldos','permissao':'financeiro.view_titulofinanceiro'},
+        ]
+        break
+
+# FIN17_P3_MENU
+for _grupo_fin3 in MENU_PRINCIPAL:
+    if _grupo_fin3.get('id') == 'menuFinanceiro':
+        _grupo_fin3['filhos'].append({'titulo':'Integração comercial','icone':'bi-link-45deg','url':'financeiro:integracoes','permissoes':('financeiro.view_titulofinanceiro','compras_vendas.view_pessoacomercial','compras_vendas.view_compra','compras_vendas.view_venda'),'rotas_ativas':('financeiro:integracoes_tipo','financeiro:integrar_documento')})
+        break
+
+# FIN17_P4_MENU
+for _grupo_fin4 in MENU_PRINCIPAL:
+    if _grupo_fin4.get('id')=='menuFinanceiro':
+        _grupo_fin4['filhos'] += [
+            {'titulo':'Dashboard financeiro','icone':'bi-speedometer2','url':'financeiro:dashboard_financeiro','permissoes':('financeiro.view_titulofinanceiro','financeiro.view_liquidacaofinanceira','financeiro.view_transferenciafinanceira')},
+            {'titulo':'Transferências','icone':'bi-arrow-left-right','url':'financeiro:transferencias','permissoes':('financeiro.view_transferenciafinanceira','financeiro.add_transferenciafinanceira')},
+            {'titulo':'Relatórios financeiros','icone':'bi-file-earmark-bar-graph','url':'financeiro:relatorios_financeiros','permissoes':('financeiro.view_titulofinanceiro','financeiro.view_liquidacaofinanceira','financeiro.view_transferenciafinanceira'),'rotas_ativas':('financeiro:exportar_financeiro',)},
+        ]
+        break
