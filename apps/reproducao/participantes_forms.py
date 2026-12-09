@@ -1,15 +1,17 @@
 from django import forms
+from django.utils import timezone
 from django.core.exceptions import ValidationError
 from apps.animais.models import Animal
 from apps.lotes.models import Lote
 from apps.propriedades.contexto import normalizar_id
-from .forms import ProtocoloFormBase, texto
+from .forms import ProtocoloFormBase, texto, campo_data
 from .models import ProtocoloIATF
 from .constants import LIMITE_PARTICIPANTES_OPERACAO
 from . import selectors, services
 
 
 class SelecaoBaseForm(ProtocoloFormBase):
+    data_inclusao = campo_data('Data efetiva de inclusão', required=False)
     observacoes = texto('Observações')
     confirmacao = forms.BooleanField(label='Confirmo a inclusão')
 
@@ -18,6 +20,14 @@ class SelecaoBaseForm(ProtocoloFormBase):
         self.exigir_situacao(ProtocoloIATF.Situacao.PLANEJADO)
         self.exigir('animais.view_animal','reproducao.add_animalprotocoloiatf')
         self.idade_minima_meses = idade_minima_meses
+        self.initial.setdefault('data_inclusao', min(self.protocolo.data_inicio, timezone.localdate()))
+        self.fields['data_inclusao'].help_text = 'Informe a data real de inclusão. Se omitida, será usada a data atual.'
+
+    def clean_data_inclusao(self):
+        data = self.cleaned_data['data_inclusao']
+        if data and data > timezone.localdate():
+            raise ValidationError('A inclusão não pode ter data futura.')
+        return data
 
 
 class SelecaoIndividualForm(SelecaoBaseForm):
@@ -33,7 +43,7 @@ class SelecaoIndividualForm(SelecaoBaseForm):
     def save(self):
         d = self.dados_validos()
         return services.incluir_animais_protocolo(**self.contexto(), animais_ids=[d['animal'].pk],
-            idade_minima_meses=self.idade_minima_meses, observacoes=d['observacoes'])[0]
+            idade_minima_meses=self.idade_minima_meses, observacoes=d['observacoes'], data_inclusao=d['data_inclusao'])[0]
 
 
 class SelecaoPorLoteForm(SelecaoBaseForm):
@@ -62,4 +72,4 @@ class SelecaoPorLoteForm(SelecaoBaseForm):
     def save(self):
         d = self.dados_validos()
         return services.incluir_animais_protocolo(**self.contexto(), animais_ids=list(d['animais'].values_list('pk',flat=True)),
-            lote_origem_id=d['lote'].pk, idade_minima_meses=self.idade_minima_meses, observacoes=d['observacoes'])
+            lote_origem_id=d['lote'].pk, idade_minima_meses=self.idade_minima_meses, observacoes=d['observacoes'], data_inclusao=d['data_inclusao'])
