@@ -750,3 +750,11 @@ for _rel18_p3 in MENU_PRINCIPAL:
         for _tipo18, _titulo18 in _titulos_rel18_p3.items():
             _rel18_p3['filhos'].append({'titulo':_titulo18,'url':'relatorios:'+_tipo18,'permissoes':_perms_rel18_p3[_tipo18],'icone':'bi-file-earmark-text'})
         break
+
+# REL18_P4
+from apps.relatorios.catalogo_p4 import TITULOS as _titulos_rel18_p4, PERMISSOES as _perms_rel18_p4
+for _rel18_p4 in MENU_PRINCIPAL:
+    if _rel18_p4.get('id') == 'menuRelatorios':
+        for _tipo18, _titulo18 in _titulos_rel18_p4.items():
+            _rel18_p4['filhos'].append({'titulo':_titulo18,'url':'relatorios:'+_tipo18,'permissoes':_perms_rel18_p4[_tipo18],'icone':'bi-file-earmark-text'})
+        break

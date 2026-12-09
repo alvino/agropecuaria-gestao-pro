@@ -48,3 +48,7 @@ TITULOS.update(TITULOS_P2)
 # REL18_P3
 from .catalogo_p3 import TITULOS as TITULOS_P3
 TITULOS.update(TITULOS_P3)
+
+# REL18_P4
+from .catalogo_p4 import TITULOS as TITULOS_P4
+TITULOS.update(TITULOS_P4)
