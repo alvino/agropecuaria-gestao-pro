@@ -758,3 +758,9 @@ for _rel18_p4 in MENU_PRINCIPAL:
         for _tipo18, _titulo18 in _titulos_rel18_p4.items():
             _rel18_p4['filhos'].append({'titulo':_titulo18,'url':'relatorios:'+_tipo18,'permissoes':_perms_rel18_p4[_tipo18],'icone':'bi-file-earmark-text'})
         break
+
+# REL18_P5
+for _rel18_p5 in MENU_PRINCIPAL:
+    if _rel18_p5.get('id') == 'menuRelatorios':
+        _rel18_p5['filhos'].insert(1, {'titulo':'Dashboard gerencial','url':'relatorios:dashboard','permissao':'animais.view_animal','icone':'bi-speedometer2'})
+        break

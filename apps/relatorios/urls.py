@@ -14,3 +14,7 @@ urlpatterns += patterns_p3
 # REL18_P4
 from .urls_p4 import urlpatterns as patterns_p4
 urlpatterns += patterns_p4
+
+# REL18_P5
+from .urls_p5 import urlpatterns as patterns_p5
+urlpatterns += patterns_p5
