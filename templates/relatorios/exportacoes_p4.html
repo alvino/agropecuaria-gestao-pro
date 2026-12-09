@@ -1,0 +1,5 @@
+<div class="d-flex flex-wrap gap-2 my-3" aria-label="Exportações">
+<a class="btn btn-outline-success" href="{% url 'relatorios:exportar' tipo 'pdf' %}?{% for f in form %}{{ f.name|urlencode }}={{ f.value|default_if_none:''|urlencode }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">PDF</a>
+<a class="btn btn-outline-success" href="{% url 'relatorios:exportar' tipo 'xlsx' %}?{% for f in form %}{{ f.name|urlencode }}={{ f.value|default_if_none:''|urlencode }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">Excel</a>
+<a class="btn btn-outline-success" href="{% url 'relatorios:exportar' tipo 'csv' %}?{% for f in form %}{{ f.name|urlencode }}={{ f.value|default_if_none:''|urlencode }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">CSV</a>
+<small class="text-muted align-self-center">Exporta todas as seções, não apenas a página atual. Limites: PDF 2.000; Excel/CSV 10.000 linhas.</small></div>
