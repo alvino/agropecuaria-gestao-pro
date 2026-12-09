@@ -107,6 +107,8 @@ def cancelar(*,pk,motivo,reverter_animais=False,**ctx):
     bloquear(ctx,CANCEL); c=obter(ctx,pk,True)
     if not isinstance(motivo,str) or not motivo.strip(): raise ValidationError('Informe o motivo.')
     if c.situacao==Compra.Situacao.CANCELADA: raise ValidationError('Compra já cancelada.')
+    from apps.financeiro.integracao_services import _cancelar_integracao
+    _cancelar_integracao(c, ctx, motivo)
     from .complemento_final_services import preparar_reversao, efetivar_reversao, validar_estornos_sem_dependencias
     planos = []
     if c.situacao==Compra.Situacao.CONFIRMADA:

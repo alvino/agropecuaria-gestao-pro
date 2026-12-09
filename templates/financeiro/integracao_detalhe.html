@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="h3">Integração financeira — {{ obj }}</h1><p>{{ obj.propriedade }} | {{ obj.data|date:'d/m/Y' }}</p>
+{% if vinculo %}<div class="alert alert-success">Documento já integrado. Os títulos originais são preservados.</div><table class="table"><thead><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Título</th></tr></thead><tbody>{% for v in vinculo.vinculos.all %}<tr><td>{{ v.numero }}</td><td>{{ v.titulo.vencimento|date:'d/m/Y' }}</td><td>R$ {{ v.titulo.valor|floatformat:2 }}</td><td><a href="{% url 'financeiro:titulo_detalhe' v.titulo_id %}">{{ v.titulo }} — {{ v.titulo.situacao }}</a></td></tr>{% endfor %}</tbody></table>
+{% else %}<p><strong>Total a integrar: R$ {{ total|floatformat:2 }}</strong></p>{% if tipo == 'venda' %}<p class="text-muted">Receita bruta. Despesas de venda devem ser lançadas separadamente como contas a pagar.</p>{% endif %}
+{% if parcelas %}<table class="table"><thead><tr><th>Número</th><th>Vencimento</th><th>Valor</th><th>Forma prevista</th></tr></thead><tbody>{% for p in parcelas %}<tr><td>{{ p.numero }}</td><td>{{ p.vencimento|date:'d/m/Y' }}</td><td>R$ {{ p.valor|floatformat:2 }}</td><td>{{ p.get_forma_display }}</td></tr>{% endfor %}</tbody></table>{% else %}<p>Sem parcelas: será criado um único título pelo valor total.</p>{% endif %}
+<form method="post" class="card card-body">{% csrf_token %}{{ form.as_p }}<div><button class="btn btn-success">Integrar documento</button></div></form>{% endif %}<a class="btn btn-link" href="{% url 'financeiro:integracoes_tipo' tipo %}">Voltar</a>
+{% endblock %}
