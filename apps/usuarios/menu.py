@@ -625,12 +625,7 @@ MENU_PRINCIPAL = [
              'permissoes': ('compras_vendas.view_pessoacomercial',),
              'icone': 'bi-file-earmark-bar-graph',
              'rotas_ativas': ('compras_vendas:exportar_comercial',)}]},
-    {
-        "titulo": "Financeiro",
-        "icone": "bi-wallet2",
-        "url": "financeiro:painel",
-        "habilitado": False,
-    },
+    {'titulo': 'Financeiro', 'icone': 'bi-wallet2', 'id': 'menuFinanceiro', 'permissao': 'financeiro.view_planoconta', 'filhos': [{'titulo': 'Cadastros financeiros', 'icone': 'bi-list-ul', 'url': 'financeiro:painel', 'permissao': 'financeiro.view_planoconta', 'namespace': 'financeiro'}]},
     {
         "titulo": "Relatórios",
         "icone": "bi-file-earmark-text",
