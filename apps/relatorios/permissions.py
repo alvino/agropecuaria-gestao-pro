@@ -12,3 +12,7 @@ def propriedades(ctx, tipo):
     if ctx.get('propriedade_id') is not None: qs=qs.filter(pk=ctx['propriedade_id'])
     if not qs.exists(): raise PermissionDenied('Nenhuma propriedade autorizada.')
     return qs
+
+# REL18_P2
+from .catalogo_p2 import PERMISSOES as PERMISSOES_P2
+PERMISSOES.update(PERMISSOES_P2)

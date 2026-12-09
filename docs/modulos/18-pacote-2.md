@@ -1,0 +1,10 @@
+# Módulo 18 — Pacote 2 (18.5–18.7)
+
+Instalar somente na branch `desenvolvimento/modulo-18-relatorios`, após homologação do P1. Extrair com `unzip -n`, executar `python instalar_modulo_18_pacote_2.py`, `python manage.py check`, `python manage.py makemigrations --check --dry-run`, `python manage.py migrate --check` e `python manage.py test apps.relatorios --keepdb -v 2`. Não há novas migrações. Backups em `.git/rel18_p2_backups/`.
+
+- IATF: coorte por data de inseminação, último diagnóstico conclusivo até fim do período; protocolos cancelados e participantes excluídas atualmente não entram na coorte. Taxa de prenhez entre conclusivos; não é a taxa sobre todas as inseminadas. Protocolos iniciados são contados à parte, incluindo cancelados. Histórico não é reconstrução de estado antigo. Animal e protocolo precisam pertencer à mesma propriedade atual.
+- Sanidade: aplicações e doses por produto/unidade, ocorrências, tratamentos iniciados, procedimentos e agendamentos no intervalo passado/atual; situação atual. Carências atuais por aplicação (sem limite pelo período), informativas, sem certificar liberação; registros de animais cuja propriedade atual difere da registrada são excluídos. Filtro de tipo de produto aplica-se somente às aplicações do período e respectivas doses. Não soma doses de unidades distintas.
+- Pastagens: áreas operacionais ativas (pasto direto ou piquete ativo; não soma área pai a seus piquetes); ocupação atual, histórico de intervalos sobrepostos, avaliações e manejos. Cabeças/ha não é UA/ha. Capacidade cadastrada UA/ha não é lotação real. Não calcula UA atual, descanso, nem histórico de peso/lotação. Vários lotes podem ocupar uma mesma área, cuja extensão é contada uma única vez. Ocupações simultâneas do mesmo lote são marcadas inconsistentes nas unidades correspondentes.
+- Todos os relatórios exigem permissões cumulativas de leitura e restringem ao cliente/propriedade autorizados. Paginação por seção depois do cálculo em memória; não se trata de snapshot transacional ou exportação. PDF/XLSX/CSV previstos para P4.
+
+Testes de integração devem ser executados no Django/MariaDB real. Não há merge automático na main.
