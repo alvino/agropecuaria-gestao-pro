@@ -278,6 +278,11 @@ FIN17_P3 = frozenset({'financeiro.view_integracaocomercial','financeiro.view_vin
 PERMISSOES_GERENTE |= FIN17_P3
 PERMISSOES_ADMINISTRADOR |= FIN17_P3
 
+# FINANCEIRO 17 PACOTE 4
+FIN17_P4 = frozenset({'financeiro.view_transferenciafinanceira','financeiro.add_transferenciafinanceira','financeiro.estornar_transferencia'})
+PERMISSOES_GERENTE |= FIN17_P4
+PERMISSOES_ADMINISTRADOR |= FIN17_P4
+
 PERMISSOES_POR_PAPEL = {
 
     Papel.ADMINISTRADOR:
