@@ -722,3 +722,15 @@ for _grupo_fin4 in MENU_PRINCIPAL:
             {'titulo':'Relatórios financeiros','icone':'bi-file-earmark-bar-graph','url':'financeiro:relatorios_financeiros','permissoes':('financeiro.view_titulofinanceiro','financeiro.view_liquidacaofinanceira','financeiro.view_transferenciafinanceira'),'rotas_ativas':('financeiro:exportar_financeiro',)},
         ]
         break
+
+# REL18_P1
+for _rel in MENU_PRINCIPAL:
+    if _rel.get('url')=='relatorios:index':
+        _rel.clear()
+        _rel.update({'titulo':'Relatórios Gerenciais','icone':'bi-file-earmark-bar-graph','id':'menuRelatorios','filhos':[
+            {'titulo':'Central de relatórios','url':'relatorios:index','permissao':'animais.view_animal','icone':'bi-grid'},
+            {'titulo':'Inventário do rebanho','url':'relatorios:inventario','permissao':'animais.view_animal','icone':'bi-database'},
+            {'titulo':'Pesagens e desempenho','url':'relatorios:pesagens','permissoes':('animais.view_animal','pesagens.view_pesagem'),'icone':'bi-graph-up'},
+            {'titulo':'Lotes e movimentações','url':'relatorios:lotes','permissoes':('animais.view_animal','lotes.view_lote'),'icone':'bi-list-ul'},
+        ]})
+        break

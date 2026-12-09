@@ -68,3 +68,5 @@ urlpatterns += [
 ]
 
 urlpatterns += [path("financeiro/", include("apps.financeiro.urls"))]
+
+urlpatterns += [path("relatorios/", include("apps.relatorios.urls"))]
