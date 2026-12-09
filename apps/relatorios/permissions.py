@@ -16,3 +16,7 @@ def propriedades(ctx, tipo):
 # REL18_P2
 from .catalogo_p2 import PERMISSOES as PERMISSOES_P2
 PERMISSOES.update(PERMISSOES_P2)
+
+# REL18_P3
+from .catalogo_p3 import PERMISSOES as PERMISSOES_P3
+PERMISSOES.update(PERMISSOES_P3)
