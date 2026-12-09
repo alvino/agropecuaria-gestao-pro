@@ -1,3 +1,4 @@
+from uuid import uuid4
 from decimal import Decimal
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
@@ -15,7 +16,13 @@ from . import compras_services as s
 
 class Dados:
     def setUp(self):
-        self.u=get_user_model().objects.create_user(username='cv2_admin',email='cv2_admin@example.com',password='teste')
+        identificador = f"cv2_admin_{uuid4().hex}"
+
+        self.u = get_user_model().objects.create_user(
+            username=identificador,
+            email=f"{identificador}@example.com",
+            password="teste",
+        )
         self.c=Cliente.objects.create(nome='Comercial 2')
         MembroCliente.objects.create(cliente=self.c,usuario=self.u,papel=MembroCliente.Papel.ADMINISTRADOR)
         self.p=Propriedade.objects.create(cliente=self.c,nome='Fazenda',municipio='Goiania',estado='GO')

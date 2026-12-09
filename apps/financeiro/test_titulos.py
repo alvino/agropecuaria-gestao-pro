@@ -16,7 +16,13 @@ from .titulos_models import TituloFinanceiro as T,LiquidacaoFinanceira as L
 class Dados:
     def setUp(self):
         self.c=Cliente.objects.create(nome='Fin17P2'); self.p=Propriedade.objects.create(cliente=self.c,nome='Fazenda',municipio='Goiania',estado='GO')
-        self.u=get_user_model().objects.create_user(username='fin17p2',email='fin17p2@example.com',password='teste')
+        identificador = f"fin17p2_{uuid4().hex}"
+
+        self.u = get_user_model().objects.create_user(
+            username=identificador,
+            email=f"{identificador}@example.com",
+            password="teste",
+        )
         MembroCliente.objects.create(cliente=self.c,usuario=self.u,papel=MembroCliente.Papel.ADMINISTRADOR,tipo_acesso=MembroCliente.TipoAcesso.TOTAL)
         self.ctx=dict(usuario=self.u,cliente_id=self.c.pk,propriedade_id=self.p.pk)
         self.cnt=cs.salvar(self.ctx,ContaFinanceira,dict(nome='Caixa',propriedade=self.p,tipo='caixa',saldo_inicial=Decimal('100'),data_abertura=timezone.localdate()))
