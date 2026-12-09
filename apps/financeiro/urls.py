@@ -5,3 +5,6 @@ urlpatterns=[path('',v.painel,name='painel'),path('plano/padrao/',v.padrao,name=
 
 from .titulos_urls import urlpatterns as titulos_patterns
 urlpatterns += titulos_patterns
+
+from .integracao_urls import urlpatterns as integracao_patterns
+urlpatterns += integracao_patterns

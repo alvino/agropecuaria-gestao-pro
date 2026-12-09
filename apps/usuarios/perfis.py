@@ -272,6 +272,12 @@ FIN17_P2 = frozenset({'financeiro.view_titulofinanceiro','financeiro.add_titulof
 PERMISSOES_GERENTE |= FIN17_P2
 PERMISSOES_ADMINISTRADOR |= FIN17_P2
 
+
+# FINANCEIRO 17 PACOTE 3
+FIN17_P3 = frozenset({'financeiro.view_integracaocomercial','financeiro.view_vinculotitulocomercial','financeiro.view_rateiocentrocusto','financeiro.integrar_comercial','financeiro.ratear_titulo'})
+PERMISSOES_GERENTE |= FIN17_P3
+PERMISSOES_ADMINISTRADOR |= FIN17_P3
+
 PERMISSOES_POR_PAPEL = {
 
     Papel.ADMINISTRADOR:
