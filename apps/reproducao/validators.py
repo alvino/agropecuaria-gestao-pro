@@ -815,30 +815,46 @@ def validar_execucao_etapa(
         )
 
     anteriores = protocolo.etapas.filter(
-
         ordem__lt=etapa.ordem,
+    ).order_by("ordem", "pk")
 
-    )
+    execucoes = {
+        registro.etapa_id: registro
+        for registro in participante.execucoes.filter(
+            etapa__in=anteriores,
+        )
+    }
 
-    realizadas = participante.execucoes.filter(
+    impedimentos = []
+    for anterior in anteriores:
+        registro = execucoes.get(anterior.pk)
+        if (
+            registro is not None
+            and registro.situacao == ExecucaoEtapaIATF.Situacao.REALIZADA
+            and registro.data_realizacao is not None
+            and registro.data_realizacao <= data_realizacao
+        ):
+            continue
 
-        situacao=(
-            ExecucaoEtapaIATF.Situacao.REALIZADA
-        ),
+        if registro is None:
+            motivo = "sem registro"
+        elif registro.situacao != ExecucaoEtapaIATF.Situacao.REALIZADA:
+            motivo = registro.get_situacao_display()
+        elif registro.data_realizacao is None:
+            motivo = "sem data de realização"
+        else:
+            motivo = f"realizada em {registro.data_realizacao:%d/%m/%Y}, após a data informada"
 
-        data_realizacao__lte=data_realizacao,
+        impedimentos.append(
+            f"Etapa {anterior.ordem}: {anterior.nome} "
+            f"(prevista em {anterior.data_prevista:%d/%m/%Y}; {motivo})."
+        )
 
-    ).values("etapa_id")
-
-    if anteriores.exclude(
-
-        pk__in=realizadas,
-
-    ).exists():
-
+    if impedimentos:
         raise ValidationError(
-            "Existem etapas anteriores "
-            "não realizadas na data informada."
+            [f"Existem etapas anteriores não realizadas na data informada. "
+             f"Etapa solicitada: {etapa.nome}; data: {data_realizacao:%d/%m/%Y}."]
+            + impedimentos
         )
 
 
