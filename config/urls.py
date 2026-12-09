@@ -66,3 +66,5 @@ urlpatterns += [
         include("apps.compras_vendas.urls"),
     ),
 ]
+
+urlpatterns += [path("financeiro/", include("apps.financeiro.urls"))]

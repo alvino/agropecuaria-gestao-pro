@@ -259,6 +259,13 @@ PERMISSOES_OPERADOR |= CV4_LEITURA
 PERMISSOES_GERENTE |= CV4_LEITURA
 PERMISSOES_ADMINISTRADOR |= CV4_LEITURA
 
+# FINANCEIRO 17 PACOTE 1
+FIN17_LEITURA = frozenset('financeiro.view_'+m for m in ('planoconta','contafinanceira','formapagamento','centrocusto','eventofinanceiro'))
+FIN17_LOCAL = frozenset('financeiro.'+a+'_'+m for a in ('add','change') for m in ('contafinanceira','centrocusto'))
+FIN17_GLOBAL = frozenset('financeiro.'+a+'_'+m for a in ('add','change') for m in ('planoconta','formapagamento'))
+PERMISSOES_GERENTE |= FIN17_LEITURA | FIN17_LOCAL
+PERMISSOES_ADMINISTRADOR |= FIN17_LEITURA | FIN17_LOCAL | FIN17_GLOBAL
+
 PERMISSOES_POR_PAPEL = {
 
     Papel.ADMINISTRADOR:
