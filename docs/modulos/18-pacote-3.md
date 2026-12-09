@@ -1,0 +1,9 @@
+# Módulo 18 — Pacote 3 (18.8–18.10)
+
+Pré-requisitos: Pacotes 1 e 2 instalados, Módulo Financeiro com complemento final, branch desenvolvimento/modulo-18-relatorios. Extraia com unzip -n, execute `python instalar_modulo_18_pacote_3.py`, `python manage.py check`, `python manage.py makemigrations --check --dry-run`, `python manage.py test apps.relatorios --keepdb -v 2`. Sem novos modelos ou migrações esperadas. O instalador preserva cópias de quatro arquivos existentes em .git/rel18_p3_backups. Não faça merge antes da homologação.
+
+- Estoque: saldos atuais e mínimo agregado por propriedade somente para produtos com saldo cadastrado; movimentos no período, excluindo os que têm extremidade fora do escopo autorizado/filtrado. Quantidades não são somadas entre unidades. Consumo válido em kg exclui movimentos estornados na situação atual, mesmo se o estorno for posterior ao período; índices por evento, sem acumular denominadores potencialmente sobrepostos.
+- Comercial: situação atual dos documentos datados no período; indicadores somente de confirmados. Custos de aquisição com rateio registrado; rateios ausentes não são estimados. Valores líquidos de venda não representam lucro. Sem apuração de margem, custo de produção ou DRE.
+- Financeiro: reutiliza serviço de fluxo de caixa e rateios do M17. Datas futuras permitidas; máximo 367 dias inclusivos. Saldos e vencidos atuais; centro de custo não altera saldo bancário; saldo projetado só quando período contém hoje e sem centro. Não é balanço histórico. Permissões cumulativas do catálogo e escopo autorizado.
+- Páginas com filtros e tabelas de 50 linhas por seção, materializadas em memória. Exportação prevista para P4. Não altera dados de origem; sem snapshot único entre consultas de estoque/comercial.
+- Testes Django/MariaDB devem ser executados no ambiente do projeto; não use dados reais para fabricar operações de teste.

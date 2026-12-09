@@ -722,3 +722,45 @@ for _grupo_fin4 in MENU_PRINCIPAL:
             {'titulo':'Relatórios financeiros','icone':'bi-file-earmark-bar-graph','url':'financeiro:relatorios_financeiros','permissoes':('financeiro.view_titulofinanceiro','financeiro.view_liquidacaofinanceira','financeiro.view_transferenciafinanceira'),'rotas_ativas':('financeiro:exportar_financeiro',)},
         ]
         break
+
+# REL18_P1
+for _rel in MENU_PRINCIPAL:
+    if _rel.get('url')=='relatorios:index':
+        _rel.clear()
+        _rel.update({'titulo':'Relatórios Gerenciais','icone':'bi-file-earmark-bar-graph','id':'menuRelatorios','filhos':[
+            {'titulo':'Central de relatórios','url':'relatorios:index','permissao':'animais.view_animal','icone':'bi-grid'},
+            {'titulo':'Inventário do rebanho','url':'relatorios:inventario','permissao':'animais.view_animal','icone':'bi-database'},
+            {'titulo':'Pesagens e desempenho','url':'relatorios:pesagens','permissoes':('animais.view_animal','pesagens.view_pesagem'),'icone':'bi-graph-up'},
+            {'titulo':'Lotes e movimentações','url':'relatorios:lotes','permissoes':('animais.view_animal','lotes.view_lote'),'icone':'bi-list-ul'},
+        ]})
+        break
+
+# REL18_P2
+from apps.relatorios.catalogo_p2 import TITULOS as _titulos_rel18_p2, PERMISSOES as _perms_rel18_p2
+for _rel18_p2 in MENU_PRINCIPAL:
+    if _rel18_p2.get('id') == 'menuRelatorios':
+        for _tipo18, _titulo18 in _titulos_rel18_p2.items():
+            _rel18_p2['filhos'].append({'titulo':_titulo18,'url':'relatorios:'+_tipo18,'permissoes':_perms_rel18_p2[_tipo18],'icone':'bi-file-earmark-text'})
+        break
+
+# REL18_P3
+from apps.relatorios.catalogo_p3 import TITULOS as _titulos_rel18_p3, PERMISSOES as _perms_rel18_p3
+for _rel18_p3 in MENU_PRINCIPAL:
+    if _rel18_p3.get('id') == 'menuRelatorios':
+        for _tipo18, _titulo18 in _titulos_rel18_p3.items():
+            _rel18_p3['filhos'].append({'titulo':_titulo18,'url':'relatorios:'+_tipo18,'permissoes':_perms_rel18_p3[_tipo18],'icone':'bi-file-earmark-text'})
+        break
+
+# REL18_P4
+from apps.relatorios.catalogo_p4 import TITULOS as _titulos_rel18_p4, PERMISSOES as _perms_rel18_p4
+for _rel18_p4 in MENU_PRINCIPAL:
+    if _rel18_p4.get('id') == 'menuRelatorios':
+        for _tipo18, _titulo18 in _titulos_rel18_p4.items():
+            _rel18_p4['filhos'].append({'titulo':_titulo18,'url':'relatorios:'+_tipo18,'permissoes':_perms_rel18_p4[_tipo18],'icone':'bi-file-earmark-text'})
+        break
+
+# REL18_P5
+for _rel18_p5 in MENU_PRINCIPAL:
+    if _rel18_p5.get('id') == 'menuRelatorios':
+        _rel18_p5['filhos'].insert(1, {'titulo':'Dashboard gerencial','url':'relatorios:dashboard','permissao':'animais.view_animal','icone':'bi-speedometer2'})
+        break
