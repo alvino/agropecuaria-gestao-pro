@@ -40,4 +40,6 @@ def auditar(cliente_id=None):
             if v<ZERO and saldo<ZERO: erro('saldo_insuficiente_historico',c,f'Movimento {t}:{pk} deixou saldo negativo.')
         if saldo!=saldo_conta(c) or saldo!=saldo_ate(c,timezone.localdate()): erro('saldo_divergente',c,'Saldo recalculado divergente.')
         if eventos and not c.ativo: erro('conta_inativa_com_historico',c,'Conta com movimentações inativa.')
-    return dict(titulos=ts.count(),liquidacoes=ls.count(),transferencias=xs.count(),contas=cs.count(),integracao=r,erros=len(achados),achados=achados)
+    from .complemento_final import auditar_extra
+    extras,alertas=auditar_extra(cliente_id); achados.extend(extras)
+    return dict(alertas=alertas,titulos=ts.count(),liquidacoes=ls.count(),transferencias=xs.count(),contas=cs.count(),integracao=r,erros=len(achados),achados=achados)

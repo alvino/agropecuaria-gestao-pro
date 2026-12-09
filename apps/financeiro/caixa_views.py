@@ -15,7 +15,9 @@ from django.utils import timezone
 from .cadastros_views import contexto
 from .titulos_views import estilo
 from . import caixa_services as s, relatorios_financeiros as r, titulos_services as ts, cadastros_services as cs
-from .cadastros_models import ContaFinanceira
+from .cadastros_models import ContaFinanceira, CentroCusto
+from apps.usuarios.permissions import possui_permissao
+from apps.propriedades.models import Propriedade
 
 class TransferirForm(forms.Form):
     origem=forms.ModelChoiceField(queryset=ContaFinanceira.objects.none())
@@ -32,7 +34,8 @@ class TransferirForm(forms.Form):
 @login_required
 @require_http_methods(['GET','POST'])
 def transferencias(request):
-    ctx=contexto(request); qs=s.transferencias(ctx); ts.exigir(ctx,'add_transferenciafinanceira')
+    ctx=contexto(request); qs=s.transferencias(ctx); adicionar=possui_permissao(ctx['usuario'],'financeiro.add_transferenciafinanceira',cliente_id=ctx['cliente_id']); pode_estornar=possui_permissao(ctx['usuario'],'financeiro.estornar_transferencia',cliente_id=ctx['cliente_id'])
+    if request.method=='POST': ts.exigir(ctx,'add_transferenciafinanceira')
     form=TransferirForm(request.POST if request.method=='POST' else None,ctx=ctx,initial={'chave':uuid4()})
     if request.method=='POST' and form.is_valid():
         d=form.cleaned_data
@@ -40,8 +43,8 @@ def transferencias(request):
         except (ValidationError,IntegrityError) as e: form.add_error(None,'; '.join(e.messages) if isinstance(e,ValidationError) else 'Conflito de integridade.')
         else: messages.success(request,'Transferência registrada.'); return redirect('financeiro:transferencias')
     pagina=Paginator(qs,25).get_page(request.GET.get('page'))
-    linhas=[(x,not x.estorno_de_id and not hasattr(x,'estorno'),uuid4()) for x in pagina]
-    return render(request,'financeiro/transferencias.html',dict(form=form,pagina=pagina,linhas=linhas))
+    linhas=[(x,pode_estornar and not x.estorno_de_id and not hasattr(x,'estorno'),uuid4()) for x in pagina]
+    return render(request,'financeiro/transferencias.html',dict(form=form,pagina=pagina,linhas=linhas,adicionar=adicionar))
 
 @login_required
 @require_POST
@@ -52,6 +55,13 @@ def estornar(request,pk):
     return redirect('financeiro:transferencias')
 
 class Filtro(forms.Form):
+    propriedade=forms.ModelChoiceField(queryset=Propriedade.objects.none(),required=False)
+    centro=forms.ModelChoiceField(queryset=CentroCusto.objects.none(),required=False)
+    def __init__(self,*args,ctx,**kwargs):
+        super().__init__(*args,**kwargs)
+        self.fields['propriedade'].queryset=cs.propriedades(ctx)
+        self.fields['centro'].queryset=cs.listar(ctx,CentroCusto)
+
     inicio=forms.DateField(widget=forms.DateInput(attrs={'type':'date'},format='%Y-%m-%d'))
     fim=forms.DateField(widget=forms.DateInput(attrs={'type':'date'},format='%Y-%m-%d'))
     def clean(self):
@@ -61,8 +71,14 @@ class Filtro(forms.Form):
 
 def dados(request):
     ctx=contexto(request); ts.exigir(ctx); ts.exigir(ctx,'view_liquidacaofinanceira'); ts.exigir(ctx,'view_transferenciafinanceira')
-    hoje=timezone.localdate(); form=estilo(Filtro(request.GET or {'inicio':hoje.replace(day=1),'fim':hoje+timedelta(days=30)}))
-    return form,r.relatorio(ctx,**form.cleaned_data) if form.is_valid() else None
+    hoje=timezone.localdate(); form=estilo(Filtro(request.GET or {'inicio':hoje.replace(day=1),'fim':hoje+timedelta(days=30)},ctx=ctx))
+    if not form.is_valid(): return form,None
+    d=form.cleaned_data; p=d['propriedade']; c=d['centro']
+    if p and c and c.propriedade_id!=p.pk:
+        form.add_error('centro','Centro de outra propriedade.'); return form,None
+    if p: ctx=dict(ctx,propriedade_id=p.pk)
+    elif c: ctx=dict(ctx,propriedade_id=c.propriedade_id)
+    return form,r.relatorio(ctx,d['inicio'],d['fim'],centro_id=c.pk if c else None)
 
 @login_required
 @require_GET

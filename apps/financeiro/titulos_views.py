@@ -10,6 +10,7 @@ from django.views.decorators.http import require_GET,require_POST,require_http_m
 from django.contrib import messages
 from django.core.paginator import Paginator
 from .cadastros_views import contexto
+from apps.usuarios.permissions import possui_permissao
 from . import titulos_services as s, cadastros_services as cs
 from .titulos_models import TituloFinanceiro as T, LiquidacaoFinanceira as L
 from .cadastros_models import PlanoConta, CentroCusto, ContaFinanceira, FormaPagamento
@@ -76,7 +77,7 @@ def liquidar(request,pk):
 @require_GET
 def detalhe(request,pk):
     ctx=contexto(request); t=s.obter(ctx,pk); movimentos=list(t.movimentos.select_related('conta','forma','estorno_de')); estornados={x.estorno_de_id for x in movimentos if x.estorno_de_id}
-    return render(request,'financeiro/titulo_detalhe.html',dict(t=t,linhas=[(x,not x.estorno_de_id and x.pk not in estornados,uuid4()) for x in movimentos]))
+    return render(request,'financeiro/titulo_detalhe.html',dict(t=t,pode_liquidar=possui_permissao(request.user,'financeiro.liquidar_titulo',cliente_id=ctx['cliente_id']),pode_cancelar=possui_permissao(request.user,'financeiro.cancelar_titulo',cliente_id=ctx['cliente_id']),pode_ratear=possui_permissao(request.user,'financeiro.ratear_titulo',cliente_id=ctx['cliente_id']),linhas=[(x,possui_permissao(request.user,'financeiro.estornar_titulo',cliente_id=ctx['cliente_id']) and not x.estorno_de_id and x.pk not in estornados,uuid4()) for x in movimentos]))
 
 @login_required
 @require_POST
