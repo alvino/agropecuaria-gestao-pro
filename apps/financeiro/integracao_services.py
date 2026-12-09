@@ -57,6 +57,11 @@ def importar(ctx, tipo, pk, plano_id, centro_id=None, vencimento=None):
     else:
         if vencimento is None: raise ValidationError('Informe vencimento para o documento sem parcelas.')
         linhas = [(1, total, vencimento, None)]
+    from .complemento_final import candidatos
+    duplicados=set()
+    for _,valor,data,_ in linhas:
+        duplicados.update(candidatos(obj,natureza,valor,data).values_list('pk',flat=True))
+    if duplicados: raise ValidationError('Possíveis títulos manuais equivalentes: '+', '.join(map(str,sorted(duplicados)))+'. Confira antes de integrar.')
     integracao = I.objects.create(**{tipo: obj}, responsavel=ctx['usuario'])
     pessoa = obj.fornecedor if tipo == 'compra' else obj.comprador
     for numero, valor, data, parcela in linhas:
@@ -101,7 +106,7 @@ def _cancelar_integracao(obj, ctx, motivo):
             if not e or (e.titulo_id,e.conta_id,e.forma_id,e.valor)!=(x.titulo_id,x.conta_id,x.forma_id,x.valor):
                 raise ValidationError('Liquidação sem estorno compatível.')
     for t in titulos:
-        t.cancelado=True; t.save(update_fields=['cancelado'])
+        t.cancelado=True; t.save(update_fields=['cancelado'],_operacao_financeira='cancelamento')
         ts.evento(ctx,t,'cancelado',{'cancelado':False},{'cancelado':True,'motivo':motivo.strip(),'origem_comercial':i.pk})
 
 
@@ -120,7 +125,7 @@ def substituir_rateio(ctx, pk, linhas):
     if sum(valores.values(), ZERO) != t.valor:
         raise ValidationError('A soma do rateio deve ser exatamente igual ao valor do título.')
     anterior={'centro':t.centro_id,'rateios':[[r.centro_id,str(r.valor)] for r in t.rateios.all()]}
-    t.centro=None; t.save(update_fields=['centro'])
+    t.centro=None; t.save(update_fields=['centro'],_operacao_financeira='rateio')
     t.rateios.all().delete()
     for cid, v in valores.items():
         r=R(titulo=t,centro=centros[cid],valor=v,responsavel=ctx['usuario']); r.full_clean(); r.save()

@@ -44,7 +44,12 @@ class TituloFinanceiro(models.Model):
         if self.aberto==0: return 'Liquidado'
         if self.vencimento<timezone.localdate(): return 'Vencido (parcial)' if self.liquidado else 'Vencido'
         return 'Parcial' if self.liquidado else 'Pendente'
-    def __str__(self): return f'#{self.pk} {self.descricao}'
+    def save(self,*args,**kwargs):
+        from .complemento_final import proteger_titulo
+        proteger_titulo(self,kwargs.pop('_operacao_financeira',None))
+        return super().save(*args,**kwargs)
+    def delete(self,*args,**kwargs): raise ValidationError('Título imutável; utilize cancelamento.')
+    def __str__(self): return f'#{self.pk} {self.descricao}' 
 
 class LiquidacaoFinanceira(models.Model):
     titulo=models.ForeignKey(TituloFinanceiro,on_delete=models.PROTECT,related_name='movimentos')

@@ -55,7 +55,7 @@ def criar(ctx,dados,chave):
     if not cs.propriedades(ctx).filter(pk=t.propriedade_id).exists(): raise PermissionDenied()
     t.full_clean()
     if not t.plano.ativo or (t.centro_id and not t.centro.ativo): raise ValidationError('Cadastro inativo.')
-    t.save(); evento(ctx,t,'criado',{},cs.snapshot(t)); return t
+    t.save(); evento(ctx,t,'criado',{},dict(cs.snapshot(t),chave=str(t.chave))); return t
 
 @transaction.atomic
 def liquidar(ctx,pk,conta_id,forma_id,valor,chave,data=None,observacoes=''):
@@ -91,7 +91,7 @@ def cancelar(ctx,pk,motivo):
     proteger_cancelamento_titulo(t)
     if t.cancelado or t.liquidado!=ZERO: raise ValidationError('Título cancelado ou possui liquidações não estornadas.')
     if not isinstance(motivo,str) or not motivo.strip() or len(motivo)>1000: raise ValidationError('Informe justificativa de até 1000 caracteres.')
-    t.cancelado=True; t.save(update_fields=['cancelado']); evento(ctx,t,'cancelado',{'cancelado':False},{'cancelado':True,'motivo':motivo.strip()}); return t
+    t.cancelado=True; t.save(update_fields=['cancelado'],_operacao_financeira='cancelamento'); evento(ctx,t,'cancelado',{'cancelado':False},{'cancelado':True,'motivo':motivo.strip()}); return t
 
 def proteger_cadastro(obj,anterior):
     from .caixa_services import proteger_conta
