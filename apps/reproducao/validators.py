@@ -792,8 +792,10 @@ def validar_execucao_etapa(
     ):
 
         raise ValidationError(
-            "Data anterior ao início "
-            "ou inclusão do animal."
+            f"Data anterior ao início ou inclusão do animal. "
+            f"Realização: {data_realizacao:%d/%m/%Y}; "
+            f"início: {protocolo.data_inicio:%d/%m/%Y}; "
+            f"inclusão: {participante.data_inclusao:%d/%m/%Y}."
         )
 
     if ExecucaoEtapaIATF.objects.filter(
