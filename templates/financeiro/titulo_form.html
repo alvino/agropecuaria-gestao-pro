@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>{{ titulo }}</h1><form method="post" class="card card-body">{% csrf_token %}{{ form.as_p }}<div><button class="btn btn-success">Salvar</button> {% if t %}<a href="{% url 'financeiro:titulo_detalhe' t.pk %}">Voltar</a>{% else %}<a href="{% url 'financeiro:painel' %}">Voltar</a>{% endif %}</div></form>{% endblock %}

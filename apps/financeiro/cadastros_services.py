@@ -47,13 +47,18 @@ def salvar(ctx,modelo,dados,pk=None):
     for k,v in dados.items(): setattr(obj,k,v)
     if modelo in GLOBAIS: obj.cliente_id=ctx['cliente_id']
     elif not propriedades(ctx).filter(pk=obj.propriedade_id).exists(): raise PermissionDenied()
+    from .titulos_services import proteger_cadastro
+    if obj.pk: proteger_cadastro(obj, anterior)
     obj.full_clean(); obj.save(); evento(ctx,obj,'editado' if pk else 'criado',anterior); return obj
 
 @transaction.atomic
 def situacao(ctx,modelo,pk,ativo):
     bloquear(ctx,modelo,'change'); obj=get_object_or_404(listar(ctx,modelo).select_for_update(),pk=pk)
     if obj.ativo==ativo: return obj
-    anterior=snapshot(obj); obj.ativo=ativo; obj.full_clean(); obj.save(); evento(ctx,obj,'reativado' if ativo else 'inativado',anterior); return obj
+    anterior=snapshot(obj); obj.ativo=ativo
+    from .titulos_services import proteger_cadastro
+    if obj.pk: proteger_cadastro(obj, anterior)
+    obj.full_clean(); obj.save(); evento(ctx,obj,'reativado' if ativo else 'inativado',anterior); return obj
 
 PADRAO=[('1','Receitas','receita',[('01','Venda de bovinos'),('02','Venda de insumos'),('03','Venda de leite'),('04','Outras receitas')]),('2','Custos de produção','despesa',[('01','Aquisição de animais'),('02','Alimentação e suplementação'),('03','Sanidade'),('04','Reprodução'),('05','Pastagens'),('06','Mão de obra')]),('3','Despesas operacionais','despesa',[('01','Energia'),('02','Combustíveis'),('03','Manutenção'),('04','Fretes'),('05','Tributos')]),('4','Investimentos','capital',[('01','Máquinas'),('02','Benfeitorias')]),('5','Capital e financiamento','capital',[('01','Empréstimos'),('02','Aportes'),('03','Retiradas')])]
 @transaction.atomic
