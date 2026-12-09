@@ -266,6 +266,12 @@ FIN17_GLOBAL = frozenset('financeiro.'+a+'_'+m for a in ('add','change') for m i
 PERMISSOES_GERENTE |= FIN17_LEITURA | FIN17_LOCAL
 PERMISSOES_ADMINISTRADOR |= FIN17_LEITURA | FIN17_LOCAL | FIN17_GLOBAL
 
+
+# FINANCEIRO 17 PACOTE 2
+FIN17_P2 = frozenset({'financeiro.view_titulofinanceiro','financeiro.add_titulofinanceiro','financeiro.view_liquidacaofinanceira','financeiro.liquidar_titulo','financeiro.estornar_titulo','financeiro.cancelar_titulo'})
+PERMISSOES_GERENTE |= FIN17_P2
+PERMISSOES_ADMINISTRADOR |= FIN17_P2
+
 PERMISSOES_POR_PAPEL = {
 
     Papel.ADMINISTRADOR:

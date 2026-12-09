@@ -696,3 +696,13 @@ MENU_CONTA = [
         ),
     },
 ]
+
+# FIN17_P2_MENU
+for _grupo_fin in MENU_PRINCIPAL:
+    if _grupo_fin.get('id') == 'menuFinanceiro':
+        _grupo_fin['filhos'] += [
+            {'titulo':'Contas a pagar','icone':'bi-arrow-up-right','url':'financeiro:pagar','permissao':'financeiro.view_titulofinanceiro'},
+            {'titulo':'Contas a receber','icone':'bi-arrow-down-left','url':'financeiro:receber','permissao':'financeiro.view_titulofinanceiro'},
+            {'titulo':'Saldos financeiros','icone':'bi-wallet2','url':'financeiro:saldos','permissao':'financeiro.view_titulofinanceiro'},
+        ]
+        break
