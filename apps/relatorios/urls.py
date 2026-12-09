@@ -6,3 +6,7 @@ urlpatterns=[path('',v.index,name='index'),path('inventario/',v.relatorio,{'tipo
 # REL18_P2
 from .urls_p2 import urlpatterns as patterns_p2
 urlpatterns += patterns_p2
+
+# REL18_P3
+from .urls_p3 import urlpatterns as patterns_p3
+urlpatterns += patterns_p3

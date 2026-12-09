@@ -44,3 +44,7 @@ def relatorio(request,tipo):
 # REL18_P2
 from .catalogo_p2 import TITULOS as TITULOS_P2
 TITULOS.update(TITULOS_P2)
+
+# REL18_P3
+from .catalogo_p3 import TITULOS as TITULOS_P3
+TITULOS.update(TITULOS_P3)
