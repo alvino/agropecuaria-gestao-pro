@@ -762,3 +762,114 @@ class ReproducaoServicesTests(TestCase):
                 **self.contexto()
             )
 
+
+    # ======================================
+    # REGRESSÃO: LANÇAMENTOS RETROATIVOS
+    # ======================================
+
+    def _inicio_retroativo(self):
+        inicio = self.hoje - timedelta(days=10)
+        self.protocolo.data_inicio = inicio
+        self.protocolo.save()
+        return inicio
+
+    def test_36_inclusao_retroativa_individual(self):
+        inicio = self._inicio_retroativo()
+        participante = self.incluir(data_inclusao=inicio)[0]
+        participante.refresh_from_db()
+        self.assertEqual(participante.data_inclusao, inicio)
+
+    def test_37_inclusao_retroativa_coletiva(self):
+        inicio = self._inicio_retroativo()
+        participantes = self.incluir(
+            animais_ids=[self.femea.pk, self.segunda_femea.pk],
+            data_inclusao=inicio,
+        )
+        self.assertEqual(len(participantes), 2)
+        self.assertEqual(
+            set(self.protocolo.participantes.values_list("data_inclusao", flat=True)),
+            {inicio},
+        )
+
+    def test_38_inclusao_futura_bloqueada(self):
+        with self.assertRaises(ValidationError):
+            self.incluir(data_inclusao=self.hoje + timedelta(days=1))
+        self.assertFalse(self.protocolo.participantes.exists())
+
+    def test_39_execucao_retroativa(self):
+        inicio = self._inicio_retroativo()
+        participante = self.incluir(data_inclusao=inicio)[0]
+        manejo, _ = self.criar_cronograma()
+        iniciar_protocolo(**self.contexto())
+        registro = registrar_execucao_etapa(
+            **self.contexto(), participante_id=participante.pk,
+            etapa_id=manejo.pk, data_realizacao=inicio,
+        )
+        self.assertEqual(registro.data_realizacao, inicio)
+
+    def test_40_execucao_coletiva_rollback_por_data(self):
+        from .acompanhamento_services import registrar_coletivo
+        inicio = self._inicio_retroativo()
+        primeiro = self.incluir(data_inclusao=inicio)[0]
+        segundo = self.incluir(animais_ids=[self.segunda_femea.pk])[0]
+        manejo, _ = self.criar_cronograma()
+        iniciar_protocolo(**self.contexto())
+        with self.assertRaises(ValidationError) as erro:
+            registrar_coletivo(
+                **self.contexto(), participantes_ids=[primeiro.pk, segundo.pk],
+                operacao="execucao", etapa_id=manejo.pk, data_realizacao=inicio,
+            )
+        self.assertIn(inicio.strftime("%d/%m/%Y"), str(erro.exception))
+        self.assertEqual(
+            ExecucaoEtapaIATF.objects.filter(
+                etapa=manejo, situacao=ExecucaoEtapaIATF.Situacao.REALIZADA
+            ).count(), 0,
+        )
+
+    def test_41_manutencao_simulacao_e_aplicacao(self):
+        from io import StringIO
+        from django.core.management import call_command
+        inicio = self._inicio_retroativo()
+        participante = self.incluir()[0]
+        args = ["--protocolo", str(self.protocolo.pk), "--participantes",
+                str(participante.pk), "--data", inicio.isoformat()]
+        call_command("corrigir_inclusao_iatf", *args, stdout=StringIO())
+        participante.refresh_from_db()
+        self.assertEqual(participante.data_inclusao, self.hoje)
+        call_command("corrigir_inclusao_iatf", *args, "--aplicar",
+                     "--justificativa", "Conferencia documental", stdout=StringIO())
+        participante.refresh_from_db()
+        self.assertEqual(participante.data_inclusao, inicio)
+        self.assertIn("Conferencia documental", participante.observacoes)
+
+    def test_42_manutencao_preserva_historico(self):
+        from io import StringIO
+        from django.core.management import call_command, CommandError
+        inicio = self._inicio_retroativo()
+        participante, manejo, _ = self.preparar_protocolo()
+        self.executar_manejo(participante, manejo)
+        with self.assertRaises(CommandError):
+            call_command(
+                "corrigir_inclusao_iatf", "--protocolo", str(self.protocolo.pk),
+                "--participantes", str(participante.pk), "--data", inicio.isoformat(),
+                "--aplicar", "--justificativa", "Teste", stdout=StringIO(),
+            )
+        participante.refresh_from_db()
+        self.assertEqual(participante.data_inclusao, self.hoje)
+        self.assertTrue(participante.execucoes.filter(
+            etapa=manejo, situacao=ExecucaoEtapaIATF.Situacao.REALIZADA
+        ).exists())
+
+    def test_43_manutencao_exige_justificativa(self):
+        from io import StringIO
+        from django.core.management import call_command, CommandError
+        inicio = self._inicio_retroativo()
+        participante = self.incluir()[0]
+        with self.assertRaises(CommandError):
+            call_command(
+                "corrigir_inclusao_iatf", "--protocolo", str(self.protocolo.pk),
+                "--participantes", str(participante.pk), "--data", inicio.isoformat(),
+                "--aplicar", stdout=StringIO(),
+            )
+        participante.refresh_from_db()
+        self.assertEqual(participante.data_inclusao, self.hoje)
