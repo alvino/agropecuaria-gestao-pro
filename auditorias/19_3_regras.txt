@@ -1,0 +1,39 @@
+======================================================================
+AGROPECUARIA GESTAO PRO
+AUDITORIA DE REGRAS DE NEGOCIO - 19.3
+======================================================================
+[OK] Animais - Identificacao vazia: 0
+[OK] Animais - Nascimento futuro: 0
+[OK] Animais - Entrada anterior ao nascimento: 0
+[OK] Animais - Sexo invalido do ascendente mae: 0
+[OK] Animais - Idade invalida do ascendente mae: 0
+[OK] Animais - Sexo invalido do ascendente pai: 0
+[OK] Animais - Idade invalida do ascendente pai: 0
+[OK] Pesagens - Peso nao positivo: 0
+[OK] Pesagens - Data futura: 0
+[OK] Pesagens - Pesagem duplicada: 0
+[OK] Lotes - Animal em mais de um vinculo atual: 0
+[OK] Lotes - Animal inativo em lote atual: 0
+[OK] Lotes - Saida anterior a entrada: 0
+[OK] IATF - Participante macho: 0
+[OK] IATF - Participante duplicado: 0
+[OK] IATF - Diagnostico anterior a inseminacao: 0
+[OK] Sanidade - Dose nao positiva: 0
+[OK] Sanidade - Aplicacao futura: 0
+[OK] Sanidade - Produto de outro cliente: 0
+[OK] Pastagens - Area de pasto invalida: 0
+[OK] Pastagens - Area de piquete invalida: 0
+[OK] Pastagens - Lote de outra propriedade: 0
+[OK] Pastagens - Piquete de outro pasto: 0
+[OK] Pastagens - Saida anterior a entrada: 0
+[OK] Estoque - Saldo negativo: 0
+[OK] Estoque - Movimentacao invalida: 0
+
+======================================================================
+RESUMO DA AUDITORIA
+======================================================================
+Regras verificadas: 26
+Regras aprovadas: 26
+Regras com divergencias: 0
+
+AUDITORIA CONCLUIDA SEM DIVERGENCIAS.
