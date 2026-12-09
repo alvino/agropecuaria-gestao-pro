@@ -706,3 +706,9 @@ for _grupo_fin in MENU_PRINCIPAL:
             {'titulo':'Saldos financeiros','icone':'bi-wallet2','url':'financeiro:saldos','permissao':'financeiro.view_titulofinanceiro'},
         ]
         break
+
+# FIN17_P3_MENU
+for _grupo_fin3 in MENU_PRINCIPAL:
+    if _grupo_fin3.get('id') == 'menuFinanceiro':
+        _grupo_fin3['filhos'].append({'titulo':'Integração comercial','icone':'bi-link-45deg','url':'financeiro:integracoes','permissoes':('financeiro.view_titulofinanceiro','compras_vendas.view_pessoacomercial','compras_vendas.view_compra','compras_vendas.view_venda'),'rotas_ativas':('financeiro:integracoes_tipo','financeiro:integrar_documento')})
+        break

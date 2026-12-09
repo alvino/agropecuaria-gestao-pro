@@ -59,6 +59,8 @@ def criar(ctx,dados,chave):
 @transaction.atomic
 def liquidar(ctx,pk,conta_id,forma_id,valor,chave,data=None,observacoes=''):
     bloquear(ctx,'liquidar_titulo'); t=obter(ctx,pk,True); v=moeda(valor); chave=uuid(chave)
+    from .integracao_services import proteger_liquidacao
+    proteger_liquidacao(t)
     if t.cancelado or v>t.aberto: raise ValidationError('Título cancelado ou valor superior ao saldo em aberto.')
     if L.objects.filter(chave=chave).exists(): raise ValidationError('Operação já registrada.')
     c=get_object_or_404(cs.listar(ctx,ContaFinanceira).select_for_update(),pk=conta_id,propriedade_id=t.propriedade_id,ativo=True)
@@ -84,6 +86,8 @@ def estornar(ctx,pk,liquidacao_id,chave,motivo):
 @transaction.atomic
 def cancelar(ctx,pk,motivo):
     bloquear(ctx,'cancelar_titulo'); t=obter(ctx,pk,True)
+    from .integracao_services import proteger_cancelamento_titulo
+    proteger_cancelamento_titulo(t)
     if t.cancelado or t.liquidado!=ZERO: raise ValidationError('Título cancelado ou possui liquidações não estornadas.')
     if not isinstance(motivo,str) or not motivo.strip() or len(motivo)>1000: raise ValidationError('Informe justificativa de até 1000 caracteres.')
     t.cancelado=True; t.save(update_fields=['cancelado']); evento(ctx,t,'cancelado',{'cancelado':False},{'cancelado':True,'motivo':motivo.strip()}); return t
