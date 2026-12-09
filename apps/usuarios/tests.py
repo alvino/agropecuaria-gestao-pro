@@ -164,33 +164,24 @@ class MenuPermissoesTests(TestCase):
 
     
     def test_modulo_nao_implementado_fica_oculto(self):
-
         menu = self.obter_menu()
 
         titulos = [
-
             item["titulo"]
-
             for item in menu["menu_principal"]
-
         ]
 
-        self.assertIn(
-            "Reprodução / IATF",
-            titulos,
-        )
-
-        self.assertIn("Sanidade Animal", titulos)
-
         for modulo in (
-            "Compras e vendas",
+            "Reprodução / IATF",
+            "Sanidade Animal",
+            "Gestão de Pastagens",
+            "Estoque e Insumos",
+            "Compras e Vendas",
             "Financeiro",
         ):
+            self.assertIn(modulo, titulos)
 
-            self.assertNotIn(
-                modulo,
-                titulos,
-            )
+        self.assertNotIn("Relatórios", titulos)
 
 
     def test_usuario_sem_vinculo_nao_possui_menu(self):
@@ -3169,33 +3160,24 @@ class NavegacaoSistemaTests(TestCase):
 
     
     def test_modulos_desabilitados_nao_aparecem(self):
-
         menu = self.criar_menu()
 
         titulos = [
-
             item["titulo"]
-
             for item in menu["menu_principal"]
-
         ]
 
-        self.assertIn(
-            "Reprodução / IATF",
-            titulos,
-        )
-
-        self.assertIn("Sanidade Animal", titulos)
-
         for modulo in (
-            "Compras e vendas",
+            "Reprodução / IATF",
+            "Sanidade Animal",
+            "Gestão de Pastagens",
+            "Estoque e Insumos",
+            "Compras e Vendas",
             "Financeiro",
         ):
+            self.assertIn(modulo, titulos)
 
-            self.assertNotIn(
-                modulo,
-                titulos,
-            )
+        self.assertNotIn("Relatórios", titulos)
 
 
     def test_menu_usuarios_sem_duplicidade(self):
