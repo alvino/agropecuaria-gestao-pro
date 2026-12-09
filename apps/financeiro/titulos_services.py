@@ -40,7 +40,8 @@ def saldo_conta(conta):
     for x in L.objects.filter(conta=conta).select_related('titulo'):
         sinal=1 if x.titulo.natureza=='receber' else -1
         saldo+=x.valor*sinal*(-1 if x.estorno_de_id else 1)
-    return saldo
+    from .caixa_services import efeito_transferencias
+    return saldo+efeito_transferencias(conta)
 
 def evento(ctx,t,acao,anterior,posterior):
     EventoFinanceiro.objects.create(cliente_id=ctx['cliente_id'],propriedade_id=t.propriedade_id,responsavel=ctx['usuario'],modelo='titulofinanceiro',objeto_id=t.pk,acao=acao,anterior=anterior,posterior=posterior)
@@ -93,6 +94,8 @@ def cancelar(ctx,pk,motivo):
     t.cancelado=True; t.save(update_fields=['cancelado']); evento(ctx,t,'cancelado',{'cancelado':False},{'cancelado':True,'motivo':motivo.strip()}); return t
 
 def proteger_cadastro(obj,anterior):
+    from .caixa_services import proteger_conta
+    proteger_conta(obj,anterior)
     # Chamado pelos serviços existentes sob o mesmo bloqueio de cliente.
     if isinstance(obj,ContaFinanceira) and L.objects.filter(conta=obj).exists():
         if (obj.saldo_inicial!=Decimal(anterior['saldo_inicial']) or str(obj.data_abertura)!=anterior['data_abertura']) or not obj.ativo: raise ValidationError('Conta com histórico: abertura imutável e inativação bloqueada.')

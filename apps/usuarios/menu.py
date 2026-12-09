@@ -712,3 +712,13 @@ for _grupo_fin3 in MENU_PRINCIPAL:
     if _grupo_fin3.get('id') == 'menuFinanceiro':
         _grupo_fin3['filhos'].append({'titulo':'Integração comercial','icone':'bi-link-45deg','url':'financeiro:integracoes','permissoes':('financeiro.view_titulofinanceiro','compras_vendas.view_pessoacomercial','compras_vendas.view_compra','compras_vendas.view_venda'),'rotas_ativas':('financeiro:integracoes_tipo','financeiro:integrar_documento')})
         break
+
+# FIN17_P4_MENU
+for _grupo_fin4 in MENU_PRINCIPAL:
+    if _grupo_fin4.get('id')=='menuFinanceiro':
+        _grupo_fin4['filhos'] += [
+            {'titulo':'Dashboard financeiro','icone':'bi-speedometer2','url':'financeiro:dashboard_financeiro','permissoes':('financeiro.view_titulofinanceiro','financeiro.view_liquidacaofinanceira','financeiro.view_transferenciafinanceira')},
+            {'titulo':'Transferências','icone':'bi-arrow-left-right','url':'financeiro:transferencias','permissoes':('financeiro.view_transferenciafinanceira','financeiro.add_transferenciafinanceira')},
+            {'titulo':'Relatórios financeiros','icone':'bi-file-earmark-bar-graph','url':'financeiro:relatorios_financeiros','permissoes':('financeiro.view_titulofinanceiro','financeiro.view_liquidacaofinanceira','financeiro.view_transferenciafinanceira'),'rotas_ativas':('financeiro:exportar_financeiro',)},
+        ]
+        break

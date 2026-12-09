@@ -21,3 +21,5 @@ from .integracao_models import (
     VinculoTituloComercial,
     RateioCentroCusto,
 )
+
+from .caixa_models import TransferenciaFinanceira

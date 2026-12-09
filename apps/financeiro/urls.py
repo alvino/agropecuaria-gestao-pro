@@ -8,3 +8,6 @@ urlpatterns += titulos_patterns
 
 from .integracao_urls import urlpatterns as integracao_patterns
 urlpatterns += integracao_patterns
+
+from .caixa_urls import urlpatterns as caixa_patterns
+urlpatterns += caixa_patterns
