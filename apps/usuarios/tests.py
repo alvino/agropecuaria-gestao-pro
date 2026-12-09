@@ -182,6 +182,7 @@ class MenuPermissoesTests(TestCase):
             self.assertIn(modulo, titulos)
 
         self.assertNotIn("Relatórios", titulos)
+        self.assertIn("Relatórios Gerenciais", titulos)
 
 
     def test_usuario_sem_vinculo_nao_possui_menu(self):
@@ -3178,6 +3179,7 @@ class NavegacaoSistemaTests(TestCase):
             self.assertIn(modulo, titulos)
 
         self.assertNotIn("Relatórios", titulos)
+        self.assertIn("Relatórios Gerenciais", titulos)
 
 
     def test_menu_usuarios_sem_duplicidade(self):
