@@ -1,8 +1,51 @@
-.venv
+
+# Ambiente virtual
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Variaveis de ambiente
 .env
-.env.example
+.env.*
+!.env.example
+
+# Testes e cobertura
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Django
+staticfiles/
+media/
+*.sqlite3
+
+# Backups e auditorias locais
+backups/
+auditorias/
+*.sql
+*.sql.gz
+*.dump
+*.log
+
+# Dados reais importados
+Animal-*.json
+Animais-vivos-*.json
+
+# Arquivos compactados
+*.zip
+
+# IDE
+.vscode/
+.idea/
+
+# Arquivos temporarios
+*.swp
+*.bak
+*~
 estrutura_usuarios.txt
-*.pyc
-*/*/__pycache__/perfis.cpython-312.pyc
-apps/usuarios/__pycache__/perfis.cpython-312.pyc
-hell -c "
