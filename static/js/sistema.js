@@ -67,6 +67,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 !href.startsWith("#")) {
 
                 link.classList.add("active");
+                link.setAttribute("aria-current", "page");
 
                 const submenu = link.closest(".collapse");
 
@@ -74,9 +75,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     submenu.classList.add("show");
 
-                    const controle = document.querySelector(
-                        `[href="#${submenu.id}"]`
-                    );
+                    const controle = Array.from(
+                        document.querySelectorAll(
+                            '[data-bs-toggle="collapse"]'
+                        )
+                    ).find(function (elemento) {
+
+                        const destino = `#${submenu.id}`;
+
+                        return (
+                            elemento.getAttribute("href") === destino ||
+                            elemento.getAttribute("data-bs-target") === destino
+                        );
+
+                    });
 
                     if (controle) {
                         controle.setAttribute(

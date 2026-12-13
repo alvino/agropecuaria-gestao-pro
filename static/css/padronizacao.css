@@ -1,0 +1,284 @@
+
+/* ==========================================
+   AGROPECUARIA GESTAO PRO
+   MODULO 19.9 - PADRONIZACAO VISUAL
+   ========================================== */
+
+:root {
+    --agro-primaria: #173e30;
+    --agro-secundaria: #198754;
+    --agro-borda: #e0e7e3;
+    --agro-texto: #26352e;
+    --agro-texto-secundario: #52645a;
+    --agro-raio: 10px;
+}
+
+/* CABECALHOS */
+
+.pagina-modulo {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.pagina-cabecalho {
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.pagina-titulo {
+    color: var(--agro-primaria);
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.pagina-descricao {
+    color: var(--agro-texto-secundario);
+    line-height: 1.5;
+}
+
+.pagina-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* CARDS */
+
+.sistema-conteudo .card {
+    min-width: 0;
+    border-color: var(--agro-borda);
+    border-radius: var(--agro-raio);
+}
+
+.sistema-conteudo .card-header {
+    background-color: #fff;
+    border-bottom-color: var(--agro-borda);
+}
+
+.card-header:first-child {
+    border-radius:
+        calc(var(--agro-raio) - 1px)
+        calc(var(--agro-raio) - 1px)
+        0 0;
+}
+
+/* TABELAS */
+
+.table-responsive {
+    max-width: 100%;
+}
+
+.sistema-conteudo .table {
+    vertical-align: middle;
+    margin-bottom: 0;
+}
+
+.sistema-conteudo .table thead th {
+    background-color: #edf2ef;
+    color: #244535;
+    font-weight: 600;
+}
+
+.sistema-conteudo .table td {
+    overflow-wrap: anywhere;
+}
+
+.sistema-conteudo .table .btn {
+    white-space: nowrap;
+}
+
+/* FORMULARIOS */
+
+.sistema-conteudo .form-control,
+.sistema-conteudo .form-select {
+    max-width: 100%;
+}
+
+.form-label {
+    color: #45584e;
+    font-weight: 600;
+}
+
+.form-text {
+    color: #52645a;
+}
+
+.errorlist {
+    color: #b02a37;
+    font-size: .85rem;
+    margin-top: 5px;
+}
+
+/* BOTOES */
+
+.btn {
+    font-weight: 500;
+}
+
+.btn .bi {
+    vertical-align: -.08em;
+}
+
+.btn-success {
+    --bs-btn-bg: #198754;
+    --bs-btn-border-color: #198754;
+    --bs-btn-hover-bg: #146c43;
+    --bs-btn-hover-border-color: #146c43;
+}
+
+/* PAGINACAO */
+
+.pagination {
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.pagination .page-link {
+    color: var(--agro-primaria);
+    border-radius: 5px;
+}
+
+.pagination .active .page-link {
+    background-color: var(--agro-secundaria);
+    border-color: var(--agro-secundaria);
+    color: #fff;
+}
+
+.pagination .disabled .page-link {
+    color: #6c757d;
+}
+
+/* ESTADO VAZIO */
+
+.estado-vazio {
+    padding: 36px 16px;
+    text-align: center;
+    color: var(--agro-texto-secundario);
+}
+
+.estado-vazio .estado-vazio-icone {
+    display: block;
+    font-size: 2rem;
+    margin-bottom: 12px;
+    color: #64786b;
+}
+
+.estado-vazio h5 {
+    color: var(--agro-primaria);
+    font-weight: 600;
+}
+
+/* ACESSIBILIDADE */
+
+.sistema-conteudo a:focus-visible,
+.sistema-conteudo button:focus-visible,
+.sistema-conteudo input:focus-visible,
+.sistema-conteudo select:focus-visible,
+.sistema-conteudo textarea:focus-visible,
+.sistema-conteudo summary:focus-visible {
+    outline: 2px solid #146c43;
+    outline-offset: 3px;
+}
+
+.sistema-sidebar a:focus-visible,
+.sistema-sidebar button:focus-visible,
+.sistema-navbar button:focus-visible,
+.sistema-navbar a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.pular-conteudo:focus {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 2000;
+    background: #fff;
+    color: #173e30;
+    padding: 12px;
+    border-radius: 6px;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 768px) {
+
+    .sistema-navbar {
+        position: relative;
+    }
+
+    .sistema-sidebar {
+        position: absolute;
+        top: 0;
+        bottom: auto;
+        height: auto;
+        max-height: 80vh;
+        max-width: 90vw;
+    }
+
+    .sistema-layout {
+        position: relative;
+    }
+
+    .sistema-conteudo {
+        padding: 12px;
+        width: 100%;
+    }
+
+    .pagina-cabecalho {
+        align-items: flex-start;
+    }
+
+    .pagina-acoes {
+        width: 100%;
+    }
+
+    .pagina-acoes .btn {
+        width: auto;
+        flex: 1 1 auto;
+    }
+
+    .sistema-navbar .navbar-brand {
+        white-space: normal;
+    }
+
+    .sistema-navbar .seletor-contexto form {
+        min-width: 0;
+        flex: 1 1 140px;
+    }
+
+    .sistema-navbar .dropdown-toggle {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    .sistema-conteudo .table thead th,
+    .sistema-conteudo .table tbody td {
+        padding: 10px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .pagina-acoes .btn {
+        flex-basis: 100%;
+    }
+
+    .sistema-conteudo {
+        padding: 10px;
+    }
+}
+
+/* MOVIMENTO REDUZIDO */
+
+@media (prefers-reduced-motion: reduce) {
+    .sistema-sidebar *,
+    .sistema-navbar *,
+    .sistema-conteudo .btn {
+        transition: none;
+    }
+}
+
