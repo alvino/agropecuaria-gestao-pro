@@ -4,6 +4,7 @@ from django.urls import path, include
 
 from apps.dashboard.views import dashboard
 
+from config.health import health
 
 urlpatterns = [
 
@@ -55,6 +56,7 @@ urlpatterns = [
 
     path("sanidade/", include("apps.sanidade.urls")),
     path("pastagens/", include("apps.pastagens.urls")),
+    path("health/", health, name="health"),
 ]
 
 urlpatterns += [path("estoque/", include("apps.estoque.urls"))]

@@ -1,0 +1,39 @@
+
+[Unit]
+Description=AgroPecuaria Gestao Pro
+After=network.target mariadb.service
+Wants=mariadb.service
+
+[Service]
+Type=simple
+
+User=agropecuaria
+Group=agropecuaria
+
+WorkingDirectory=/opt/agropecuaria
+
+Environment=DJANGO_SETTINGS_MODULE=config.settings.production
+
+ExecStart=/opt/agropecuaria/.venv/bin/gunicorn --config /opt/agropecuaria/deploy/gunicorn.conf.py config.wsgi:application
+
+Restart=on-failure
+RestartSec=5
+
+TimeoutStopSec=45
+
+UMask=0027
+
+PrivateTmp=true
+
+NoNewPrivileges=true
+
+ProtectSystem=full
+
+ProtectHome=true
+
+StandardOutput=journal
+
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
