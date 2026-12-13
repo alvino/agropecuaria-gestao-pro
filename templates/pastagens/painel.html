@@ -9,5 +9,5 @@
 {% include 'pastagens/includes/indicador.html' with rotulo='Lotes ocupantes' valor=resumo.lotes_ocupantes icone='bi-collection' %}
 {% include 'pastagens/includes/indicador.html' with rotulo='Avaliações registradas' valor=resumo.total_avaliacoes icone='bi-clipboard-check' %}
 {% include 'pastagens/includes/indicador.html' with rotulo='Manejos registrados' valor=resumo.total_manejos icone='bi-tools' %}
-</div><section class="card past-card mt-4"><div class="card-body"><h2 class="h5">Acesso rápido</h2><div class="d-flex flex-wrap gap-2">{% for nome,url in links_pastagens %}<a class="btn btn-outline-success" href="{{ url }}">{{ nome }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>{% endfor %}</div></div></section>
+</div>
 {% endblock %}
