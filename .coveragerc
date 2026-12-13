@@ -1,0 +1,27 @@
+
+[run]
+source = apps
+branch = True
+
+omit =
+    */migrations/*
+    */tests.py
+    */tests/*
+    */test_*.py
+    */admin.py
+    */apps.py
+    */__init__.py
+
+[report]
+show_missing = True
+skip_covered = True
+precision = 2
+
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
+    raise NotImplementedError
+
+[html]
+directory = htmlcov
+
