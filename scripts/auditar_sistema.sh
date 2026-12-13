@@ -26,7 +26,8 @@ for comando in \
     auditar_integracao_financeira \
     auditar_financeiro \
     auditar_relatorios \
-    auditar_integracao_geral
+    auditar_integracao_geral \
+    auditar_interface
 do
     TOTAL=$((TOTAL + 1))
 

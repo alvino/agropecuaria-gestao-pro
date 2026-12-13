@@ -23,7 +23,10 @@
           rel="stylesheet">
 
     <link href="{% static 'css/sistema.css' %}"
-          rel="stylesheet">
+      rel="stylesheet">
+
+    <link href="{% static 'css/padronizacao.css' %}"
+      rel="stylesheet">
 
     {% block extra_css %}{% endblock %}
 
@@ -33,13 +36,19 @@
 
     {% if user.is_authenticated %}
 
+        <a href="#conteudo-principal"
+        class="visually-hidden-focusable pular-conteudo">
+            Pular para o conteúdo principal
+        </a>
         {% include "includes/navbar.html" %}
 
         <div class="sistema-layout">
 
             {% include "includes/sidebar.html" %}
 
-            <main class="sistema-conteudo">
+            <main id="conteudo-principal"
+                class="sistema-conteudo"
+                tabindex="-1">
 
                 {% include "includes/messages.html" %}
 
