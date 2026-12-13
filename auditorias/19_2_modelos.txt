@@ -1,0 +1,1604 @@
+======================================================================
+AGROPECUARIA GESTAO PRO
+AUDITORIA DOS MODELOS - ETAPA 19.2
+======================================================================
+
+======================================================================
+MODELO: usuarios.Usuario
+TABELA: usuarios_usuario
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  password                    CharField             Null=False Unique=False
+  last_login                  DateTimeField         Null=True Unique=False
+  is_superuser                BooleanField          Null=False Unique=False
+  username                    CharField             Null=False Unique=True
+  first_name                  CharField             Null=False Unique=False
+  last_name                   CharField             Null=False Unique=False
+  is_staff                    BooleanField          Null=False Unique=False
+  is_active                   BooleanField          Null=False Unique=False
+  date_joined                 DateTimeField         Null=False Unique=False
+  email                       CharField             Null=False Unique=True
+  telefone                    CharField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  groups -> auth.Group | Exclusao: -
+  user_permissions -> auth.Permission | Exclusao: -
+
+RESTRICOES:
+
+INDICES:
+
+======================================================================
+MODELO: propriedades.Cliente
+TABELA: propriedades_cliente
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  nome                        CharField             Null=False Unique=False
+  razao_social                CharField             Null=False Unique=False
+  documento                   CharField             Null=False Unique=False
+  telefone                    CharField             Null=False Unique=False
+  email                       CharField             Null=False Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+
+RESTRICOES:
+
+INDICES:
+
+======================================================================
+MODELO: propriedades.MembroCliente
+TABELA: propriedades_membrocliente
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  cliente                     ForeignKey            Null=False Unique=False
+  usuario                     ForeignKey            Null=False Unique=False
+  papel                       CharField             Null=False Unique=False
+  tipo_acesso                 CharField             Null=False Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  cliente -> propriedades.Cliente | Exclusao: PROTECT
+  usuario -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+  unique_usuario_cliente | UniqueConstraint
+
+INDICES:
+
+======================================================================
+MODELO: propriedades.Propriedade
+TABELA: propriedades_propriedade
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  cliente                     ForeignKey            Null=False Unique=False
+  nome                        CharField             Null=False Unique=False
+  codigo                      CharField             Null=False Unique=False
+  municipio                   CharField             Null=False Unique=False
+  estado                      CharField             Null=False Unique=False
+  area_hectares               DecimalField          Null=True Unique=False
+  ativa                       BooleanField          Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  cliente -> propriedades.Cliente | Exclusao: PROTECT
+
+RESTRICOES:
+
+INDICES:
+
+======================================================================
+MODELO: propriedades.PermissaoPropriedade
+TABELA: propriedades_permissaopropriedade
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  membro                      ForeignKey            Null=False Unique=False
+  propriedade                 ForeignKey            Null=False Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  concedido_por               ForeignKey            Null=True Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  membro -> propriedades.MembroCliente | Exclusao: CASCADE
+  propriedade -> propriedades.Propriedade | Exclusao: CASCADE
+  concedido_por -> usuarios.Usuario | Exclusao: SET_NULL
+
+RESTRICOES:
+  unique_membro_propriedade | UniqueConstraint
+
+INDICES:
+  idx_perm_membro_ativo | ['membro', 'ativo']
+
+======================================================================
+MODELO: animais.Animal
+TABELA: animais_animal
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  categoria_manual            CharField             Null=False Unique=False
+  propriedade                 ForeignKey            Null=False Unique=False
+  identificacao               CharField             Null=False Unique=False
+  brinco_visual               CharField             Null=True Unique=False
+  brinco_eletronico           CharField             Null=True Unique=True
+  numero_sisbov               CharField             Null=True Unique=True
+  nome                        CharField             Null=False Unique=False
+  sexo                        CharField             Null=False Unique=False
+  raca                        CharField             Null=False Unique=False
+  pelagem                     CharField             Null=False Unique=False
+  data_nascimento             DateField             Null=True Unique=False
+  origem                      CharField             Null=False Unique=False
+  data_entrada                DateField             Null=True Unique=False
+  mae                         ForeignKey            Null=True Unique=False
+  pai                         ForeignKey            Null=True Unique=False
+  situacao                    CharField             Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  propriedade -> propriedades.Propriedade | Exclusao: PROTECT
+  mae -> animais.Animal | Exclusao: SET_NULL
+  pai -> animais.Animal | Exclusao: SET_NULL
+
+RESTRICOES:
+  unique_identificacao_propriedade | UniqueConstraint
+  unique_brinco_visual_propriedade | UniqueConstraint
+
+INDICES:
+  animais_ani_proprie_9b11da_idx | ['propriedade', 'situacao']
+  animais_ani_sexo_70f4c8_idx | ['sexo']
+
+======================================================================
+MODELO: animais.RacaBovina
+TABELA: animais_racabovina
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  cliente                     ForeignKey            Null=False Unique=False
+  nome                        CharField             Null=False Unique=False
+  descricao                   TextField             Null=False Unique=False
+  ativa                       BooleanField          Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  cliente -> propriedades.Cliente | Exclusao: PROTECT
+
+RESTRICOES:
+  unique_raca_bovina_cliente | UniqueConstraint
+
+INDICES:
+
+======================================================================
+MODELO: animais.MovimentacaoAnimal
+TABELA: animais_movimentacaoanimal
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  animal                      ForeignKey            Null=False Unique=False
+  tipo                        CharField             Null=False Unique=False
+  data                        DateField             Null=False Unique=False
+  propriedade_origem          ForeignKey            Null=True Unique=False
+  propriedade_destino         ForeignKey            Null=True Unique=False
+  lote_origem                 ForeignKey            Null=True Unique=False
+  lote_destino                ForeignKey            Null=True Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  dados_anteriores            JSONField             Null=False Unique=False
+  dados_posteriores           JSONField             Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  animal -> animais.Animal | Exclusao: PROTECT
+  propriedade_origem -> propriedades.Propriedade | Exclusao: PROTECT
+  propriedade_destino -> propriedades.Propriedade | Exclusao: PROTECT
+  lote_origem -> lotes.Lote | Exclusao: PROTECT
+  lote_destino -> lotes.Lote | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+
+INDICES:
+  animais_mov_animal__93b651_idx | ['animal', 'data']
+  animais_mov_tipo_93de74_idx | ['tipo', 'data']
+  animais_mov_proprie_1e72dd_idx | ['propriedade_origem', 'data']
+  animais_mov_proprie_6e56bf_idx | ['propriedade_destino', 'data']
+
+======================================================================
+MODELO: lotes.Lote
+TABELA: lotes_lote
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  propriedade                 ForeignKey            Null=False Unique=False
+  nome                        CharField             Null=False Unique=False
+  codigo                      CharField             Null=False Unique=False
+  finalidade                  CharField             Null=False Unique=False
+  categoria                   CharField             Null=False Unique=False
+  localizacao                 CharField             Null=False Unique=False
+  capacidade_animais          PositiveIntegerField  Null=True Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  propriedade -> propriedades.Propriedade | Exclusao: PROTECT
+
+RESTRICOES:
+  unique_nome_lote_propriedade | UniqueConstraint
+
+INDICES:
+
+======================================================================
+MODELO: lotes.MovimentacaoLote
+TABELA: lotes_movimentacaolote
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  animal                      ForeignKey            Null=False Unique=False
+  lote                        ForeignKey            Null=False Unique=False
+  data_entrada                DateField             Null=False Unique=False
+  data_saida                  DateField             Null=True Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  animal -> animais.Animal | Exclusao: PROTECT
+  lote -> lotes.Lote | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+
+INDICES:
+  lotes_movim_animal__938a15_idx | ['animal', 'data_saida']
+  lotes_movim_lote_id_51ac09_idx | ['lote', 'data_saida']
+
+======================================================================
+MODELO: pesagens.Pesagem
+TABELA: pesagens_pesagem
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  animal                      ForeignKey            Null=False Unique=False
+  propriedade                 ForeignKey            Null=False Unique=False
+  data                        DateField             Null=False Unique=False
+  peso_kg                     DecimalField          Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  animal -> animais.Animal | Exclusao: PROTECT
+  propriedade -> propriedades.Propriedade | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+  unique_pesagem_animal_data | UniqueConstraint
+
+INDICES:
+  pesagens_pe_proprie_952f6f_idx | ['propriedade', 'data']
+  pesagens_pe_animal__e9d8aa_idx | ['animal', 'data']
+
+======================================================================
+MODELO: pesagens.FaixaUnidadeAnimal
+TABELA: pesagens_faixaunidadeanimal
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  cliente                     ForeignKey            Null=False Unique=False
+  idade_minima                PositiveIntegerField  Null=False Unique=False
+  idade_maxima                PositiveIntegerField  Null=True Unique=False
+  ua_macho                    DecimalField          Null=False Unique=False
+  ua_femea                    DecimalField          Null=False Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  cliente -> propriedades.Cliente | Exclusao: CASCADE
+
+RESTRICOES:
+  ua_faixa_idade_valida | CheckConstraint
+  ua_coeficientes_positivos | CheckConstraint
+
+INDICES:
+
+======================================================================
+MODELO: reproducao.ProtocoloIATF
+TABELA: reproducao_protocoloiatf
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  propriedade                 ForeignKey            Null=False Unique=False
+  nome                        CharField             Null=False Unique=False
+  codigo                      CharField             Null=False Unique=False
+  lote_referencia             ForeignKey            Null=True Unique=False
+  data_inicio                 DateField             Null=False Unique=False
+  data_encerramento           DateField             Null=True Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  medico_veterinario          CharField             Null=False Unique=False
+  situacao                    CharField             Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  propriedade -> propriedades.Propriedade | Exclusao: PROTECT
+  lote_referencia -> lotes.Lote | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+  iatf_protocolo_datas_validas | CheckConstraint
+
+INDICES:
+  reproducao__proprie_93b940_idx | ['propriedade', 'situacao']
+  reproducao__proprie_72be8d_idx | ['propriedade', 'data_inicio']
+
+======================================================================
+MODELO: reproducao.AnimalProtocoloIATF
+TABELA: reproducao_animalprotocoloiatf
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  protocolo                   ForeignKey            Null=False Unique=False
+  animal                      ForeignKey            Null=False Unique=False
+  lote_origem                 ForeignKey            Null=True Unique=False
+  data_inclusao               DateField             Null=False Unique=False
+  situacao                    CharField             Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  protocolo -> reproducao.ProtocoloIATF | Exclusao: PROTECT
+  animal -> animais.Animal | Exclusao: PROTECT
+  lote_origem -> lotes.Lote | Exclusao: PROTECT
+
+RESTRICOES:
+  iatf_animal_protocolo_unico | UniqueConstraint
+
+INDICES:
+  reproducao__protoco_09973c_idx | ['protocolo', 'situacao']
+  reproducao__animal__16a8e5_idx | ['animal', 'situacao']
+
+======================================================================
+MODELO: reproducao.EtapaProtocoloIATF
+TABELA: reproducao_etapaprotocoloiatf
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  protocolo                   ForeignKey            Null=False Unique=False
+  nome                        CharField             Null=False Unique=False
+  ordem                       PositiveIntegerField  Null=False Unique=False
+  tipo                        CharField             Null=False Unique=False
+  data_prevista               DateField             Null=False Unique=False
+  descricao                   TextField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  protocolo -> reproducao.ProtocoloIATF | Exclusao: PROTECT
+
+RESTRICOES:
+  iatf_ordem_etapa_unica | UniqueConstraint
+  iatf_etapa_ordem_positiva | CheckConstraint
+
+INDICES:
+
+======================================================================
+MODELO: reproducao.ExecucaoEtapaIATF
+TABELA: reproducao_execucaoetapaiatf
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  participante                ForeignKey            Null=False Unique=False
+  etapa                       ForeignKey            Null=False Unique=False
+  situacao                    CharField             Null=False Unique=False
+  data_realizacao             DateField             Null=True Unique=False
+  responsavel                 ForeignKey            Null=True Unique=False
+  observacoes                 TextField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  participante -> reproducao.AnimalProtocoloIATF | Exclusao: PROTECT
+  etapa -> reproducao.EtapaProtocoloIATF | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+  iatf_execucao_etapa_unica | UniqueConstraint
+
+INDICES:
+
+======================================================================
+MODELO: reproducao.InseminacaoIATF
+TABELA: reproducao_inseminacaoiatf
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  participante                OneToOneField         Null=False Unique=True
+  data_inseminacao            DateField             Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  inseminador                 CharField             Null=False Unique=False
+  touro                       CharField             Null=False Unique=False
+  codigo_semen                CharField             Null=False Unique=False
+  partida_semen               CharField             Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  participante -> reproducao.AnimalProtocoloIATF | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+
+INDICES:
+  reproducao__data_in_0c5d3b_idx | ['data_inseminacao']
+
+======================================================================
+MODELO: reproducao.DiagnosticoGestacao
+TABELA: reproducao_diagnosticogestacao
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  inseminacao                 ForeignKey            Null=False Unique=False
+  data_diagnostico            DateField             Null=False Unique=False
+  resultado                   CharField             Null=False Unique=False
+  metodo                      CharField             Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  medico_veterinario          CharField             Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  inseminacao -> reproducao.InseminacaoIATF | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+  iatf_diagnostico_data_unica | UniqueConstraint
+
+INDICES:
+  reproducao__insemin_e87542_idx | ['inseminacao', 'resultado']
+
+======================================================================
+MODELO: sanidade.ProdutoSanitario
+TABELA: sanidade_produtosanitario
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  cliente                     ForeignKey            Null=False Unique=False
+  nome                        CharField             Null=False Unique=False
+  codigo                      CharField             Null=False Unique=False
+  tipo                        CharField             Null=False Unique=False
+  fabricante                  CharField             Null=False Unique=False
+  principio_ativo             CharField             Null=False Unique=False
+  registro                    CharField             Null=False Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  cliente -> propriedades.Cliente | Exclusao: PROTECT
+
+RESTRICOES:
+
+INDICES:
+  sanidade_pr_cliente_56c3fa_idx | ['cliente', 'ativo', 'tipo']
+
+======================================================================
+MODELO: sanidade.OcorrenciaSanitaria
+TABELA: sanidade_ocorrenciasanitaria
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  propriedade                 ForeignKey            Null=False Unique=False
+  animal                      ForeignKey            Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  data_ocorrencia             DateField             Null=False Unique=False
+  descricao                   TextField             Null=False Unique=False
+  sintomas                    TextField             Null=False Unique=False
+  diagnostico                 TextField             Null=False Unique=False
+  medico_veterinario          CharField             Null=False Unique=False
+  situacao                    CharField             Null=False Unique=False
+  data_encerramento           DateField             Null=True Unique=False
+
+RELACIONAMENTOS:
+  propriedade -> propriedades.Propriedade | Exclusao: PROTECT
+  animal -> animais.Animal | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+  san_ocorr_datas | CheckConstraint
+
+INDICES:
+  sanidade_oc_proprie_f02e1c_idx | ['propriedade', 'situacao']
+  sanidade_oc_animal__6a4242_idx | ['animal', 'data_ocorrencia']
+
+======================================================================
+MODELO: sanidade.TratamentoSanitario
+TABELA: sanidade_tratamentosanitario
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  propriedade                 ForeignKey            Null=False Unique=False
+  animal                      ForeignKey            Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  ocorrencia                  ForeignKey            Null=True Unique=False
+  nome                        CharField             Null=False Unique=False
+  data_inicio                 DateField             Null=False Unique=False
+  data_fim                    DateField             Null=True Unique=False
+  orientacao                  TextField             Null=False Unique=False
+  medico_veterinario          CharField             Null=False Unique=False
+  situacao                    CharField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  propriedade -> propriedades.Propriedade | Exclusao: PROTECT
+  animal -> animais.Animal | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+  ocorrencia -> sanidade.OcorrenciaSanitaria | Exclusao: PROTECT
+
+RESTRICOES:
+  san_trat_datas | CheckConstraint
+
+INDICES:
+  sanidade_tr_proprie_00e05e_idx | ['propriedade', 'situacao']
+  sanidade_tr_animal__cbcad8_idx | ['animal', 'data_inicio']
+
+======================================================================
+MODELO: sanidade.AplicacaoSanitaria
+TABELA: sanidade_aplicacaosanitaria
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  propriedade                 ForeignKey            Null=False Unique=False
+  animal                      ForeignKey            Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  produto                     ForeignKey            Null=False Unique=False
+  tratamento                  ForeignKey            Null=True Unique=False
+  lote_origem                 ForeignKey            Null=True Unique=False
+  data_aplicacao              DateField             Null=False Unique=False
+  partida                     CharField             Null=False Unique=False
+  validade_produto            DateField             Null=True Unique=False
+  dose                        DecimalField          Null=False Unique=False
+  unidade                     CharField             Null=False Unique=False
+  via                         CharField             Null=False Unique=False
+  carencia_abate_dias         PositiveIntegerField  Null=True Unique=False
+  carencia_leite_dias         PositiveIntegerField  Null=True Unique=False
+  medico_veterinario          CharField             Null=False Unique=False
+  finalidade                  CharField             Null=False Unique=False
+  operacao_coletiva           UUIDField             Null=True Unique=False
+
+RELACIONAMENTOS:
+  propriedade -> propriedades.Propriedade | Exclusao: PROTECT
+  animal -> animais.Animal | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+  produto -> sanidade.ProdutoSanitario | Exclusao: PROTECT
+  tratamento -> sanidade.TratamentoSanitario | Exclusao: PROTECT
+  lote_origem -> lotes.Lote | Exclusao: PROTECT
+
+RESTRICOES:
+  san_aplic_dose_positiva | CheckConstraint
+
+INDICES:
+  sanidade_ap_proprie_4eb372_idx | ['propriedade', 'data_aplicacao']
+  sanidade_ap_animal__4a6a36_idx | ['animal', 'data_aplicacao']
+
+======================================================================
+MODELO: sanidade.ProcedimentoSanitario
+TABELA: sanidade_procedimentosanitario
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  propriedade                 ForeignKey            Null=False Unique=False
+  animal                      ForeignKey            Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  tratamento                  ForeignKey            Null=True Unique=False
+  tipo                        CharField             Null=False Unique=False
+  descricao                   TextField             Null=False Unique=False
+  data_procedimento           DateField             Null=False Unique=False
+  resultado                   TextField             Null=False Unique=False
+  medico_veterinario          CharField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  propriedade -> propriedades.Propriedade | Exclusao: PROTECT
+  animal -> animais.Animal | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+  tratamento -> sanidade.TratamentoSanitario | Exclusao: PROTECT
+
+RESTRICOES:
+
+INDICES:
+  sanidade_pr_proprie_6d6d7c_idx | ['propriedade', 'data_procedimento']
+  sanidade_pr_animal__e81c28_idx | ['animal', 'data_procedimento']
+
+======================================================================
+MODELO: sanidade.AgendamentoSanitario
+TABELA: sanidade_agendamentosanitario
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  propriedade                 ForeignKey            Null=False Unique=False
+  animal                      ForeignKey            Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  titulo                      CharField             Null=False Unique=False
+  data_prevista               DateField             Null=False Unique=False
+  produto                     ForeignKey            Null=True Unique=False
+  tratamento                  ForeignKey            Null=True Unique=False
+  situacao                    CharField             Null=False Unique=False
+  aplicacao                   OneToOneField         Null=True Unique=True
+  procedimento                OneToOneField         Null=True Unique=True
+
+RELACIONAMENTOS:
+  propriedade -> propriedades.Propriedade | Exclusao: PROTECT
+  animal -> animais.Animal | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+  produto -> sanidade.ProdutoSanitario | Exclusao: PROTECT
+  tratamento -> sanidade.TratamentoSanitario | Exclusao: PROTECT
+  aplicacao -> sanidade.AplicacaoSanitaria | Exclusao: PROTECT
+  procedimento -> sanidade.ProcedimentoSanitario | Exclusao: PROTECT
+
+RESTRICOES:
+  san_agenda_realizacao | CheckConstraint
+
+INDICES:
+  sanidade_ag_proprie_d8d17a_idx | ['propriedade', 'situacao', 'data_prevista']
+  sanidade_ag_animal__d830e9_idx | ['animal', 'data_prevista']
+
+======================================================================
+MODELO: pastagens.Forrageira
+TABELA: pastagens_forrageira
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  cliente                     ForeignKey            Null=False Unique=False
+  nome                        CharField             Null=False Unique=False
+  nome_cientifico             CharField             Null=False Unique=False
+  cultivar                    CharField             Null=False Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  cliente -> propriedades.Cliente | Exclusao: PROTECT
+
+RESTRICOES:
+  past_forr_cliente_nome_cult | UniqueConstraint
+
+INDICES:
+  pastagens_f_cliente_3fa1f0_idx | ['cliente', 'ativo']
+
+======================================================================
+MODELO: pastagens.Pasto
+TABELA: pastagens_pasto
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  propriedade                 ForeignKey            Null=False Unique=False
+  nome                        CharField             Null=False Unique=False
+  codigo                      CharField             Null=False Unique=False
+  area_hectares               DecimalField          Null=False Unique=False
+  forrageira                  ForeignKey            Null=True Unique=False
+  capacidade_ua_ha            DecimalField          Null=True Unique=False
+  descanso_previsto_dias      PositiveIntegerField  Null=True Unique=False
+  modo                        CharField             Null=False Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  propriedade -> propriedades.Propriedade | Exclusao: PROTECT
+  forrageira -> pastagens.Forrageira | Exclusao: PROTECT
+
+RESTRICOES:
+  past_nome_propriedade | UniqueConstraint
+  past_area_positiva | CheckConstraint
+  past_capacidade_positiva | CheckConstraint
+  past_descanso_limite | CheckConstraint
+
+INDICES:
+  pastagens_p_proprie_e278e2_idx | ['propriedade', 'ativo']
+
+======================================================================
+MODELO: pastagens.Piquete
+TABELA: pastagens_piquete
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  pasto                       ForeignKey            Null=False Unique=False
+  nome                        CharField             Null=False Unique=False
+  codigo                      CharField             Null=False Unique=False
+  area_hectares               DecimalField          Null=False Unique=False
+  forrageira                  ForeignKey            Null=True Unique=False
+  capacidade_ua_ha            DecimalField          Null=True Unique=False
+  descanso_previsto_dias      PositiveIntegerField  Null=True Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  pasto -> pastagens.Pasto | Exclusao: PROTECT
+  forrageira -> pastagens.Forrageira | Exclusao: PROTECT
+
+RESTRICOES:
+  past_piquete_nome | UniqueConstraint
+  past_piq_area_positiva | CheckConstraint
+  past_piq_cap_positiva | CheckConstraint
+  past_piq_desc_limite | CheckConstraint
+
+INDICES:
+  pastagens_p_pasto_i_19a71c_idx | ['pasto', 'ativo']
+
+======================================================================
+MODELO: pastagens.OcupacaoPastagem
+TABELA: pastagens_ocupacaopastagem
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  pasto                       ForeignKey            Null=False Unique=False
+  piquete                     ForeignKey            Null=True Unique=False
+  lote                        ForeignKey            Null=False Unique=False
+  data_entrada                DateField             Null=False Unique=False
+  data_saida                  DateField             Null=True Unique=False
+  responsavel_saida           ForeignKey            Null=True Unique=False
+
+RELACIONAMENTOS:
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+  pasto -> pastagens.Pasto | Exclusao: PROTECT
+  piquete -> pastagens.Piquete | Exclusao: PROTECT
+  lote -> lotes.Lote | Exclusao: PROTECT
+  responsavel_saida -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+  past_ocup_datas | CheckConstraint
+  past_ocup_responsavel_saida | CheckConstraint
+
+INDICES:
+  pastagens_o_lote_id_582bcc_idx | ['lote', 'data_saida']
+  pastagens_o_pasto_i_203aa6_idx | ['pasto', 'data_saida']
+  pastagens_o_piquete_68d40a_idx | ['piquete', 'data_saida']
+
+======================================================================
+MODELO: pastagens.AvaliacaoPastagem
+TABELA: pastagens_avaliacaopastagem
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  pasto                       ForeignKey            Null=False Unique=False
+  piquete                     ForeignKey            Null=True Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  data_avaliacao              DateField             Null=False Unique=False
+  condicao                    CharField             Null=False Unique=False
+  altura_cm                   DecimalField          Null=True Unique=False
+  massa_seca_kg_ha            DecimalField          Null=True Unique=False
+  descricao                   TextField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  pasto -> pastagens.Pasto | Exclusao: PROTECT
+  piquete -> pastagens.Piquete | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+  past_aval_altura | CheckConstraint
+  past_aval_massa | CheckConstraint
+
+INDICES:
+  pastagens_a_pasto_i_e24ab4_idx | ['pasto', 'data_avaliacao']
+  pastagens_a_piquete_5d4e59_idx | ['piquete', 'data_avaliacao']
+
+======================================================================
+MODELO: pastagens.ManejoPastagem
+TABELA: pastagens_manejopastagem
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+  pasto                       ForeignKey            Null=False Unique=False
+  piquete                     ForeignKey            Null=True Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  data_manejo                 DateField             Null=False Unique=False
+  tipo                        CharField             Null=False Unique=False
+  descricao                   TextField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  pasto -> pastagens.Pasto | Exclusao: PROTECT
+  piquete -> pastagens.Piquete | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+
+INDICES:
+  pastagens_m_pasto_i_fb0d5e_idx | ['pasto', 'data_manejo']
+  pastagens_m_piquete_5b21c2_idx | ['piquete', 'data_manejo']
+
+======================================================================
+MODELO: estoque.Categoria
+TABELA: estoque_categoria
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  nome                        CharField             Null=False Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  cliente                     ForeignKey            Null=False Unique=False
+
+RELACIONAMENTOS:
+  cliente -> propriedades.Cliente | Exclusao: PROTECT
+
+RESTRICOES:
+
+INDICES:
+
+======================================================================
+MODELO: estoque.Unidade
+TABELA: estoque_unidade
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  nome                        CharField             Null=False Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  cliente                     ForeignKey            Null=False Unique=False
+  sigla                       CharField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  cliente -> propriedades.Cliente | Exclusao: PROTECT
+
+RESTRICOES:
+
+INDICES:
+
+======================================================================
+MODELO: estoque.Produto
+TABELA: estoque_produto
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  nome                        CharField             Null=False Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  cliente                     ForeignKey            Null=False Unique=False
+  categoria                   ForeignKey            Null=False Unique=False
+  unidade                     ForeignKey            Null=False Unique=False
+  codigo                      CharField             Null=False Unique=False
+  minimo                      DecimalField          Null=False Unique=False
+  suplemento                  BooleanField          Null=False Unique=False
+
+RELACIONAMENTOS:
+  cliente -> propriedades.Cliente | Exclusao: PROTECT
+  categoria -> estoque.Categoria | Exclusao: PROTECT
+  unidade -> estoque.Unidade | Exclusao: PROTECT
+
+RESTRICOES:
+
+INDICES:
+
+======================================================================
+MODELO: estoque.Almoxarifado
+TABELA: estoque_almoxarifado
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  nome                        CharField             Null=False Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  propriedade                 ForeignKey            Null=False Unique=False
+
+RELACIONAMENTOS:
+  propriedade -> propriedades.Propriedade | Exclusao: PROTECT
+
+RESTRICOES:
+
+INDICES:
+
+======================================================================
+MODELO: estoque.Saldo
+TABELA: estoque_saldo
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  almoxarifado                ForeignKey            Null=False Unique=False
+  produto                     ForeignKey            Null=False Unique=False
+  lote_fabricacao             CharField             Null=False Unique=False
+  validade                    DateField             Null=True Unique=False
+  quantidade                  DecimalField          Null=False Unique=False
+  valor                       DecimalField          Null=False Unique=False
+
+RELACIONAMENTOS:
+  almoxarifado -> estoque.Almoxarifado | Exclusao: PROTECT
+  produto -> estoque.Produto | Exclusao: PROTECT
+
+RESTRICOES:
+  estoque_saldo_nao_negativo | CheckConstraint
+
+INDICES:
+
+======================================================================
+MODELO: estoque.Movimento
+TABELA: estoque_movimento
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  cliente                     ForeignKey            Null=False Unique=False
+  chave                       UUIDField             Null=False Unique=False
+  tipo                        CharField             Null=False Unique=False
+  origem                      ForeignKey            Null=True Unique=False
+  destino                     ForeignKey            Null=True Unique=False
+  quantidade                  DecimalField          Null=False Unique=False
+  valor                       DecimalField          Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  lote                        ForeignKey            Null=True Unique=False
+  animais                     PositiveIntegerField  Null=True Unique=False
+  dias                        PositiveIntegerField  Null=True Unique=False
+  estorno_de                  OneToOneField         Null=True Unique=True
+
+RELACIONAMENTOS:
+  cliente -> propriedades.Cliente | Exclusao: PROTECT
+  origem -> estoque.Saldo | Exclusao: PROTECT
+  destino -> estoque.Saldo | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+  lote -> lotes.Lote | Exclusao: PROTECT
+  estorno_de -> estoque.Movimento | Exclusao: PROTECT
+
+RESTRICOES:
+  estoque_movimento_positivo | CheckConstraint
+
+INDICES:
+
+======================================================================
+MODELO: estoque.VinculoInsumo
+TABELA: estoque_vinculoinsumo
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  movimento                   OneToOneField         Null=False Unique=True
+  produto                     ForeignKey            Null=False Unique=False
+  aplicacao                   ForeignKey            Null=True Unique=False
+  protocolo                   ForeignKey            Null=True Unique=False
+  manejo                      ForeignKey            Null=True Unique=False
+
+RELACIONAMENTOS:
+  movimento -> estoque.Movimento | Exclusao: PROTECT
+  produto -> estoque.Produto | Exclusao: PROTECT
+  aplicacao -> sanidade.AplicacaoSanitaria | Exclusao: PROTECT
+  protocolo -> reproducao.ProtocoloIATF | Exclusao: PROTECT
+  manejo -> pastagens.ManejoPastagem | Exclusao: PROTECT
+
+RESTRICOES:
+  est_vinculo_uma_fonte | CheckConstraint
+
+INDICES:
+
+======================================================================
+MODELO: financeiro.PlanoConta
+TABELA: financeiro_planoconta
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  nome                        CharField             Null=False Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+  cliente                     ForeignKey            Null=False Unique=False
+  codigo                      CharField             Null=False Unique=False
+  natureza                    CharField             Null=False Unique=False
+  pai                         ForeignKey            Null=True Unique=False
+  analitica                   BooleanField          Null=False Unique=False
+
+RELACIONAMENTOS:
+  cliente -> propriedades.Cliente | Exclusao: PROTECT
+  pai -> financeiro.PlanoConta | Exclusao: PROTECT
+
+RESTRICOES:
+  fin_plano_codigo | UniqueConstraint
+
+INDICES:
+
+======================================================================
+MODELO: financeiro.ContaFinanceira
+TABELA: financeiro_contafinanceira
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  nome                        CharField             Null=False Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+  propriedade                 ForeignKey            Null=False Unique=False
+  tipo                        CharField             Null=False Unique=False
+  banco                       CharField             Null=False Unique=False
+  agencia                     CharField             Null=False Unique=False
+  numero                      CharField             Null=False Unique=False
+  saldo_inicial               DecimalField          Null=False Unique=False
+  data_abertura               DateField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  propriedade -> propriedades.Propriedade | Exclusao: PROTECT
+
+RESTRICOES:
+  fin_conta_nome | UniqueConstraint
+
+INDICES:
+
+======================================================================
+MODELO: financeiro.FormaPagamento
+TABELA: financeiro_formapagamento
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  nome                        CharField             Null=False Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+  cliente                     ForeignKey            Null=False Unique=False
+
+RELACIONAMENTOS:
+  cliente -> propriedades.Cliente | Exclusao: PROTECT
+
+RESTRICOES:
+  fin_forma_nome | UniqueConstraint
+
+INDICES:
+
+======================================================================
+MODELO: financeiro.CentroCusto
+TABELA: financeiro_centrocusto
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  nome                        CharField             Null=False Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+  propriedade                 ForeignKey            Null=False Unique=False
+  codigo                      CharField             Null=False Unique=False
+
+RELACIONAMENTOS:
+  propriedade -> propriedades.Propriedade | Exclusao: PROTECT
+
+RESTRICOES:
+  fin_centro_codigo | UniqueConstraint
+
+INDICES:
+
+======================================================================
+MODELO: financeiro.EventoFinanceiro
+TABELA: financeiro_eventofinanceiro
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  cliente                     ForeignKey            Null=False Unique=False
+  propriedade                 ForeignKey            Null=True Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  modelo                      CharField             Null=False Unique=False
+  objeto_id                   PositiveBigIntegerFieldNull=False Unique=False
+  acao                        CharField             Null=False Unique=False
+  anterior                    JSONField             Null=False Unique=False
+  posterior                   JSONField             Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  cliente -> propriedades.Cliente | Exclusao: PROTECT
+  propriedade -> propriedades.Propriedade | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+
+INDICES:
+
+======================================================================
+MODELO: financeiro.TituloFinanceiro
+TABELA: financeiro_titulofinanceiro
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  propriedade                 ForeignKey            Null=False Unique=False
+  natureza                    CharField             Null=False Unique=False
+  descricao                   CharField             Null=False Unique=False
+  contraparte                 CharField             Null=False Unique=False
+  documento                   CharField             Null=False Unique=False
+  plano                       ForeignKey            Null=False Unique=False
+  centro                      ForeignKey            Null=True Unique=False
+  emissao                     DateField             Null=False Unique=False
+  vencimento                  DateField             Null=False Unique=False
+  valor                       DecimalField          Null=False Unique=False
+  chave                       UUIDField             Null=False Unique=True
+  cancelado                   BooleanField          Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  propriedade -> propriedades.Propriedade | Exclusao: PROTECT
+  plano -> financeiro.PlanoConta | Exclusao: PROTECT
+  centro -> financeiro.CentroCusto | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+  fin17_titulo_valor | CheckConstraint
+
+INDICES:
+
+======================================================================
+MODELO: financeiro.LiquidacaoFinanceira
+TABELA: financeiro_liquidacaofinanceira
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  titulo                      ForeignKey            Null=False Unique=False
+  conta                       ForeignKey            Null=False Unique=False
+  forma                       ForeignKey            Null=False Unique=False
+  data                        DateField             Null=False Unique=False
+  valor                       DecimalField          Null=False Unique=False
+  chave                       UUIDField             Null=False Unique=True
+  estorno_de                  OneToOneField         Null=True Unique=True
+  observacoes                 TextField             Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  titulo -> financeiro.TituloFinanceiro | Exclusao: PROTECT
+  conta -> financeiro.ContaFinanceira | Exclusao: PROTECT
+  forma -> financeiro.FormaPagamento | Exclusao: PROTECT
+  estorno_de -> financeiro.LiquidacaoFinanceira | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+  fin17_liquidacao_valor | CheckConstraint
+
+INDICES:
+
+======================================================================
+MODELO: financeiro.IntegracaoComercial
+TABELA: financeiro_integracaocomercial
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  compra                      OneToOneField         Null=True Unique=True
+  venda                       OneToOneField         Null=True Unique=True
+  responsavel                 ForeignKey            Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  compra -> compras_vendas.Compra | Exclusao: PROTECT
+  venda -> compras_vendas.Venda | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+  fin17_integracao_origem | CheckConstraint
+
+INDICES:
+
+======================================================================
+MODELO: financeiro.VinculoTituloComercial
+TABELA: financeiro_vinculotitulocomercial
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  integracao                  ForeignKey            Null=False Unique=False
+  titulo                      OneToOneField         Null=False Unique=True
+  parcela                     OneToOneField         Null=True Unique=True
+  numero                      PositiveIntegerField  Null=False Unique=False
+
+RELACIONAMENTOS:
+  integracao -> financeiro.IntegracaoComercial | Exclusao: PROTECT
+  titulo -> financeiro.TituloFinanceiro | Exclusao: PROTECT
+  parcela -> compras_vendas.ParcelaComercial | Exclusao: PROTECT
+
+RESTRICOES:
+  fin17_origem_numero | UniqueConstraint
+  fin17_origem_numero_positivo | CheckConstraint
+
+INDICES:
+
+======================================================================
+MODELO: financeiro.RateioCentroCusto
+TABELA: financeiro_rateiocentrocusto
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  titulo                      ForeignKey            Null=False Unique=False
+  centro                      ForeignKey            Null=False Unique=False
+  valor                       DecimalField          Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  titulo -> financeiro.TituloFinanceiro | Exclusao: PROTECT
+  centro -> financeiro.CentroCusto | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+  fin17_rateio_centro | UniqueConstraint
+  fin17_rateio_valor | CheckConstraint
+
+INDICES:
+
+======================================================================
+MODELO: financeiro.TransferenciaFinanceira
+TABELA: financeiro_transferenciafinanceira
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  origem                      ForeignKey            Null=False Unique=False
+  destino                     ForeignKey            Null=False Unique=False
+  valor                       DecimalField          Null=False Unique=False
+  data                        DateField             Null=False Unique=False
+  chave                       UUIDField             Null=False Unique=True
+  estorno_de                  OneToOneField         Null=True Unique=True
+  responsavel                 ForeignKey            Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  origem -> financeiro.ContaFinanceira | Exclusao: PROTECT
+  destino -> financeiro.ContaFinanceira | Exclusao: PROTECT
+  estorno_de -> financeiro.TransferenciaFinanceira | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+  fin17_transf_valor | CheckConstraint
+  fin17_transf_contas | CheckConstraint
+
+INDICES:
+
+======================================================================
+MODELO: compras_vendas.PessoaComercial
+TABELA: compras_vendas_pessoacomercial
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  cliente                     ForeignKey            Null=False Unique=False
+  nome                        CharField             Null=False Unique=False
+  nome_fantasia               CharField             Null=False Unique=False
+  tipo                        CharField             Null=False Unique=False
+  documento                   CharField             Null=True Unique=False
+  inscricao_estadual          CharField             Null=False Unique=False
+  fornecedor                  BooleanField          Null=False Unique=False
+  comprador                   BooleanField          Null=False Unique=False
+  telefone                    CharField             Null=False Unique=False
+  email                       CharField             Null=False Unique=False
+  cep                         CharField             Null=False Unique=False
+  logradouro                  CharField             Null=False Unique=False
+  numero                      CharField             Null=False Unique=False
+  complemento                 CharField             Null=False Unique=False
+  bairro                      CharField             Null=False Unique=False
+  municipio                   CharField             Null=False Unique=False
+  estado                      CharField             Null=False Unique=False
+  ativo                       BooleanField          Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+  atualizado_em               DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  cliente -> propriedades.Cliente | Exclusao: PROTECT
+
+RESTRICOES:
+  cv_pessoa_documento_unico | UniqueConstraint
+  cv_pessoa_tem_papel | CheckConstraint
+
+INDICES:
+  cv_pessoa_cliente_ativo | ['cliente', 'ativo']
+
+======================================================================
+MODELO: compras_vendas.Compra
+TABELA: compras_vendas_compra
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  propriedade                 ForeignKey            Null=False Unique=False
+  fornecedor                  ForeignKey            Null=False Unique=False
+  data                        DateField             Null=False Unique=False
+  documento                   CharField             Null=False Unique=False
+  gta                         CharField             Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  situacao                    CharField             Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  propriedade -> propriedades.Propriedade | Exclusao: PROTECT
+  fornecedor -> compras_vendas.PessoaComercial | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+
+INDICES:
+
+======================================================================
+MODELO: compras_vendas.ItemCompraAnimal
+TABELA: compras_vendas_itemcompraanimal
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  compra                      ForeignKey            Null=False Unique=False
+  identificacao               CharField             Null=False Unique=False
+  sexo                        CharField             Null=False Unique=False
+  raca                        CharField             Null=False Unique=False
+  data_nascimento             DateField             Null=True Unique=False
+  lote                        ForeignKey            Null=True Unique=False
+  peso_kg                     DecimalField          Null=True Unique=False
+  valor                       DecimalField          Null=False Unique=False
+  animal                      OneToOneField         Null=True Unique=True
+  reversao                    OneToOneField         Null=True Unique=True
+  pesagem_comercial           OneToOneField         Null=True Unique=True
+  rateio_despesas             DecimalField          Null=True Unique=False
+
+RELACIONAMENTOS:
+  compra -> compras_vendas.Compra | Exclusao: PROTECT
+  lote -> lotes.Lote | Exclusao: PROTECT
+  animal -> animais.Animal | Exclusao: PROTECT
+  reversao -> animais.MovimentacaoAnimal | Exclusao: PROTECT
+  pesagem_comercial -> pesagens.Pesagem | Exclusao: PROTECT
+
+RESTRICOES:
+  cv_compra_identificacao_unica | UniqueConstraint
+  cv_animal_valor_positivo | CheckConstraint
+
+INDICES:
+
+======================================================================
+MODELO: compras_vendas.ItemCompraInsumo
+TABELA: compras_vendas_itemcomprainsumo
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  compra                      ForeignKey            Null=False Unique=False
+  produto                     ForeignKey            Null=False Unique=False
+  almoxarifado                ForeignKey            Null=False Unique=False
+  lote_fabricacao             CharField             Null=False Unique=False
+  validade                    DateField             Null=True Unique=False
+  quantidade                  DecimalField          Null=False Unique=False
+  custo_unitario              DecimalField          Null=False Unique=False
+  movimento                   OneToOneField         Null=True Unique=True
+  estorno                     OneToOneField         Null=True Unique=True
+  rateio_despesas             DecimalField          Null=True Unique=False
+
+RELACIONAMENTOS:
+  compra -> compras_vendas.Compra | Exclusao: PROTECT
+  produto -> estoque.Produto | Exclusao: PROTECT
+  almoxarifado -> estoque.Almoxarifado | Exclusao: PROTECT
+  movimento -> estoque.Movimento | Exclusao: PROTECT
+  estorno -> estoque.Movimento | Exclusao: PROTECT
+
+RESTRICOES:
+  cv_insumo_quantidade_custo | CheckConstraint
+
+INDICES:
+
+======================================================================
+MODELO: compras_vendas.DespesaComercial
+TABELA: compras_vendas_despesacomercial
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  compra                      ForeignKey            Null=False Unique=False
+  tipo                        CharField             Null=False Unique=False
+  descricao                   CharField             Null=False Unique=False
+  valor                       DecimalField          Null=False Unique=False
+
+RELACIONAMENTOS:
+  compra -> compras_vendas.Compra | Exclusao: PROTECT
+
+RESTRICOES:
+  cv_despesa_positiva | CheckConstraint
+
+INDICES:
+
+======================================================================
+MODELO: compras_vendas.EventoComercial
+TABELA: compras_vendas_eventocomercial
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  compra                      ForeignKey            Null=False Unique=False
+  acao                        CharField             Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  motivo                      TextField             Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  compra -> compras_vendas.Compra | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+
+INDICES:
+
+======================================================================
+MODELO: compras_vendas.Venda
+TABELA: compras_vendas_venda
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  propriedade                 ForeignKey            Null=False Unique=False
+  comprador                   ForeignKey            Null=False Unique=False
+  data                        DateField             Null=False Unique=False
+  documento                   CharField             Null=False Unique=False
+  gta                         CharField             Null=False Unique=False
+  observacoes                 TextField             Null=False Unique=False
+  situacao                    CharField             Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  propriedade -> propriedades.Propriedade | Exclusao: PROTECT
+  comprador -> compras_vendas.PessoaComercial | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+
+INDICES:
+
+======================================================================
+MODELO: compras_vendas.ItemVendaAnimal
+TABELA: compras_vendas_itemvendaanimal
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  venda                       ForeignKey            Null=False Unique=False
+  animal                      ForeignKey            Null=False Unique=False
+  identificacao               CharField             Null=False Unique=False
+  modalidade                  CharField             Null=False Unique=False
+  peso_kg                     DecimalField          Null=True Unique=False
+  rendimento                  DecimalField          Null=True Unique=False
+  carcaca_kg                  DecimalField          Null=True Unique=False
+  preco                       DecimalField          Null=False Unique=False
+  baixa                       OneToOneField         Null=True Unique=True
+  reversao                    OneToOneField         Null=True Unique=True
+  pesagem_comercial           OneToOneField         Null=True Unique=True
+
+RELACIONAMENTOS:
+  venda -> compras_vendas.Venda | Exclusao: PROTECT
+  animal -> animais.Animal | Exclusao: PROTECT
+  baixa -> animais.MovimentacaoAnimal | Exclusao: PROTECT
+  reversao -> animais.MovimentacaoAnimal | Exclusao: PROTECT
+  pesagem_comercial -> pesagens.Pesagem | Exclusao: PROTECT
+
+RESTRICOES:
+  cv_venda_animal_unico | UniqueConstraint
+  cv_venda_animal_preco | CheckConstraint
+
+INDICES:
+
+======================================================================
+MODELO: compras_vendas.ItemVendaInsumo
+TABELA: compras_vendas_itemvendainsumo
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  venda                       ForeignKey            Null=False Unique=False
+  produto                     ForeignKey            Null=False Unique=False
+  almoxarifado                ForeignKey            Null=False Unique=False
+  lote_fabricacao             CharField             Null=False Unique=False
+  quantidade                  DecimalField          Null=False Unique=False
+  preco                       DecimalField          Null=False Unique=False
+  movimento                   OneToOneField         Null=True Unique=True
+  estorno                     OneToOneField         Null=True Unique=True
+
+RELACIONAMENTOS:
+  venda -> compras_vendas.Venda | Exclusao: PROTECT
+  produto -> estoque.Produto | Exclusao: PROTECT
+  almoxarifado -> estoque.Almoxarifado | Exclusao: PROTECT
+  movimento -> estoque.Movimento | Exclusao: PROTECT
+  estorno -> estoque.Movimento | Exclusao: PROTECT
+
+RESTRICOES:
+  cv_venda_insumo_positivo | CheckConstraint
+
+INDICES:
+
+======================================================================
+MODELO: compras_vendas.DespesaVenda
+TABELA: compras_vendas_despesavenda
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  venda                       ForeignKey            Null=False Unique=False
+  tipo                        CharField             Null=False Unique=False
+  descricao                   CharField             Null=False Unique=False
+  valor                       DecimalField          Null=False Unique=False
+
+RELACIONAMENTOS:
+  venda -> compras_vendas.Venda | Exclusao: PROTECT
+
+RESTRICOES:
+  cv_venda_despesa_positiva | CheckConstraint
+
+INDICES:
+
+======================================================================
+MODELO: compras_vendas.EventoVenda
+TABELA: compras_vendas_eventovenda
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  venda                       ForeignKey            Null=False Unique=False
+  acao                        CharField             Null=False Unique=False
+  motivo                      TextField             Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  venda -> compras_vendas.Venda | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+
+INDICES:
+
+======================================================================
+MODELO: compras_vendas.ParcelaComercial
+TABELA: compras_vendas_parcelacomercial
+
+CAMPOS:
+  id                          BigAutoField          Null=False Unique=True
+  compra                      ForeignKey            Null=True Unique=False
+  venda                       ForeignKey            Null=True Unique=False
+  numero                      PositiveIntegerField  Null=False Unique=False
+  vencimento                  DateField             Null=False Unique=False
+  valor                       DecimalField          Null=False Unique=False
+  forma                       CharField             Null=False Unique=False
+  situacao                    CharField             Null=False Unique=False
+  observacoes                 CharField             Null=False Unique=False
+  responsavel                 ForeignKey            Null=False Unique=False
+  criado_em                   DateTimeField         Null=False Unique=False
+
+RELACIONAMENTOS:
+  compra -> compras_vendas.Compra | Exclusao: PROTECT
+  venda -> compras_vendas.Venda | Exclusao: PROTECT
+  responsavel -> usuarios.Usuario | Exclusao: PROTECT
+
+RESTRICOES:
+  cv4_parcela_origem_exclusiva | CheckConstraint
+  cv4_parcela_valor_numero | CheckConstraint
+  cv4_parcela_compra_numero | UniqueConstraint
+  cv4_parcela_venda_numero | UniqueConstraint
+
+INDICES:
+
+======================================================================
+RESUMO DA AUDITORIA
+======================================================================
+Modelos: 60
+Campos: 602
+Relacionamentos: 166
+Restricoes Meta: 62
+Erros de tabela: 0
+
+AUDITORIA ESTRUTURAL CONCLUIDA.
