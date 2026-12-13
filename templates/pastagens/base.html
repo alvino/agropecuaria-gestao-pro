@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}{{ titulo }} | AgroPecuária Gestão Pro{% endblock %}
-{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pastagens.css' %}">{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pastagens.css' %}"><link rel="stylesheet" href="{% static 'css/modulos_operacionais.css' %}">{% endblock %}
 {% block content %}
-<div class="container-fluid py-3 modulo-pastagens">
-  <nav aria-label="Localização"><ol class="breadcrumb small"><li class="breadcrumb-item">Gerenciamento</li><li class="breadcrumb-item active">Gestão de Pastagens</li></ol></nav>
-  <header class="pagina-cabecalho mb-3"><h1 class="h3 pagina-titulo"><i class="bi bi-tree me-2" aria-hidden="true"></i>{{ titulo }}</h1><p class="text-secondary mb-0">Gestão de áreas, ocupações e manejo do rebanho.</p></header>
-  <nav class="past-nav d-flex flex-wrap gap-2 mb-4" aria-label="Gestão de Pastagens">{% for nome,url in links_pastagens %}<a class="btn btn-sm {% if request.path == url %}btn-success{% else %}btn-outline-success{% endif %}" href="{{ url }}" {% if request.path == url %}aria-current="page"{% endif %}>{{ nome }}</a>{% endfor %}</nav>
+<div class="pagina-modulo modulo-pastagens agro-operacional">
+  <nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li><li class="breadcrumb-item active" aria-current="page">Gestão de Pastagens</li></ol></nav>
+  <header class="pagina-cabecalho"><div><h1 class="pagina-titulo"><i class="bi bi-tree me-2" aria-hidden="true"></i>{{ titulo }}</h1><p class="pagina-descricao">Gestão de áreas, ocupações e manejo do rebanho.</p></div></header>
+  {% include 'includes/contexto_operacional_visual.html' %}{% if request.resolver_match.url_name == 'painel' %}<h2 class="h5 fw-semibold mb-3"><i class="bi bi-lightning-charge me-1" aria-hidden="true"></i> Acesso rápido</h2><nav class="agro-atalhos mb-4" aria-label="Gestão de Pastagens">{% for nome,url in links_pastagens %}<a class="dashboard-atalho" href="{{ url }}" {% if request.path == url %}aria-current="page"{% endif %}><span class="dashboard-atalho-icone"><i class="bi bi-arrow-right-circle" aria-hidden="true"></i></span><span class="flex-grow-1 fw-semibold">{{ nome }}</span><i class="bi bi-chevron-right text-muted" aria-hidden="true"></i></a>{% endfor %}</nav>{% else %}<nav class="past-nav d-flex flex-wrap gap-2 mb-4" aria-label="Gestão de Pastagens">{% for nome,url in links_pastagens %}<a class="btn btn-sm {% if request.path == url %}btn-success{% else %}btn-outline-success{% endif %}" href="{{ url }}" {% if request.path == url %}aria-current="page"{% endif %}>{{ nome }}</a>{% endfor %}</nav>{% endif %}
   {% block pastagens_content %}{% endblock %}
 </div>
 {% endblock %}
