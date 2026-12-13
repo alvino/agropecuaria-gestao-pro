@@ -1,0 +1,17 @@
+/* Padrão visual dos módulos Animais, Lotes e Dashboard. */
+.agro-operacional .agro-contexto {display:flex;align-items:center;gap:12px;padding:14px 16px;background:#edf5ef;border:1px solid #dce8df;border-radius:8px;color:#315440}
+.agro-contexto > i {font-size:1.35rem;color:#198754}
+.agro-atalhos {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.agro-atalhos .dashboard-atalho {min-width:0;overflow-wrap:anywhere}
+.agro-atalhos .dashboard-atalho[aria-current="page"],.agro-atalhos .dashboard-atalho.active {border-color:#198754;background:#f1f8f3}
+.agro-operacional .agro-filtros .card-header {padding:16px 20px;color:#315440;font-size:.95rem;font-weight:600;background:#fff}
+.agro-operacional .agro-filtros .card-header i {color:#198754}
+.agro-operacional .agro-filtros .card-body {padding:20px}
+.agro-operacional .form-control,.agro-operacional .form-select {min-height:42px;border-color:#dce4df;border-radius:7px;font-size:.9rem}
+.agro-operacional .form-label,.modulo-comercial form label:not(.form-check-label) {font-size:.85rem;font-weight:600;color:#405448;margin-bottom:7px}
+.agro-operacional .agro-indicador {border:1px solid #e1e8e3;border-radius:10px}
+.agro-indicador-label {color:#52675a;font-size:.85rem;font-weight:600;overflow-wrap:anywhere}
+.agro-indicador-valor {font-size:1.9rem;font-weight:700;color:#294d37;line-height:1.4;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.agro-indicador-icone {display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:8px;flex-shrink:0;background:#edf3ef;color:#315440}
+.agro-operacional .table thead th {background:#f3f7f4;color:#405448;font-weight:600}
+@media(max-width:767px){.agro-operacional .agro-filtros .card-body{padding:14px}.agro-indicador-valor{font-size:1.5rem}.agro-indicador .card-body{padding:12px}.agro-atalhos{grid-template-columns:1fr}}
