@@ -72,6 +72,28 @@
     width: 100%;
 }
 
+.dashboard-sanidade-grupos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.75rem;
+}
+
+.dashboard-sanidade-metricas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+}
+
+.dashboard-sanidade-metricas dt {
+    font-weight: 500;
+}
+
+.dashboard-sanidade-metricas dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 700;
+}
+
 @media (max-width: 768px) {
 
     .dashboard-card .card-body {

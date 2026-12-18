@@ -382,8 +382,22 @@
     {% include "dashboard/includes/resumo_lotes.html" %}
 
     {% include "dashboard/includes/resumo_iatf.html" %}
-    {% include "dashboard/includes/resumo_pastagens.html" with resumo_pastagens=resumo_pastagens only %}
-{% include "dashboard/includes/resumo_sanidade.html" with resumo_sanidade=indicadores.resumo_sanidade only %}
+
+    {% if resumo_pastagens or indicadores.resumo_sanidade %}
+        <div class="row g-3 mb-4">
+            {% if resumo_pastagens %}
+                <div class="col-12{% if indicadores.resumo_sanidade %} col-xl-6{% endif %}">
+                    {% include "dashboard/includes/resumo_pastagens.html" with resumo_pastagens=resumo_pastagens na_grade=True only %}
+                </div>
+            {% endif %}
+            {% if indicadores.resumo_sanidade %}
+                <div class="col-12 col-xl-6">
+                    {% include "dashboard/includes/sanidade_dashboard.html" with resumo=indicadores.resumo_sanidade only %}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
     <!-- ==========================================
          ALERTA DE ÁREA INDISPONÍVEL
          ========================================== -->
