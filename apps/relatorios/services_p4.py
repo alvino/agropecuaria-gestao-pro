@@ -19,11 +19,17 @@ def agrodefesa(ctx, f):
         if not props.exists(): raise PermissionDenied('Propriedade não autorizada ou fora de Goiás.')
     a,b=f['inicio'],f['fim']; hoje=timezone.localdate()
     if not a or not b or a>b or b>hoje or (b-a).days>366: raise ValidationError('Período inválido.')
-    ps=list(props.order_by('nome','pk')); cont=Counter(); linhas=[]; eventos=[]; ec=Counter()
-    for x in Animal.objects.filter(propriedade__in=props,situacao='ativo').select_related('propriedade').order_by('propriedade_id','identificacao','pk'):
+    ps=list(props.order_by('nome','pk')); cont=Counter(); eventos=[]; ec=Counter()
+    meses_menores_de_um_ano = range(12)
+    contagem_mensal = Counter()
+    animais = Animal.objects.filter(propriedade__in=props, situacao='ativo').only(
+        'propriedade_id', 'data_nascimento', 'sexo',
+    ).order_by()
+    for x in animais.iterator():
         idade=x.calcular_idade_meses(hoje); fx=faixa(idade); sexo=x.sexo if x.sexo in ('M','F') else '?'
         cont[x.propriedade_id,fx,sexo]+=1
-        linhas.append((x.propriedade.nome,x.identificacao,sexo,x.data_nascimento,idade,fx))
+        if idade in meses_menores_de_um_ano and sexo != '?':
+            contagem_mensal[idade, sexo] += 1
     resumo=[]
     for p in ps:
         for fx in FAIXAS:
@@ -34,4 +40,36 @@ def agrodefesa(ctx, f):
     for x in qs:
         ec[x.tipo]+=1
         eventos.append((x.data,x.pk,x.get_tipo_display(),x.animal.identificacao,x.propriedade_origem.nome if x.propriedade_origem else '',x.propriedade_destino.nome if x.propriedade_destino else ''))
-    return dict(indicadores=[('Bovinos ativos',len(linhas)),('Idade desconhecida',sum(v for (p,fx,s),v in cont.items() if fx==FAIXAS[4])),('Sexo inválido',sum(v for (p,fx,s),v in cont.items() if s=='?')),('Eventos visíveis no período',len(eventos))],secoes=[dict(titulo='Estratificação atual por propriedade',colunas=['Propriedade','Faixa (meses completos)','Machos','Fêmeas','Sexo inválido','Total'],linhas=resumo),dict(titulo='Relação atual de bovinos ativos',colunas=['Propriedade','Identificação','Sexo','Nascimento','Meses','Faixa'],linhas=linhas),dict(titulo='Eventos registrados no período (escopo integral)',colunas=['Data','ID','Tipo','Animal','Origem','Destino'],linhas=eventos),dict(titulo='Contagem de eventos por tipo (não é saldo)',colunas=['Tipo','Quantidade'],linhas=sorted(ec.items()))])
+    return dict(
+        indicadores=[
+            ('Bovinos ativos', sum(cont.values())),
+            ('Idade desconhecida', sum(v for (p, fx, s), v in cont.items() if fx == FAIXAS[4])),
+            ('Sexo inválido', sum(v for (p, fx, s), v in cont.items() if s == '?')),
+            ('Eventos visíveis no período', len(eventos)),
+        ],
+        secoes=[
+            dict(
+                titulo='Estratificação atual por propriedade',
+                colunas=['Propriedade', 'Faixa (meses completos)', 'Machos', 'Fêmeas', 'Sexo inválido', 'Total'],
+                linhas=resumo,
+            ),
+            dict(
+                titulo='Bovinos menores de 1 ano por mês de idade',
+                colunas=['Idade em meses completos', 'Machos', 'Fêmeas'],
+                linhas=[
+                    (mes, contagem_mensal[mes, 'M'], contagem_mensal[mes, 'F'])
+                    for mes in meses_menores_de_um_ano
+                ],
+            ),
+            dict(
+                titulo='Eventos registrados no período (escopo integral)',
+                colunas=['Data', 'ID', 'Tipo', 'Animal', 'Origem', 'Destino'],
+                linhas=eventos,
+            ),
+            dict(
+                titulo='Contagem de eventos por tipo (não é saldo)',
+                colunas=['Tipo', 'Quantidade'],
+                linhas=sorted(ec.items()),
+            ),
+        ],
+    )
