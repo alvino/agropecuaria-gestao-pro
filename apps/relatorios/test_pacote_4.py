@@ -2,6 +2,7 @@ from datetime import timedelta
 from decimal import Decimal
 from io import BytesIO
 from types import SimpleNamespace
+from unittest.mock import patch
 from uuid import uuid4
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
@@ -28,6 +29,13 @@ class FormatosP4Tests(SimpleTestCase):
         self.assertEqual(reverse('relatorios:agrodefesa'),'/relatorios/agrodefesa/'); self.assertEqual(reverse('relatorios:exportar',args=['inventario','csv']),'/relatorios/exportar/inventario/csv/')
 
 class AgrodefesaP4Tests(TestCase):
+    titulos_secoes = [
+        'Estratificação atual por propriedade',
+        'Bovinos menores de 1 ano por mês de idade',
+        'Eventos registrados no período (escopo integral)',
+        'Contagem de eventos por tipo (não é saldo)',
+    ]
+
     def setUp(self):
         k='rel18p4_'+uuid4().hex; self.u=get_user_model().objects.create_user(username=k,email=k+'@example.com',password='teste')
         self.c=Cliente.objects.create(nome='Rel P4'); self.p=Propriedade.objects.create(cliente=self.c,nome='Fazenda',municipio='Goiania',estado='GO'); self.m=MembroCliente.objects.create(cliente=self.c,usuario=self.u,papel=MembroCliente.Papel.ADMINISTRADOR,tipo_acesso=MembroCliente.TipoAcesso.TOTAL)
@@ -37,13 +45,81 @@ class AgrodefesaP4Tests(TestCase):
         r=RequestFactory().get('/relatorios/exportar/',params or {}); r.user=self.u; r.contexto_ativo=SimpleNamespace(cliente=self.c,propriedade=self.p); return exportar(r,tipo,formato)
     def test_saldo_atual(self):
         self.animal('001'); self.animal('002',situacao='vendido'); d=s.agrodefesa(self.ctx,self.f); self.assertEqual(dict(d['indicadores'])['Bovinos ativos'],1); self.assertEqual(dict(d['indicadores'])['Idade desconhecida'],1); self.assertEqual(sum(x[-1] for x in d['secoes'][0]['linhas']),1)
+
+    def test_contagem_mensal_de_bovinos_menores_de_um_ano(self):
+        outra = Propriedade.objects.create(
+            cliente=self.c, nome='Outra fazenda', municipio='Goiania', estado='GO',
+        )
+        self.animal('macho-0', sexo='M', data_nascimento=self.h)
+        self.animal('femea-0', data_nascimento=self.h, propriedade=outra)
+        self.animal('femea-11', data_nascimento=self.h - timedelta(days=350))
+        self.animal('macho-12', sexo='M', data_nascimento=self.h - timedelta(days=370))
+        self.animal('sem-nascimento', sexo='M')
+        self.animal('vendido', sexo='M', data_nascimento=self.h, situacao='vendido')
+
+        ctx = dict(self.ctx, propriedade_id=None)
+        esperado = [(0, 1, 1), *((mes, 0, 0) for mes in range(1, 11)), (11, 0, 1)]
+        dados = s.agrodefesa(ctx, self.f)
+        self.assertEqual(dados['secoes'][1]['linhas'], esperado)
+
+        dados_filtrados = s.agrodefesa(ctx, dict(self.f, propriedade=self.p))
+        esperado[0] = (0, 1, 0)
+        self.assertEqual(dados_filtrados['secoes'][1]['linhas'], esperado)
+
     def test_eventos(self):
         a=self.animal('003'); MovimentacaoAnimal.objects.create(animal=a,tipo='nascimento',data=self.h,propriedade_destino=self.p,responsavel=self.u); self.assertEqual(len(s.agrodefesa(self.ctx,self.f)['secoes'][2]['linhas']),1)
     def test_escopo(self):
         c=Cliente.objects.create(nome='Outro'); p=Propriedade.objects.create(cliente=c,nome='Outra',municipio='Goiania',estado='GO'); self.animal('OUTRO',propriedade=p)
-        self.assertFalse(s.agrodefesa(self.ctx,self.f)['secoes'][1]['linhas']); self.assertEqual(self.request('agrodefesa','csv',dict(self.f,propriedade=p.pk)).status_code,400)
-    def test_exportacao(self):
-        self.animal('00123'); r=self.request('agrodefesa','csv'); self.assertEqual(r.status_code,200); self.assertIn(b'00123',r.content); self.assertIn('no-store',r['Cache-Control'])
+        dados = s.agrodefesa(self.ctx, self.f)
+        self.assertEqual(dict(dados['indicadores'])['Bovinos ativos'], 0)
+        self.assertEqual(self.request('agrodefesa', 'csv', dict(self.f, propriedade=p.pk)).status_code, 400)
+
+    def test_tela_sem_relacao_individual(self):
+        self.client.force_login(self.u)
+        sessao = self.client.session
+        sessao['cliente_ativo_id'] = self.c.pk
+        sessao.save()
+
+        resposta = self.client.get(reverse('relatorios:agrodefesa'))
+        self.assertNotContains(resposta, 'Relação atual de bovinos ativos')
+        self.assertEqual(
+            [secao['titulo'] for secao in resposta.context['secoes']],
+            self.titulos_secoes,
+        )
+
+    def test_exportacao_csv(self):
+        self.animal('00123', data_nascimento=self.h)
+        resposta = self.request('agrodefesa', 'csv')
+        self.assertEqual(resposta.status_code, 200)
+        self.assertIn('no-store', resposta['Cache-Control'])
+        csv = resposta.content.decode('utf-8-sig')
+        self.assertNotIn('Relação atual de bovinos ativos', csv)
+        self.assertNotIn('00123', csv)
+        titulos = [linha for linha in csv.splitlines() if linha in self.titulos_secoes]
+        self.assertEqual(titulos, self.titulos_secoes)
+        self.assertIn('Idade em meses completos;Machos;Fêmeas\r\n0;0;1\r\n', csv)
+        self.assertIn('\r\n11;0;0\r\n', csv)
+
+    def test_exportacao_xlsx(self):
+        from openpyxl import load_workbook
+
+        self.animal('00123', data_nascimento=self.h)
+        resposta = self.request('agrodefesa', 'xlsx')
+        self.assertEqual(resposta.status_code, 200)
+        planilha = load_workbook(BytesIO(resposta.content))
+        secoes = planilha.worksheets[2:]
+        self.assertEqual([aba['A1'].value for aba in secoes], self.titulos_secoes)
+        self.assertEqual(tuple(celula.value for celula in secoes[1][3]), (0, 0, 1))
+
+    def test_exportacao_pdf(self):
+        with patch.object(e, 'pdf_bytes', wraps=e.pdf_bytes) as renderizar_pdf:
+            resposta = self.request('agrodefesa', 'pdf')
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertTrue(resposta.content.startswith(b'%PDF-'))
+        blocos = renderizar_pdf.call_args.args[0]
+        self.assertEqual([titulo for titulo, _, _ in blocos[2:]], self.titulos_secoes)
+
     def test_permissao_financeira(self):
         MembroCliente.objects.filter(pk=self.m.pk).update(papel=MembroCliente.Papel.CONSULTA)
         with self.assertRaises(PermissionDenied): self.request('financeiro','csv')
