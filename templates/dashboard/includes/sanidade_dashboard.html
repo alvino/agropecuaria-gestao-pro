@@ -1,0 +1,49 @@
+<section class="card dashboard-card" id="resumoSanidadeDashboard" aria-labelledby="tituloResumoSanidade">
+    <div class="card-header bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <span class="dashboard-indicador-icone">
+                <i class="bi bi-shield-plus" aria-hidden="true"></i>
+            </span>
+            <div>
+                <h2 class="h6 fw-semibold mb-0" id="tituloResumoSanidade">Resumo de Sanidade Animal</h2>
+                <p class="small text-body-secondary mb-0">
+                    Referência: {{ resumo.data_referencia|date:"d/m/Y" }}
+                </p>
+            </div>
+        </div>
+        <a class="btn btn-outline-success btn-sm" href="{% url 'sanidade:painel' %}">
+            Abrir painel sanitário
+        </a>
+    </div>
+
+    <div class="card-body dashboard-sanidade-grupos">
+        <div class="border rounded bg-body-tertiary p-3">
+            <h3 class="h6 mb-2">Acompanhamento</h3>
+            <dl class="dashboard-sanidade-metricas small mb-0">
+                <dt{% if resumo.agendamentos_atrasados %} class="text-danger-emphasis"{% endif %}>
+                    Agendamentos atrasados
+                </dt>
+                <dd{% if resumo.agendamentos_atrasados %} class="text-danger-emphasis"{% endif %}>
+                    {{ resumo.agendamentos_atrasados }}
+                </dd>
+                <dt>Ocorrências abertas</dt>
+                <dd>{{ resumo.ocorrencias_abertas }}</dd>
+                <dt>Tratamentos em andamento</dt>
+                <dd>{{ resumo.tratamentos_em_andamento }}</dd>
+            </dl>
+        </div>
+        <div class="border rounded bg-body-tertiary p-3">
+            <h3 class="h6 mb-2">Aplicações sanitárias</h3>
+            <dl class="dashboard-sanidade-metricas small mb-0">
+                <dt>Total de aplicações</dt>
+                <dd>{{ resumo.total_aplicacoes }}</dd>
+                <dt>Vacinação</dt>
+                <dd>{{ resumo.vacinacoes }}</dd>
+                <dt>Controle de parasitas</dt>
+                <dd>{{ resumo.parasitas }}</dd>
+                <dt>Medicamentos</dt>
+                <dd>{{ resumo.medicamentos }}</dd>
+            </dl>
+        </div>
+    </div>
+</section>
