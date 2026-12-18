@@ -283,6 +283,17 @@ FIN17_P4 = frozenset({'financeiro.view_transferenciafinanceira','financeiro.add_
 PERMISSOES_GERENTE |= FIN17_P4
 PERMISSOES_ADMINISTRADOR |= FIN17_P4
 
+# Chuvas
+CHUVAS_CONSULTA = frozenset({"chuvas.view_medicaochuva"})
+CHUVAS_OPERACAO = CHUVAS_CONSULTA | {
+    "chuvas.add_medicaochuva",
+    "chuvas.change_medicaochuva",
+}
+PERMISSOES_CONSULTA |= CHUVAS_CONSULTA
+PERMISSOES_OPERADOR |= CHUVAS_OPERACAO
+PERMISSOES_GERENTE |= CHUVAS_OPERACAO
+PERMISSOES_ADMINISTRADOR |= CHUVAS_OPERACAO
+
 PERMISSOES_POR_PAPEL = {
 
     Papel.ADMINISTRADOR:

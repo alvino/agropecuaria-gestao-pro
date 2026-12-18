@@ -164,6 +164,15 @@ MENU_PRINCIPAL = [
     },
 
     {
+        "titulo": "Chuvas",
+        "icone": "bi-cloud-rain",
+        "url": "chuvas:lista",
+        "namespace": "chuvas",
+        "permissao": "chuvas.view_medicaochuva",
+        "atalho": True,
+    },
+
+    {
         "titulo": "Pesagens",
         "icone": "bi-speedometer",
         "id": "menuPesagens",

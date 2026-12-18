@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ titulo|default:"Chuvas" }}{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modulos_operacionais.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="pagina-modulo agro-operacional">
+    <nav aria-label="Caminho de navegação">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            {% if titulo %}
+                <li class="breadcrumb-item"><a href="{% url 'chuvas:lista' %}">Chuvas</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ titulo }}</li>
+            {% else %}
+                <li class="breadcrumb-item active" aria-current="page">Chuvas</li>
+            {% endif %}
+        </ol>
+    </nav>
+
+    <div class="pagina-cabecalho">
+        <div>
+            <h1 class="pagina-titulo">
+                <i class="bi bi-cloud-rain" aria-hidden="true"></i>
+                {{ titulo|default:"Chuvas" }}
+            </h1>
+            <p class="pagina-descricao">Medições do pluviômetro por propriedade.</p>
+        </div>
+        <div class="pagina-acoes">{% block acoes_chuvas %}{% endblock %}</div>
+    </div>
+
+    {% if contexto_ativo.propriedade %}
+        {% include "includes/contexto_operacional_visual.html" %}
+    {% endif %}
+
+    {% block conteudo_chuvas %}{% endblock %}
+</div>
+{% endblock %}
