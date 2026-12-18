@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "apps.reproducao.apps.ReproducaoConfig",
     "apps.sanidade.apps.SanidadeConfig",
     "apps.pastagens.apps.PastagensConfig",
+    "apps.chuvas.apps.ChuvasConfig",
     "apps.estoque.apps.EstoqueConfig",
     "apps.financeiro.apps.FinanceiroConfig",
     "apps.compras_vendas.apps.ComprasVendasConfig",

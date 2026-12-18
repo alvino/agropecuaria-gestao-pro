@@ -1,0 +1,37 @@
+{% extends "chuvas/base.html" %}
+
+{% block acoes_chuvas %}
+    <a class="btn btn-outline-secondary" href="{% url 'chuvas:lista' %}">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+    </a>
+{% endblock %}
+
+{% block conteudo_chuvas %}
+<section class="card">
+    <h2 class="card-header h6 mb-0">
+        <i class="bi bi-droplet" aria-hidden="true"></i> Dados da medição
+    </h2>
+    <div class="card-body">
+        <p class="text-muted small">Registre apenas dias em que choveu. Informe um valor maior que zero, como 0,5 mm.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div class="row g-3">
+                {% for campo in form %}
+                    <div class="col-md-6 col-xl-4">
+                        <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                        {{ campo }}
+                        {{ campo.errors }}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="d-flex justify-content-end flex-wrap gap-2 mt-4">
+                <a class="btn btn-outline-secondary" href="{% url 'chuvas:lista' %}">Cancelar</a>
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check-lg" aria-hidden="true"></i> Salvar medição
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

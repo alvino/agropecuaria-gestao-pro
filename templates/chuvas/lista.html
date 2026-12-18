@@ -1,0 +1,112 @@
+{% extends "chuvas/base.html" %}
+
+{% block acoes_chuvas %}
+    {% if pode_cadastrar %}
+        <a class="btn btn-success" href="{% url 'chuvas:nova' %}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Registrar chuva
+        </a>
+    {% endif %}
+{% endblock %}
+
+{% block conteudo_chuvas %}
+{% if contexto_ativo.propriedade %}
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6">
+            {% include "dashboard/includes/indicador.html" with titulo="Total no mês atual" valor=totais.mes unidade="mm" icone="bi-calendar-month" descricao="Chuva registrada desde o início do mês" only %}
+        </div>
+        <div class="col-sm-6">
+            {% include "dashboard/includes/indicador.html" with titulo="Total no ano atual" valor=totais.ano unidade="mm" icone="bi-calendar3" descricao="Chuva registrada desde o início do ano" only %}
+        </div>
+    </div>
+
+    <section class="card mb-4">
+        <h2 class="card-header h6 mb-0">
+            <i class="bi bi-funnel" aria-hidden="true"></i> Filtrar histórico por período
+        </h2>
+        <div class="card-body">
+            <form method="get" action="{% url 'chuvas:lista' %}">
+                <div class="row g-3">
+                    {% for campo in filtro %}
+                        <div class="col-md-6 col-xl-4">
+                            <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                            {{ campo }}
+                            {{ campo.errors }}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <button class="btn btn-success" type="submit">
+                        <i class="bi bi-search" aria-hidden="true"></i> Pesquisar
+                    </button>
+                    <a class="btn btn-outline-secondary" href="{% url 'chuvas:lista' %}">Limpar filtros</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header d-flex justify-content-between flex-wrap gap-2">
+            <h2 class="h6 mb-0">
+                <i class="bi bi-list-ul" aria-hidden="true"></i> Histórico de chuvas
+            </h2>
+            <span class="small text-muted">{{ pagina.paginator.count }} registro(s)</span>
+        </div>
+        {% if pagina %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Data da chuva</th>
+                            <th scope="col">Quantidade (mm)</th>
+                            {% if pode_editar %}<th scope="col" class="text-end">Ações</th>{% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for medicao in pagina %}
+                            <tr>
+                                <td>{{ medicao.data|date:"d/m/Y" }}</td>
+                                <td>{{ medicao.milimetros|floatformat:"-2" }}</td>
+                                {% if pode_editar %}
+                                    <td class="text-end">
+                                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'chuvas:editar' medicao.pk %}">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+                                        </a>
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            {% include "includes/estado_vazio.html" with titulo="Nenhuma medição encontrada" descricao="As medições registradas para a propriedade e o período selecionados aparecem aqui." only %}
+        {% endif %}
+        {% if pagina.has_other_pages %}
+            <div class="card-footer">
+                <nav aria-label="Paginação do histórico">
+                    <ul class="pagination pagination-sm mb-0">
+                        {% if pagina.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="{% querystring page=pagina.previous_page_number %}">Anterior</a>
+                            </li>
+                        {% endif %}
+                        <li class="page-item active" aria-current="page">
+                            <span class="page-link">{{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+                        </li>
+                        {% if pagina.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{% querystring page=pagina.next_page_number %}">Próxima</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        {% endif %}
+    </section>
+{% else %}
+    <div class="alert alert-info" role="status">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        Selecione uma propriedade no topo da página para consultar ou registrar medições.
+    </div>
+{% endif %}
+{% endblock %}
