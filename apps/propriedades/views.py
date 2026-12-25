@@ -32,6 +32,8 @@ from .contexto import (
 
     CHAVE_PROPRIEDADE,
 
+    TODAS_PROPRIEDADES,
+
     normalizar_id,
 
     clientes_do_usuario,
@@ -123,15 +125,11 @@ def selecionar_propriedade(request):
         "propriedade_id"
     )
 
-    if valor in ("", "todas"):
+    if valor in ("", TODAS_PROPRIEDADES):
+        if not contexto.propriedades[1:2].exists():
+            return redirect("dashboard")
 
-        request.session.pop(
-
-            CHAVE_PROPRIEDADE,
-
-            None,
-
-        )
+        request.session[CHAVE_PROPRIEDADE] = TODAS_PROPRIEDADES
 
         messages.success(
 

@@ -190,6 +190,50 @@ class ContextoAtivoTests(TestCase):
             self.cliente_a.pk,
         )
 
+        self.assertEqual(
+            self.client.session[CHAVE_PROPRIEDADE],
+            self.propriedade_a.pk,
+        )
+        self.assertNotContains(resposta, "Selecione uma propriedade")
+
+    def test_varias_propriedades_pedem_escolha_na_navegacao(self):
+        Propriedade.objects.create(
+            cliente=self.cliente_a,
+            nome="Fazenda adicional",
+            municipio="Goiânia",
+            estado="GO",
+        )
+
+        resposta = self.client.get(reverse("dashboard"))
+
+        self.assertContains(
+            resposta,
+            '<option value="" selected disabled>Selecione uma propriedade</option>',
+            html=True,
+        )
+        self.assertNotIn(CHAVE_PROPRIEDADE, self.client.session)
+
+        self.selecionar_propriedade(self.propriedade_a)
+        resposta = self.client.get(reverse("dashboard"))
+        self.assertNotContains(resposta, "Selecione uma propriedade")
+        self.assertEqual(self.client.session[CHAVE_PROPRIEDADE], self.propriedade_a.pk)
+
+    def test_nenhuma_propriedade_desabilita_seletor(self):
+        self.propriedade_a.ativa = False
+        self.propriedade_a.save(update_fields=["ativa"])
+
+        resposta = self.client.get(reverse("dashboard"))
+
+        self.assertContains(
+            resposta,
+            '<select name="propriedade_id" id="seletorPropriedade" '
+            'class="form-select form-select-sm" disabled required '
+            'onchange="this.form.submit()"><option value="" selected disabled>'
+            'Nenhuma propriedade autorizada</option></select>',
+            html=True,
+        )
+        self.assertNotIn(CHAVE_PROPRIEDADE, self.client.session)
+
     def test_selecionar_cliente_autorizado(self):
 
         resposta = self.selecionar_cliente(
@@ -286,7 +330,20 @@ class ContextoAtivoTests(TestCase):
             self.client.session,
         )
 
+        self.client.get(reverse("dashboard"))
+        self.assertEqual(
+            self.client.session[CHAVE_PROPRIEDADE],
+            self.propriedade_b.pk,
+        )
+
     def test_selecionar_todas_propriedades(self):
+
+        Propriedade.objects.create(
+            cliente=self.cliente_a,
+            nome="Fazenda adicional",
+            municipio="Goiânia",
+            estado="GO",
+        )
 
         self.selecionar_cliente(
             self.cliente_a
@@ -301,7 +358,7 @@ class ContextoAtivoTests(TestCase):
                 "propriedades:selecionar_propriedade"
             ),
             {
-                "propriedade_id": "",
+                "propriedade_id": "todas",
             },
         )
 
@@ -310,10 +367,17 @@ class ContextoAtivoTests(TestCase):
             302,
         )
 
-        self.assertNotIn(
-            CHAVE_PROPRIEDADE,
-            self.client.session,
+        resposta = self.client.get(reverse("dashboard"))
+        self.assertIsNone(resposta.context["contexto_ativo"].propriedade)
+        self.assertContains(
+            resposta,
+            '<option value="todas" selected>Todas as propriedades autorizadas</option>',
+            html=True,
         )
+
+        self.selecionar_cliente(self.cliente_b)
+        self.client.get(reverse("dashboard"))
+        self.assertEqual(self.client.session[CHAVE_PROPRIEDADE], self.propriedade_b.pk)
 
     def test_selecao_persiste_na_sessao(self):
 
@@ -365,9 +429,9 @@ class ContextoAtivoTests(TestCase):
             self.cliente_b.pk,
         )
 
-        self.assertNotIn(
-            CHAVE_PROPRIEDADE,
-            self.client.session,
+        self.assertEqual(
+            self.client.session[CHAVE_PROPRIEDADE],
+            self.propriedade_b.pk,
         )
 
     def test_sessao_com_cliente_invalido(self):
@@ -1631,16 +1695,14 @@ class IntegracaoAcessoPropriedadesTests(TestCase):
             self.fazenda_b
         )
 
-        self.assertIsNone(
-            request.contexto_ativo.propriedade
+        self.assertEqual(
+            request.contexto_ativo.propriedade,
+            self.fazenda_a,
         )
 
-        self.assertNotIn(
-
-            CHAVE_PROPRIEDADE,
-
-            request.session,
-
+        self.assertEqual(
+            request.session[CHAVE_PROPRIEDADE],
+            self.fazenda_a.pk,
         )
 
     def test_propriedade_externa_na_sessao(self):
@@ -1649,8 +1711,9 @@ class IntegracaoAcessoPropriedadesTests(TestCase):
             self.fazenda_externa
         )
 
-        self.assertIsNone(
-            request.contexto_ativo.propriedade
+        self.assertEqual(
+            request.contexto_ativo.propriedade,
+            self.fazenda_a,
         )
 
     def test_todas_significa_apenas_autorizadas(self):
@@ -1830,7 +1893,7 @@ class IntegracaoAcessoPropriedadesTests(TestCase):
             403,
         )
 
-    def test_selecionar_todas_propriedades(self):
+    def test_selecionar_todas_mantem_unica_propriedade_autorizada(self):
 
         session = self.client.session
 
@@ -1859,12 +1922,9 @@ class IntegracaoAcessoPropriedadesTests(TestCase):
             302,
         )
 
-        self.assertNotIn(
-
-            CHAVE_PROPRIEDADE,
-
-            self.client.session,
-
+        self.assertEqual(
+            self.client.session[CHAVE_PROPRIEDADE],
+            self.fazenda_a.pk,
         )
 
     def test_selecionar_propriedade_rejeita_get(self):

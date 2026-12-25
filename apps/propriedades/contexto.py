@@ -15,6 +15,7 @@ from .acesso_permissions import (
 CHAVE_CLIENTE = "cliente_ativo_id"
 
 CHAVE_PROPRIEDADE = "propriedade_ativa_id"
+TODAS_PROPRIEDADES = "todas"
 
 
 @dataclass
@@ -27,6 +28,8 @@ class ContextoAtivo:
     propriedades: QuerySet
 
     propriedade: Propriedade | None
+
+    todas_propriedades: bool = False
 
 
 # ==========================================
@@ -180,13 +183,9 @@ def obter_contexto_ativo(request):
 
     )
 
-    propriedade_id = normalizar_id(
-
-        request.session.get(
-            CHAVE_PROPRIEDADE
-        )
-
-    )
+    selecao = request.session.get(CHAVE_PROPRIEDADE)
+    propriedade_id = normalizar_id(selecao)
+    todas_propriedades = False
 
     if propriedade_id is not None:
 
@@ -196,20 +195,18 @@ def obter_contexto_ativo(request):
 
         ).first()
 
-    # Remover propriedade inválida ou revogada.
-
     if propriedade is None:
+        opcoes = list(propriedades[:2])
+        if len(opcoes) == 1:
+            propriedade = opcoes[0]
+        elif opcoes and selecao == TODAS_PROPRIEDADES:
+            todas_propriedades = True
 
-        request.session.pop(
-            CHAVE_PROPRIEDADE,
-            None,
-        )
-
-    else:
-
-        request.session[
-            CHAVE_PROPRIEDADE
-        ] = propriedade.pk
+    if propriedade is not None:
+        if selecao != propriedade.pk:
+            request.session[CHAVE_PROPRIEDADE] = propriedade.pk
+    elif not todas_propriedades:
+        request.session.pop(CHAVE_PROPRIEDADE, None)
 
     return ContextoAtivo(
 
@@ -220,6 +217,8 @@ def obter_contexto_ativo(request):
         propriedades=propriedades,
 
         propriedade=propriedade,
+
+        todas_propriedades=todas_propriedades,
 
     )
 

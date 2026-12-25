@@ -44,6 +44,7 @@
 
     </form>
 
+    {% with propriedades=contexto_ativo.propriedades %}
     <form method="post"
           action="{% url 'propriedades:selecionar_propriedade' %}">
 
@@ -59,18 +60,23 @@
         <select name="propriedade_id"
                 id="seletorPropriedade"
                 class="form-select form-select-sm"
+                {% if not propriedades %}disabled{% endif %}
+                required
                 onchange="this.form.submit()">
 
-            <option value=""
-                {% if not contexto_ativo.propriedade %}
-                    selected
-                {% endif %}>
+            {% if propriedades|length > 1 %}
 
-                Todas as propriedades autorizadas
+                {% if not contexto_ativo.propriedade and not contexto_ativo.todas_propriedades %}
+                    <option value="" selected disabled>Selecione uma propriedade</option>
+                {% endif %}
 
-            </option>
+                <option value="todas"{% if contexto_ativo.todas_propriedades %} selected{% endif %}>
+                    Todas as propriedades autorizadas
+                </option>
 
-            {% for propriedade in contexto_ativo.propriedades %}
+            {% endif %}
+
+            {% for propriedade in propriedades %}
 
                 <option value="{{ propriedade.pk }}"
                     {% if propriedade.pk == contexto_ativo.propriedade.pk %}
@@ -83,7 +89,7 @@
 
             {% empty %}
 
-                <option disabled>
+                <option value="" selected disabled>
                     Nenhuma propriedade autorizada
                 </option>
 
@@ -91,14 +97,17 @@
 
         </select>
 
-        <noscript>
-            <button type="submit"
-                    class="btn btn-sm btn-secondary">
-                Selecionar
-            </button>
-        </noscript>
+        {% if propriedades|length > 1 %}
+            <noscript>
+                <button type="submit"
+                        class="btn btn-sm btn-secondary">
+                    Selecionar
+                </button>
+            </noscript>
+        {% endif %}
 
     </form>
+    {% endwith %}
 
 </div>
 
