@@ -3,6 +3,9 @@ from apps.propriedades.models import MembroCliente
 
 Papel = MembroCliente.Papel
 
+PERMISSAO_BAIXA_POR_MORTE = "animais.baixar_animal_por_morte"
+PERMISSAO_ALTERAR_SITUACAO_ANIMAL = "animais.alterar_situacao_animal"
+
 
 MODELOS_OPERACIONAIS = (
     ("animais", "animal"),
@@ -37,12 +40,15 @@ PERMISSOES_OPERADOR = (
 PERMISSOES_GERENTE = (
     PERMISSOES_OPERADOR
     | gerar_permissoes(("delete",))
+    | frozenset({PERMISSAO_BAIXA_POR_MORTE})
 )
 
 
 PERMISSOES_ADMINISTRADOR = (
     PERMISSOES_GERENTE
     | frozenset({
+
+        PERMISSAO_ALTERAR_SITUACAO_ANIMAL,
 
         "propriedades.add_propriedade",
         "propriedades.change_propriedade",

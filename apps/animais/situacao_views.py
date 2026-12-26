@@ -16,9 +16,11 @@ from apps.usuarios.decorators import (
     permissao_necessaria,
 )
 
-from apps.usuarios.permissions import (
-    administrador_de_cliente,
+from apps.usuarios.perfis import (
+    PERMISSAO_ALTERAR_SITUACAO_ANIMAL,
+    PERMISSAO_BAIXA_POR_MORTE,
 )
+from apps.usuarios.permissions import possui_permissao
 
 from .selectors import obter_animal
 
@@ -49,15 +51,6 @@ def processar_operacao(
         request
     )
 
-    if not administrador_de_cliente(
-        request.user,
-        cliente_id=cliente.pk,
-    ):
-
-        raise PermissionDenied(
-            "Operação exclusiva do administrador."
-        )
-
     animal = obter_animal(
         usuario=request.user,
         cliente_id=cliente.pk,
@@ -77,21 +70,18 @@ def processar_operacao(
             "O animal já recebeu baixa."
         )
 
-    classe_form = (
-        ReativacaoAnimalForm
-        if reativando
-        else BaixaAnimalForm
-    )
-
-    form = classe_form(
-
-        data=(
-            request.POST
-            if request.method == "POST"
-            else None
-        ),
-
-    )
+    dados_form = request.POST if request.method == "POST" else None
+    if reativando:
+        form = ReativacaoAnimalForm(data=dados_form)
+    else:
+        form = BaixaAnimalForm(
+            data=dados_form,
+            somente_morte=not possui_permissao(
+                request.user,
+                PERMISSAO_ALTERAR_SITUACAO_ANIMAL,
+                cliente_id=cliente.pk,
+            ),
+        )
 
     if request.method == "POST":
 
@@ -184,7 +174,7 @@ def processar_operacao(
     )
 
 
-@permissao_necessaria("animais.change_animal")
+@permissao_necessaria(PERMISSAO_BAIXA_POR_MORTE)
 @require_http_methods(["GET", "POST"])
 def baixar_animal_view(request, pk):
 
@@ -195,7 +185,7 @@ def baixar_animal_view(request, pk):
     )
 
 
-@permissao_necessaria("animais.change_animal")
+@permissao_necessaria(PERMISSAO_ALTERAR_SITUACAO_ANIMAL)
 @require_http_methods(["GET", "POST"])
 def reativar_animal_view(request, pk):
 

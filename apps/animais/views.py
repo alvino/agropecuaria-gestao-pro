@@ -23,10 +23,11 @@ from apps.usuarios.decorators import (
     permissao_necessaria,
 )
 
-from apps.usuarios.permissions import (
-    possui_permissao,
-    administrador_de_cliente,
+from apps.usuarios.perfis import (
+    PERMISSAO_ALTERAR_SITUACAO_ANIMAL,
+    PERMISSAO_BAIXA_POR_MORTE,
 )
+from apps.usuarios.permissions import possui_permissao
 
 from .models import Animal
 
@@ -333,26 +334,15 @@ def detalhe_animal(request, pk):
 
     )
 
-    permissoes["pode_alterar_situacao"] = (
-
-        administrador_de_cliente(
-
-            request.user,
-
-            cliente_id=cliente.pk,
-
-        )
-
-        and possui_permissao(
-
-            request.user,
-
-            "animais.change_animal",
-
-            cliente_id=cliente.pk,
-
-        )
-
+    permissoes["pode_baixar"] = possui_permissao(
+        request.user,
+        PERMISSAO_BAIXA_POR_MORTE,
+        cliente_id=cliente.pk,
+    )
+    permissoes["pode_alterar_situacao"] = possui_permissao(
+        request.user,
+        PERMISSAO_ALTERAR_SITUACAO_ANIMAL,
+        cliente_id=cliente.pk,
     )
 
     # ======================================

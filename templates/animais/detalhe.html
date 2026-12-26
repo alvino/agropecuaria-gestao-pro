@@ -113,9 +113,7 @@
 
             </a>
 
-            {% if pode_alterar_situacao %}
-
-                {% if animal.esta_ativo %}
+                {% if animal.esta_ativo and pode_baixar %}
 
                 <a href="{% url 'animais:baixar' animal.pk %}"
                 class="btn btn-outline-danger">
@@ -126,7 +124,7 @@
 
                 </a>
 
-                {% else %}
+                {% elif not animal.esta_ativo and pode_alterar_situacao %}
 
                 <a href="{% url 'animais:reativar' animal.pk %}"
                 class="btn btn-outline-success">
@@ -138,9 +136,6 @@
                 </a>
 
                 {% endif %}
-
-            {% endif %}
-
 
             {% endif %}
 

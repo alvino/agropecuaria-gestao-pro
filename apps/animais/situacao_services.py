@@ -1,10 +1,7 @@
 
 from datetime import date, datetime
 
-from django.core.exceptions import (
-    PermissionDenied,
-    ValidationError,
-)
+from django.core.exceptions import PermissionDenied, ValidationError
 
 from django.db import transaction
 
@@ -12,9 +9,11 @@ from django.shortcuts import get_object_or_404
 
 from django.utils import timezone
 
-from apps.usuarios.permissions import (
-    administrador_de_cliente,
+from apps.usuarios.perfis import (
+    PERMISSAO_ALTERAR_SITUACAO_ANIMAL,
+    PERMISSAO_BAIXA_POR_MORTE,
 )
+from apps.usuarios.permissions import administrador_de_cliente
 
 from apps.lotes.models import MovimentacaoLote
 
@@ -163,30 +162,21 @@ def obter_animal_bloqueado(
     responsavel,
     cliente_id,
     animal_id,
+    permissao,
     propriedade_id=None,
 ):
-
-    exigir_administrador(
-        responsavel,
-        cliente_id,
-    )
 
     cliente = bloquear_cliente(
         responsavel=responsavel,
         cliente_id=cliente_id,
-        permissao="animais.change_animal",
-    )
-
-    exigir_administrador(
-        responsavel,
-        cliente.pk,
+        permissao=permissao,
     )
 
     animais = animais_autorizados(
         usuario=responsavel,
         cliente_id=cliente.pk,
         propriedade_id=propriedade_id,
-        permissao="animais.change_animal",
+        permissao=permissao,
     )
 
     return get_object_or_404(
@@ -281,10 +271,16 @@ def baixar_animal(
     propriedade_id=None,
 ):
 
+    permissao = (
+        PERMISSAO_BAIXA_POR_MORTE
+        if nova_situacao == Animal.Situacao.MORTO
+        else PERMISSAO_ALTERAR_SITUACAO_ANIMAL
+    )
     animal = obter_animal_bloqueado(
         responsavel=responsavel,
         cliente_id=cliente_id,
         animal_id=animal_id,
+        permissao=permissao,
         propriedade_id=propriedade_id,
     )
 
@@ -398,6 +394,7 @@ def reativar_animal(
         responsavel=responsavel,
         cliente_id=cliente_id,
         animal_id=animal_id,
+        permissao=PERMISSAO_ALTERAR_SITUACAO_ANIMAL,
         propriedade_id=propriedade_id,
     )
 

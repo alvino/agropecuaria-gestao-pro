@@ -2,6 +2,7 @@
 from datetime import timedelta
 from unittest.mock import patch
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import (
     PermissionDenied,
     ValidationError,
@@ -11,6 +12,8 @@ from django.http import Http404
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+
+from apps.propriedades.models import MembroCliente, PermissaoPropriedade
 
 from apps.lotes.models import (
     Lote,
@@ -36,6 +39,21 @@ class AnimalSituacaoTests(TestCase):
 
         test_views.AnimalViewsTests.setUpTestData.__func__(
             cls
+        )
+
+        cls.gerente = get_user_model().objects.create_user(
+            username="gerente_animais_situacao",
+            email="gerente_animais_situacao@example.com",
+        )
+        vinculo = MembroCliente.objects.create(
+            cliente=cls.cliente,
+            usuario=cls.gerente,
+            papel=MembroCliente.Papel.GERENTE,
+            tipo_acesso=MembroCliente.TipoAcesso.RESTRITO,
+        )
+        PermissaoPropriedade.objects.create(
+            membro=vinculo,
+            propriedade=cls.propriedade,
         )
 
     def autenticar(
@@ -357,6 +375,7 @@ class AnimalSituacaoTests(TestCase):
 
             self.baixar(
                 responsavel=self.operador,
+                nova_situacao=Animal.Situacao.MORTO,
             )
 
     def test_consulta_nao_pode_baixar(self):
@@ -365,7 +384,35 @@ class AnimalSituacaoTests(TestCase):
 
             self.baixar(
                 responsavel=self.consulta,
+                nova_situacao=Animal.Situacao.MORTO,
             )
+
+    def test_gerente_nao_pode_baixar_por_venda_ou_transferencia(self):
+        for situacao in (Animal.Situacao.VENDIDO, Animal.Situacao.TRANSFERIDO):
+            with self.subTest(situacao=situacao), self.assertRaises(PermissionDenied):
+                self.baixar(responsavel=self.gerente, nova_situacao=situacao)
+
+    def test_gerente_nao_pode_reativar(self):
+        self.baixar(nova_situacao=Animal.Situacao.MORTO)
+        with self.assertRaises(PermissionDenied):
+            self.reativar(responsavel=self.gerente)
+
+        self.autenticar(self.gerente)
+        url = reverse("animais:reativar", args=[self.animal.pk])
+        self.assertEqual(self.client.get(url).status_code, 403)
+
+    def test_gerente_nao_pode_baixar_animal_fora_do_escopo(self):
+        self.autenticar(self.gerente)
+        for animal in (self.animal_restrito, self.animal_externo):
+            with self.subTest(animal=animal):
+                url = reverse("animais:baixar", args=[animal.pk])
+                self.assertEqual(self.client.get(url).status_code, 404)
+                with self.assertRaises(Http404):
+                    self.baixar(
+                        responsavel=self.gerente,
+                        nova_situacao=Animal.Situacao.MORTO,
+                        animal_id=animal.pk,
+                    )
 
     def test_animal_externo(self):
 
@@ -412,6 +459,37 @@ class AnimalSituacaoTests(TestCase):
     # ======================================
     # INTERFACE
     # ======================================
+
+    def test_gerente_registra_baixa_por_morte_pela_ficha(self):
+        self.autenticar(self.gerente)
+        ficha_url = reverse("animais:detalhe", args=[self.animal.pk])
+        baixa_url = reverse("animais:baixar", args=[self.animal.pk])
+        self.assertContains(self.client.get(ficha_url), f'href="{baixa_url}"')
+
+        resposta = self.client.get(baixa_url)
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(
+            list(resposta.context["form"].fields["situacao"].choices),
+            [(Animal.Situacao.MORTO, "Morte")],
+        )
+        dados = {
+            "situacao": Animal.Situacao.VENDIDO,
+            "data": timezone.localdate().isoformat(),
+            "motivo": "Óbito registrado",
+            "confirmar": "on",
+        }
+        resposta = self.client.post(baixa_url, dados)
+        self.assertEqual(resposta.status_code, 200)
+        self.assertIn("situacao", resposta.context["form"].errors)
+        self.animal.refresh_from_db()
+        self.assertTrue(self.animal.esta_ativo)
+
+        dados["situacao"] = Animal.Situacao.MORTO
+        self.assertRedirects(self.client.post(baixa_url, dados), ficha_url)
+        self.animal.refresh_from_db()
+        self.assertEqual(self.animal.situacao, Animal.Situacao.MORTO)
+        movimento = self.animal.movimentacoes.get(tipo=MovimentacaoAnimal.Tipo.MORTE)
+        self.assertEqual(movimento.responsavel, self.gerente)
 
     def test_tela_baixa(self):
 

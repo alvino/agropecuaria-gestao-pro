@@ -133,6 +133,16 @@ class BaixaAnimalForm(OperacaoSituacaoForm):
         "confirmar",
     ]
 
+    def __init__(self, *args, somente_morte=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if somente_morte:
+            situacao = self.fields["situacao"]
+            situacao.choices = [
+                opcao for opcao in situacao.choices
+                if opcao[0] == Animal.Situacao.MORTO
+            ]
+            situacao.initial = Animal.Situacao.MORTO
+
 
 class ReativacaoAnimalForm(OperacaoSituacaoForm):
 
