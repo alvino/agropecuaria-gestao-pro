@@ -1,4 +1,5 @@
 {% extends "chuvas/base.html" %}
+{% load static %}
 
 {% block acoes_chuvas %}
     {% if pode_cadastrar %}
@@ -38,11 +39,43 @@
                     <button class="btn btn-success" type="submit">
                         <i class="bi bi-search" aria-hidden="true"></i> Pesquisar
                     </button>
-                    <a class="btn btn-outline-secondary" href="{% url 'chuvas:lista' %}">Limpar filtros</a>
+                    <a class="btn btn-outline-secondary" href="{% url 'chuvas:lista' %}">Voltar ao mês atual</a>
                 </div>
             </form>
         </div>
     </section>
+
+    {% if grafico_chuvas %}
+        <section class="card mb-4" aria-labelledby="tituloGraficoChuvas">
+            <div class="card-header">
+                <h2 class="h6 mb-0" id="tituloGraficoChuvas">
+                    <i class="bi bi-bar-chart" aria-hidden="true"></i> Volume de chuva (mm)
+                </h2>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted" id="periodoGraficoChuvas">
+                    {% if grafico_chuvas.diario %}
+                        Volume diário registrado no período filtrado.
+                    {% else %}
+                        Total mensal registrado no período filtrado.
+                    {% endif %}
+                    Apenas períodos com medição são exibidos.
+                </p>
+                {% if grafico_chuvas.rotulos %}
+                    <div class="dashboard-chart" id="areaGraficoChuvas" hidden>
+                        <canvas id="graficoChuvas" role="img" aria-labelledby="tituloGraficoChuvas"
+                                aria-describedby="periodoGraficoChuvas"></canvas>
+                    </div>
+                    <p class="small text-muted mb-0" id="avisoGraficoChuvas">
+                        Se o gráfico não aparecer, consulte a tabela do histórico abaixo.
+                    </p>
+                    {{ grafico_chuvas|json_script:"dadosGraficoChuvas" }}
+                {% else %}
+                    {% include "includes/estado_vazio.html" with titulo="Sem medições para o gráfico" descricao="Altere o período no filtro acima ou registre novas medições." only %}
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
 
     <section class="card">
         <div class="card-header d-flex justify-content-between flex-wrap gap-2">
@@ -87,7 +120,7 @@
                     <ul class="pagination pagination-sm mb-0">
                         {% if pagina.has_previous %}
                             <li class="page-item">
-                                <a class="page-link" href="{% querystring page=pagina.previous_page_number %}">Anterior</a>
+                                <a class="page-link" href="{% querystring filtro.data page=pagina.previous_page_number %}">Anterior</a>
                             </li>
                         {% endif %}
                         <li class="page-item active" aria-current="page">
@@ -95,7 +128,7 @@
                         </li>
                         {% if pagina.has_next %}
                             <li class="page-item">
-                                <a class="page-link" href="{% querystring page=pagina.next_page_number %}">Próxima</a>
+                                <a class="page-link" href="{% querystring filtro.data page=pagina.next_page_number %}">Próxima</a>
                             </li>
                         {% endif %}
                     </ul>
@@ -109,4 +142,12 @@
         Selecione uma propriedade no topo da página para consultar ou registrar medições.
     </div>
 {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    {% if grafico_chuvas.rotulos %}
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+        <script src="{% static 'js/chuvas.js' %}" defer></script>
+    {% endif %}
 {% endblock %}

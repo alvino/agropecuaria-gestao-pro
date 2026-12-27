@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Q, Sum
+from django.db.models.functions import TruncMonth
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_safe, require_http_methods
@@ -14,6 +15,39 @@ from .forms import DATA_DUPLICADA, FiltroChuvaForm, MedicaoChuvaForm
 from .models import MedicaoChuva
 
 
+def _dados_grafico(medicoes, inicio, fim):
+    if inicio is None and fim is not None:
+        inicio = medicoes.order_by("data").values_list("data", flat=True).first()
+    elif fim is None and inicio is not None:
+        fim = medicoes.order_by("-data").values_list("data", flat=True).first()
+
+    diario = inicio is not None and fim is not None and (fim - inicio).days < 31
+    if diario:
+        formato = "%d/%m/%Y"
+        volumes = medicoes.order_by("data").values_list("data", "milimetros")
+    else:
+        formato = "%m/%Y"
+        volumes = (
+            medicoes.annotate(mes=TruncMonth("data"))
+            .values("mes")
+            .annotate(volume=Sum("milimetros"))
+            .order_by("mes")
+            .values_list("mes", "volume")
+        )
+
+    rotulos = []
+    valores = []
+    for periodo, volume in volumes:
+        rotulos.append(periodo.strftime(formato))
+        valores.append(float(volume))
+
+    return {
+        "diario": diario,
+        "rotulos": rotulos,
+        "valores": valores,
+    }
+
+
 @permissao_necessaria("chuvas.view_medicaochuva")
 @require_safe
 def lista(request):
@@ -23,14 +57,22 @@ def lista(request):
 
     medicoes = MedicaoChuva.objects.filter(propriedade=contexto.propriedade)
     hoje = timezone.localdate()
+    inicio_mes = hoje.replace(day=1)
     totais = medicoes.filter(
         data__range=(hoje.replace(month=1, day=1), hoje),
     ).aggregate(
-        mes=Sum("milimetros", filter=Q(data__gte=hoje.replace(day=1))),
+        mes=Sum("milimetros", filter=Q(data__gte=inicio_mes)),
         ano=Sum("milimetros"),
     )
 
-    filtro = FiltroChuvaForm(request.GET)
+    parametros = request.GET
+    if "inicio" not in parametros and "fim" not in parametros:
+        parametros = parametros.copy()
+        parametros["inicio"] = inicio_mes.isoformat()
+        parametros["fim"] = hoje.isoformat()
+
+    filtro = FiltroChuvaForm(parametros)
+    grafico_chuvas = None
     if filtro.is_valid():
         inicio = filtro.cleaned_data["inicio"]
         fim = filtro.cleaned_data["fim"]
@@ -38,6 +80,7 @@ def lista(request):
             medicoes = medicoes.filter(data__gte=inicio)
         if fim:
             medicoes = medicoes.filter(data__lte=fim)
+        grafico_chuvas = _dados_grafico(medicoes, inicio, fim)
     else:
         medicoes = medicoes.none()
 
@@ -45,6 +88,7 @@ def lista(request):
         "filtro": filtro,
         "pagina": Paginator(medicoes, 25).get_page(request.GET.get("page")),
         "totais": totais,
+        "grafico_chuvas": grafico_chuvas,
         "pode_cadastrar": possui_permissao(
             request.user, "chuvas.add_medicaochuva", cliente_id=contexto.cliente.pk,
         ),

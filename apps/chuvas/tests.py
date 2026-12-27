@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -90,6 +90,88 @@ class ChuvasTests(TestCase):
         resposta = self.client.get(self.lista, {"inicio": "2024-05-12", "fim": "2024-05-12"})
         self.assertEqual(resposta.context["totais"], {"mes": Decimal("5"), "ano": Decimal("15")})
         self.assertEqual([medicao.milimetros for medicao in resposta.context["pagina"]], [5])
+        grafico = resposta.context["grafico_chuvas"]
+        self.assertTrue(grafico["diario"])
+        self.assertEqual(grafico["rotulos"], ["12/05/2024"])
+        self.assertEqual(grafico["valores"], [5])
+        self.assertContains(resposta, 'id="dadosGraficoChuvas"')
+
+    def test_grafico_diario_cobre_todo_o_periodo_independente_da_paginacao(self):
+        MedicaoChuva.objects.bulk_create([
+            MedicaoChuva(
+                propriedade=self.fazenda,
+                data=date(2024, 5, 1) + timedelta(days=dia),
+                milimetros=Decimal("7.35"),
+            )
+            for dia in range(27)
+        ])
+
+        resposta = self.client.get(self.lista, {
+            "inicio": "2024-05-01", "fim": "2024-05-31", "page": 2,
+        })
+
+        self.assertEqual(resposta.context["pagina"].number, 2)
+        self.assertContains(resposta, 'href="?inicio=2024-05-01&amp;fim=2024-05-31&amp;page=1"')
+        grafico = resposta.context["grafico_chuvas"]
+        self.assertTrue(grafico["diario"])
+        self.assertEqual(grafico["rotulos"][0], "01/05/2024")
+        self.assertEqual(grafico["rotulos"][-1], "27/05/2024")
+        self.assertEqual(grafico["valores"], [7.35] * 27)
+
+    def test_grafico_mensal_soma_apenas_medicoes_dentro_das_datas_filtradas(self):
+        MedicaoChuva.objects.bulk_create([
+            MedicaoChuva(propriedade=self.fazenda, data=data, milimetros=volume)
+            for data, volume in [
+                (date(2024, 4, 30), 8),
+                (date(2024, 5, 1), 12),
+                (date(2024, 5, 2), Decimal("5.25")),
+                (date(2024, 6, 1), 3),
+                (date(2024, 6, 2), 6),
+            ]
+        ])
+
+        resposta = self.client.get(self.lista, {"inicio": "2024-05-01", "fim": "2024-06-01"})
+
+        grafico = resposta.context["grafico_chuvas"]
+        self.assertFalse(grafico["diario"])
+        self.assertEqual(grafico["rotulos"], ["05/2024", "06/2024"])
+        self.assertEqual(grafico["valores"], [17.25, 3])
+
+    @patch("apps.chuvas.views.timezone.localdate", return_value=date(2024, 5, 21))
+    def test_filtro_padrao_do_inicio_do_mes_ate_hoje(self, _localdate):
+        MedicaoChuva.objects.bulk_create([
+            MedicaoChuva(propriedade=self.fazenda, data=data, milimetros=volume)
+            for data, volume in [
+                (date(2024, 4, 30), 9),
+                (date(2024, 5, 1), 5),
+                (date(2024, 5, 21), 10),
+                (date(2024, 5, 22), 13),
+            ]
+        ])
+
+        resposta = self.client.get(self.lista)
+
+        filtro = resposta.context["filtro"]
+        self.assertEqual(filtro["inicio"].value(), "2024-05-01")
+        self.assertEqual(filtro["fim"].value(), "2024-05-21")
+        grafico = resposta.context["grafico_chuvas"]
+        self.assertTrue(grafico["diario"])
+        self.assertEqual(grafico["rotulos"], ["01/05/2024", "21/05/2024"])
+        self.assertEqual(grafico["valores"], [5, 10])
+        self.assertEqual(resposta.context["pagina"].paginator.count, 2)
+
+        resposta = self.client.get(self.lista, {"inicio": "", "fim": ""})
+        self.assertEqual(resposta.context["pagina"].paginator.count, 4)
+
+    def test_grafico_sem_medicoes_e_com_filtro_invalido(self):
+        resposta = self.client.get(self.lista, {"inicio": "2024-05-01"})
+        self.assertContains(resposta, "Sem medições para o gráfico")
+        self.assertNotContains(resposta, 'id="dadosGraficoChuvas"')
+
+        resposta = self.client.get(self.lista, {"inicio": "2024-06-01", "fim": "2024-05-01"})
+        self.assertIn("fim", resposta.context["filtro"].errors)
+        self.assertIsNone(resposta.context["grafico_chuvas"])
+        self.assertNotContains(resposta, 'id="dadosGraficoChuvas"')
 
     def test_edicao_exige_propriedade_ativa_e_permissao(self):
         medicao = MedicaoChuva.objects.create(
