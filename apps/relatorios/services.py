@@ -36,7 +36,7 @@ def rel_pesagens(ctx,f):
         peso,ganho,gmd=desempenho(ps); ultimos.append(peso)
         if gmd is not None: ganhos.append(ganho); gmds.append(gmd)
         linhas.append((ps[0].animal.propriedade.nome,ps[0].animal.identificacao,ps[0].data,ps[-1].data,len(ps),ps[0].peso_kg,peso,round(ganho,2) if ganho is not None else '—',round(gmd,3) if gmd is not None else '—'))
-    fmt=lambda v,n: round(v,n) if v is not None else '—'
+    def fmt(v,n): return round(v,n) if v is not None else '—'
     return dict(colunas=['Propriedade','Animal','Primeira data','Última data','Pesagens','Peso inicial (kg)','Peso final (kg)','Ganho (kg)','GMD (kg/dia)'],linhas=linhas,indicadores=[('Animais pesados',len(ultimos)),('Animais com GMD',len(gmds)),('Peso final médio (kg)',fmt(media(ultimos),2)),('Ganho médio (kg)',fmt(media(ganhos),2)),('GMD médio (kg/dia)',fmt(media(gmds),3))],grupos=[])
 
 def rel_lotes(ctx,f):

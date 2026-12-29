@@ -21,7 +21,7 @@ sys.path.insert(0, str(RAIZ))
 
 os.environ.setdefault(
     "DJANGO_SETTINGS_MODULE",
-    "config.settings.development",
+    "config.settings.production",
 )
 
 os.umask(0o077)

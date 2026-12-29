@@ -1,12 +1,10 @@
 from decimal import Decimal
-from datetime import timedelta
 from collections import defaultdict
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from . import titulos_services as ts, cadastros_services as cs
 from .cadastros_models import ContaFinanceira, CentroCusto
-from .titulos_models import LiquidacaoFinanceira as L, ZERO
-from .caixa_services import efeito_transferencias
+from .titulos_models import ZERO
 from .integracao_services import validar_rateio
 
 
@@ -33,10 +31,7 @@ def classificacao(t,valor):
 
 def saldo_ate(conta,data):
     if conta.data_abertura>data: return ZERO
-    saldo=conta.saldo_inicial
-    for x in L.objects.filter(conta=conta,data__lte=data).select_related('titulo'):
-        saldo+=x.valor*(1 if x.titulo.natureza=='receber' else -1)*(-1 if x.estorno_de_id else 1)
-    return saldo+efeito_transferencias(conta,data)
+    return ts.saldo_conta(conta, ate=data)
 
 
 from django.db import transaction
@@ -48,7 +43,7 @@ def relatorio(ctx,inicio,fim,centro_id=None):
     ts.exigir(ctx)
     Cliente.objects.select_for_update().get(pk=ctx['cliente_id'],ativo=True)
     periodo(inicio,fim); ts.exigir(ctx); ts.exigir(ctx,'view_liquidacaofinanceira'); ts.exigir(ctx,'view_transferenciafinanceira')
-    hoje=timezone.localdate(); props=cs.propriedades(ctx)
+    hoje=timezone.localdate()
     contas=list(cs.listar(ctx,ContaFinanceira).select_related('propriedade'))
     titulos=ts.titulos(ctx).prefetch_related('movimentos','rateios__centro')
     nomes={c.pk:c.nome for c in cs.listar(ctx,CentroCusto)}

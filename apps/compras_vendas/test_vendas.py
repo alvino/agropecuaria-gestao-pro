@@ -56,7 +56,7 @@ class VendaTests(DadosVenda,TestCase):
         with self.assertRaises(ValidationError): reativar_animal(responsavel=self.u,cliente_id=self.c.pk,animal_id=a.pk,propriedade_id=self.p.pk,data=timezone.localdate(),motivo='Teste')
         with self.assertRaises(ValidationError): s.cancelar(**self.ctx,pk=self.v.pk,motivo='Teste')
     def test_rollback(self):
-        a=self.animal(); self.item_animal(a); self.saida();
+        a=self.animal(); self.item_animal(a); self.saida()
         with self.assertRaises(ValidationError): s.confirmar(**self.ctx,pk=self.v.pk)
         a.refresh_from_db(); self.assertEqual(a.situacao,'ativo'); self.assertFalse(Movimento.objects.exists())
     def test_consulta(self):

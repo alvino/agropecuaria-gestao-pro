@@ -2,6 +2,7 @@ from decimal import Decimal, InvalidOperation
 from uuid import UUID
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import Case, DecimalField, F, Sum, When
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from apps.propriedades.models import Cliente
@@ -35,13 +36,33 @@ def uuid(v):
     try: return UUID(str(v))
     except (ValueError,TypeError): raise ValidationError('Chave inválida.')
 
-def saldo_conta(conta):
-    saldo=conta.saldo_inicial
-    for x in L.objects.filter(conta=conta).select_related('titulo'):
-        sinal=1 if x.titulo.natureza=='receber' else -1
-        saldo+=x.valor*sinal*(-1 if x.estorno_de_id else 1)
+def saldo_conta(conta, ate=None):
+    liquidacoes = L.objects.filter(conta=conta)
+    if ate is not None:
+        liquidacoes = liquidacoes.filter(data__lte=ate)
+    total = liquidacoes.aggregate(
+        total=Sum(
+            Case(
+                When(
+                    titulo__natureza='receber',
+                    estorno_de__isnull=True,
+                    then=F('valor'),
+                ),
+                When(
+                    titulo__natureza='pagar',
+                    estorno_de__isnull=False,
+                    then=F('valor'),
+                ),
+                default=-F('valor'),
+                output_field=DecimalField(
+                    max_digits=18,
+                    decimal_places=2,
+                ),
+            )
+        )
+    )['total'] or ZERO
     from .caixa_services import efeito_transferencias
-    return saldo+efeito_transferencias(conta)
+    return conta.saldo_inicial + total + efeito_transferencias(conta, ate)
 
 def evento(ctx,t,acao,anterior,posterior):
     EventoFinanceiro.objects.create(cliente_id=ctx['cliente_id'],propriedade_id=t.propriedade_id,responsavel=ctx['usuario'],modelo='titulofinanceiro',objeto_id=t.pk,acao=acao,anterior=anterior,posterior=posterior)

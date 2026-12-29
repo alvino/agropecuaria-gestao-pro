@@ -23,8 +23,8 @@ class Producao1912Tests(SimpleTestCase):
             "/health/",
         )
 
-    @patch("config.health.connection.cursor")
-    def test_02_banco_disponivel(self, cursor):
+    @patch("config.health.connection")
+    def test_02_banco_disponivel(self, connection):
 
         resposta = health(
             self.factory.get("/health/")
@@ -40,10 +40,12 @@ class Producao1912Tests(SimpleTestCase):
             {"status": "ok"},
         )
 
-    @patch("config.health.connection.cursor")
-    def test_03_banco_indisponivel(self, cursor):
+        connection.cursor.assert_called_once_with()
 
-        cursor.side_effect = OperationalError(
+    @patch("config.health.connection")
+    def test_03_banco_indisponivel(self, connection):
+
+        connection.cursor.side_effect = OperationalError(
             "Banco indisponivel"
         )
 
@@ -72,8 +74,8 @@ class Producao1912Tests(SimpleTestCase):
             405,
         )
 
-    @patch("config.health.connection.cursor")
-    def test_05_sem_cache(self, cursor):
+    @patch("config.health.connection")
+    def test_05_sem_cache(self, connection):
 
         resposta = health(
             self.factory.get("/health/")

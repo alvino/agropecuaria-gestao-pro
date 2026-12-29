@@ -63,8 +63,7 @@ def nova_pesagem(request):
 
     if request.method == "POST":
         form = PesagemForm(
-            request.POST if request.method == "POST" else None,
-            instance=pesagem,
+            request.POST,
             propriedades_autorizadas=propriedades,
         )
         if form.is_valid():
@@ -93,7 +92,9 @@ def nova_pesagem(request):
                 form.add_error(None, erro)
 
     else:
-        form = PesagemForm(propriedades=propriedades)
+        form = PesagemForm(
+            propriedades_autorizadas=propriedades,
+        )
 
     return render(
         request,

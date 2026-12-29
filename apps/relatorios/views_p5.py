@@ -30,7 +30,7 @@ class FiltrosDashboard(forms.Form):
 def painel(request):
     ctx=contexto(request); h=timezone.localdate()
     form=FiltrosDashboard(request.GET or {'inicio':h-timedelta(days=30),'fim':h},ctx=ctx)
-    d=None; params=request.GET.copy()
+    d=None
     if form.is_valid():
         try: d=dashboard(ctx,form.cleaned_data)
         except ValidationError as e: form.add_error(None,e)

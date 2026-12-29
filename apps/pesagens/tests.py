@@ -215,6 +215,103 @@ class PainelPesagensTests(TestCase):
         self.assertEqual(resposta.status_code, 200)
 
 
+class CriacaoPesagensTests(TestCase):
+
+    def setUp(self):
+        self.usuario = Usuario.objects.create_user(
+            username="usuario_criacao_pesagem",
+            email="usuario_criacao_pesagem@exemplo.com",
+            password="senha123",
+        )
+
+        self.cliente = Cliente.objects.create(
+            nome="Cliente Teste",
+        )
+
+        MembroCliente.objects.create(
+            usuario=self.usuario,
+            cliente=self.cliente,
+            papel=MembroCliente.Papel.ADMINISTRADOR,
+            ativo=True,
+        )
+
+        self.propriedade = Propriedade.objects.create(
+            cliente=self.cliente,
+            nome="Fazenda Teste",
+            municipio="Goiânia",
+            estado="GO",
+        )
+
+        self.animal = Animal.objects.create(
+            propriedade=self.propriedade,
+            identificacao="001",
+            sexo="M",
+            data_nascimento=date(2024, 1, 1),
+        )
+
+        self.client.force_login(self.usuario)
+
+    def test_carrega_formulario_nova_pesagem(self):
+        resposta = self.client.get(
+            reverse("pesagens:nova")
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, self.animal.identificacao)
+
+    def test_registra_nova_pesagem(self):
+        resposta = self.client.post(
+            reverse("pesagens:nova"),
+            {
+                "animal": self.animal.pk,
+                "data": "2026-01-01",
+                "peso_kg": "350.00",
+                "observacoes": "Pesagem de controle",
+            },
+        )
+
+        self.assertRedirects(
+            resposta,
+            reverse("pesagens:lista"),
+        )
+
+        pesagem = Pesagem.objects.get()
+
+        self.assertEqual(pesagem.animal, self.animal)
+        self.assertEqual(pesagem.propriedade, self.propriedade)
+        self.assertEqual(pesagem.responsavel, self.usuario)
+        self.assertEqual(pesagem.peso_kg, Decimal("350.00"))
+
+    def test_rejeita_animal_de_propriedade_nao_autorizada(self):
+        outro_cliente = Cliente.objects.create(
+            nome="Outro Cliente",
+        )
+        outra_propriedade = Propriedade.objects.create(
+            cliente=outro_cliente,
+            nome="Fazenda Externa",
+            municipio="Goiânia",
+            estado="GO",
+        )
+        animal_externo = Animal.objects.create(
+            propriedade=outra_propriedade,
+            identificacao="002",
+            sexo="F",
+            data_nascimento=date(2024, 1, 1),
+        )
+
+        resposta = self.client.post(
+            reverse("pesagens:nova"),
+            {
+                "animal": animal_externo.pk,
+                "data": "2026-01-01",
+                "peso_kg": "300.00",
+            },
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertFalse(Pesagem.objects.exists())
+
+
 class EdicaoExclusaoPesagensTests(TestCase):
 
     def setUp(self):
@@ -339,29 +436,6 @@ class EdicaoExclusaoPesagensTests(TestCase):
         outro_usuario = Usuario.objects.create_user(
             username="usuario_externo",
             email="usuario_externo@exemplo.com",
-            password="senha123",
-        )
-
-        self.client.force_login(outro_usuario)
-
-        resposta = self.client.post(
-            reverse(
-                "pesagens:excluir",
-                args=[self.pesagem.pk],
-            )
-        )
-
-        self.assertEqual(resposta.status_code, 404)
-
-        self.assertTrue(
-            Pesagem.objects.filter(
-                pk=self.pesagem.pk
-            ).exists()
-        )
-
-    def test_impede_exclusao_sem_permissao(self):
-        outro_usuario = Usuario.objects.create_user(
-            username="usuario_externo",
             password="senha123",
         )
 

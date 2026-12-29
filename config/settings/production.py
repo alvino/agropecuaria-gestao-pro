@@ -40,15 +40,18 @@ SECURE_PROXY_SSL_HEADER = (
 
 SECURE_HSTS_SECONDS = env.int(
     "SECURE_HSTS_SECONDS",
-    default=0,
+    default=31536000,
 )
 
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool(
     "SECURE_HSTS_INCLUDE_SUBDOMAINS",
-    default=False,
+    default=True,
 )
 
-SECURE_HSTS_PRELOAD = False
+SECURE_HSTS_PRELOAD = env.bool(
+    "SECURE_HSTS_PRELOAD",
+    default=True,
+)
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
 

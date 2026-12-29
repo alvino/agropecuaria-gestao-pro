@@ -7,201 +7,182 @@ PERMISSAO_BAIXA_POR_MORTE = "animais.baixar_animal_por_morte"
 PERMISSAO_ALTERAR_SITUACAO_ANIMAL = "animais.alterar_situacao_animal"
 
 
-MODELOS_OPERACIONAIS = (
-    ("animais", "animal"),
-    ("lotes", "lote"),
-    ("pesagens", "pesagem"),
-)
-
-
-def gerar_permissoes(acoes):
-
+def _permissoes(app, modelos, acoes):
     return frozenset(
         f"{app}.{acao}_{modelo}"
-        for app, modelo in MODELOS_OPERACIONAIS
+        for modelo in modelos
         for acao in acoes
     )
 
 
-PERMISSOES_CONSULTA = (
-    gerar_permissoes(("view",))
-    | frozenset({
-        "propriedades.view_propriedade",
-    })
+# ==========================================
+# OPERACIONAL (animais, lotes e pesagens)
+# ==========================================
+
+MODELOS_OPERACIONAIS = ("animal", "lote", "pesagem")
+
+OPERACIONAL_LEITURA = _permissoes(
+    "animais",
+    ("animal",),
+    ("view",),
+) | _permissoes(
+    "lotes",
+    ("lote",),
+    ("view",),
+) | _permissoes(
+    "pesagens",
+    ("pesagem",),
+    ("view",),
 )
 
-
-PERMISSOES_OPERADOR = (
-    PERMISSOES_CONSULTA
-    | gerar_permissoes(("add", "change"))
+OPERACIONAL_ESCRITA = (
+    _permissoes("animais", ("animal",), ("add", "change"))
+    | _permissoes("lotes", ("lote",), ("add", "change"))
+    | _permissoes("pesagens", ("pesagem",), ("add", "change"))
 )
 
-
-PERMISSOES_GERENTE = (
-    PERMISSOES_OPERADOR
-    | gerar_permissoes(("delete",))
-    | frozenset({PERMISSAO_BAIXA_POR_MORTE})
+OPERACIONAL_EXCLUSAO = (
+    _permissoes("animais", ("animal",), ("delete",))
+    | _permissoes("lotes", ("lote",), ("delete",))
+    | _permissoes("pesagens", ("pesagem",), ("delete",))
 )
 
-
-PERMISSOES_ADMINISTRADOR = (
-    PERMISSOES_GERENTE
-    | frozenset({
-
-        PERMISSAO_ALTERAR_SITUACAO_ANIMAL,
-
-        "propriedades.add_propriedade",
-        "propriedades.change_propriedade",
-        "propriedades.delete_propriedade",
-
-        "propriedades.view_membrocliente",
-        "propriedades.add_membrocliente",
-        "propriedades.change_membrocliente",
-
-        "pesagens.view_faixaunidadeanimal",
-        "pesagens.add_faixaunidadeanimal",
-        "pesagens.change_faixaunidadeanimal",
-
-    })
-)
+PERMISSOES_BASE = OPERACIONAL_LEITURA | frozenset({
+    "propriedades.view_propriedade",
+})
 
 
 # ==========================================
-# PERMISSÕES - REPRODUÇÃO / IATF
+# REPRODUCAO / IATF
 # ==========================================
-
 
 MODELOS_REPRODUCAO = (
-
     "protocoloiatf",
-
     "animalprotocoloiatf",
-
     "etapaprotocoloiatf",
-
     "execucaoetapaiatf",
-
     "inseminacaoiatf",
-
     "diagnosticogestacao",
+)
 
+REPRODUCAO_LEITURA = _permissoes(
+    "reproducao",
+    MODELOS_REPRODUCAO,
+    ("view",),
+)
+
+REPRODUCAO_ESCRITA = _permissoes(
+    "reproducao",
+    MODELOS_REPRODUCAO,
+    ("view", "add", "change"),
 )
 
 
-def gerar_permissoes_reproducao(acoes):
+# ==========================================
+# SANIDADE
+# ==========================================
 
-    return frozenset(
-
-        f"reproducao.{acao}_{modelo}"
-
-        for modelo in MODELOS_REPRODUCAO
-
-        for acao in acoes
-
-    )
-
-
-PERMISSOES_CONSULTA = (
-
-    PERMISSOES_CONSULTA
-
-    | gerar_permissoes_reproducao(
-        ("view",)
-    )
-
-)
-
-
-PERMISSOES_OPERADOR = (
-
-    PERMISSOES_OPERADOR
-
-    | gerar_permissoes_reproducao(
-
-        ("view", "add", "change")
-
-    )
-
-)
-
-
-PERMISSOES_GERENTE = (
-
-    PERMISSOES_GERENTE
-
-    | gerar_permissoes_reproducao(
-
-        ("view", "add", "change")
-
-    )
-
-)
-
-
-PERMISSOES_ADMINISTRADOR = (
-
-    PERMISSOES_ADMINISTRADOR
-
-    | gerar_permissoes_reproducao(
-
-        ("view", "add", "change")
-
-    )
-
-    | frozenset({
-
-        "reproducao.delete_protocoloiatf",
-
-    })
-
-)
-
-
-# PERMISSOES SANIDADE 13.2
 MODELOS_SANIDADE = (
-    "produtosanitario", "ocorrenciasanitaria", "tratamentosanitario",
-    "aplicacaosanitaria", "procedimentosanitario", "agendamentosanitario",
+    "produtosanitario",
+    "ocorrenciasanitaria",
+    "tratamentosanitario",
+    "aplicacaosanitaria",
+    "procedimentosanitario",
+    "agendamentosanitario",
+)
+
+SANIDADE_LEITURA = _permissoes(
+    "sanidade",
+    MODELOS_SANIDADE,
+    ("view",),
+)
+
+SANIDADE_ESCRITA = _permissoes(
+    "sanidade",
+    MODELOS_SANIDADE,
+    ("view", "add", "change"),
+) - frozenset({
+    "sanidade.change_aplicacaosanitaria",
+    "sanidade.change_procedimentosanitario",
+})
+
+
+# ==========================================
+# PASTAGENS
+# ==========================================
+
+MODELOS_PASTAGENS = (
+    "forrageira",
+    "pasto",
+    "piquete",
+    "ocupacaopastagem",
+    "avaliacaopastagem",
+    "manejopastagem",
+)
+
+PASTAGENS_LEITURA = _permissoes(
+    "pastagens",
+    MODELOS_PASTAGENS,
+    ("view",),
+)
+
+PASTAGENS_ESCRITA = (
+    PASTAGENS_LEITURA
+    | _permissoes("pastagens", MODELOS_PASTAGENS, ("add",))
+    | _permissoes(
+        "pastagens",
+        MODELOS_PASTAGENS[:4],
+        ("change",),
+    )
 )
 
 
-def gerar_permissoes_sanidade(acoes):
-    return frozenset(f"sanidade.{acao}_{modelo}" for modelo in MODELOS_SANIDADE for acao in acoes)
+# ==========================================
+# ESTOQUE
+# ==========================================
+
+MODELOS_ESTOQUE_LEITURA = (
+    "categoria",
+    "unidade",
+    "produto",
+    "almoxarifado",
+    "saldo",
+    "movimento",
+)
+
+MODELOS_ESTOQUE_ESCRITA = (
+    "categoria",
+    "unidade",
+    "produto",
+    "almoxarifado",
+    "movimento",
+)
+
+ESTOQUE_LEITURA = _permissoes(
+    "estoque",
+    MODELOS_ESTOQUE_LEITURA,
+    ("view",),
+)
+
+ESTOQUE_OPERACAO = (
+    ESTOQUE_LEITURA
+    | _permissoes(
+        "estoque",
+        MODELOS_ESTOQUE_ESCRITA,
+        ("add",),
+    )
+)
+
+ESTOQUE_EDICAO = _permissoes(
+    "estoque",
+    ("categoria", "unidade", "produto", "almoxarifado"),
+    ("change",),
+)
 
 
-PERMISSOES_CONSULTA |= gerar_permissoes_sanidade(("view",))
-PERMISSOES_OPERADOR |= gerar_permissoes_sanidade(("view", "add", "change")) - frozenset(
-    {"sanidade.change_aplicacaosanitaria", "sanidade.change_procedimentosanitario"})
-PERMISSOES_GERENTE |= gerar_permissoes_sanidade(("view", "add", "change")) - frozenset(
-    {"sanidade.change_aplicacaosanitaria", "sanidade.change_procedimentosanitario"})
-PERMISSOES_ADMINISTRADOR |= gerar_permissoes_sanidade(("view", "add", "change")) - frozenset(
-    {"sanidade.change_aplicacaosanitaria", "sanidade.change_procedimentosanitario"})
-
-
-# PERMISSOES PASTAGENS 14.2
-MODELOS_PASTAGENS = ("forrageira", "pasto", "piquete",
-                     "ocupacaopastagem", "avaliacaopastagem", "manejopastagem")
-PERMISSOES_PASTAGENS_CONSULTA = frozenset(
-    f"pastagens.view_{m}" for m in MODELOS_PASTAGENS)
-PERMISSOES_PASTAGENS_ESCRITA = frozenset(f"pastagens.add_{m}" for m in MODELOS_PASTAGENS) | frozenset(
-    f"pastagens.change_{m}" for m in MODELOS_PASTAGENS[:4])
-PERMISSOES_CONSULTA |= PERMISSOES_PASTAGENS_CONSULTA
-PERMISSOES_OPERADOR |= PERMISSOES_PASTAGENS_CONSULTA | PERMISSOES_PASTAGENS_ESCRITA
-PERMISSOES_GERENTE |= PERMISSOES_PASTAGENS_CONSULTA | PERMISSOES_PASTAGENS_ESCRITA
-PERMISSOES_ADMINISTRADOR |= PERMISSOES_PASTAGENS_CONSULTA | PERMISSOES_PASTAGENS_ESCRITA
-
-
-# PERMISSOES ESTOQUE 15
-ESTOQUE_LEITURA = tuple("estoque.view_" + m for m in ("categoria",
-                        "unidade", "produto", "almoxarifado", "saldo", "movimento"))
-ESTOQUE_ESCRITA = tuple("estoque.add_" + m for m in ("categoria",
-                        "unidade", "produto", "almoxarifado", "movimento"))
-PERMISSOES_CONSULTA |= frozenset(ESTOQUE_LEITURA)
-PERMISSOES_OPERADOR |= frozenset(ESTOQUE_LEITURA + ESTOQUE_ESCRITA)
-PERMISSOES_GERENTE |= frozenset(ESTOQUE_LEITURA + ESTOQUE_ESCRITA)
-PERMISSOES_ADMINISTRADOR |= frozenset(ESTOQUE_LEITURA + ESTOQUE_ESCRITA)
-
-
-# CORRECAO MODULO 16 PACOTE 1
+# ==========================================
+# COMPRAS E VENDAS
+# ==========================================
 
 COMERCIAL_LEITURA = frozenset({
     "compras_vendas.view_pessoacomercial",
@@ -212,113 +193,195 @@ COMERCIAL_ESCRITA = frozenset({
     "compras_vendas.change_pessoacomercial",
 })
 
-PERMISSOES_CONSULTA |= COMERCIAL_LEITURA
-
-PERMISSOES_OPERADOR |= (
-    COMERCIAL_LEITURA | COMERCIAL_ESCRITA
+CV2_LEITURA = _permissoes(
+    "compras_vendas",
+    (
+        "pessoacomercial",
+        "compra",
+        "itemcompraanimal",
+        "itemcomprainsumo",
+        "despesacomercial",
+        "eventocomercial",
+    ),
+    ("view",),
 )
 
-PERMISSOES_GERENTE |= (
-    COMERCIAL_LEITURA | COMERCIAL_ESCRITA
+CV2_ESCRITA = frozenset({
+    "compras_vendas.add_pessoacomercial",
+    "compras_vendas.change_pessoacomercial",
+    "compras_vendas.add_compra",
+    "compras_vendas.change_compra",
+})
+
+CV2_GESTAO = frozenset({
+    "compras_vendas.confirmar_compra",
+    "compras_vendas.cancelar_compra",
+})
+
+CV3_LEITURA = _permissoes(
+    "compras_vendas",
+    (
+        "venda",
+        "itemvendaanimal",
+        "itemvendainsumo",
+        "despesavenda",
+        "eventovenda",
+    ),
+    ("view",),
 )
 
-PERMISSOES_ADMINISTRADOR |= (
-    COMERCIAL_LEITURA | COMERCIAL_ESCRITA
+CV3_ESCRITA = frozenset({
+    "compras_vendas.add_venda",
+    "compras_vendas.change_venda",
+})
+
+CV3_GESTAO = frozenset({
+    "compras_vendas.confirmar_venda",
+    "compras_vendas.cancelar_venda",
+})
+
+CV4_LEITURA = frozenset({
+    "compras_vendas.view_parcelacomercial",
+})
+
+
+# ==========================================
+# FINANCEIRO
+# ==========================================
+
+FINANCEIRO_LEITURA = _permissoes(
+    "financeiro",
+    (
+        "planoconta",
+        "contafinanceira",
+        "formapagamento",
+        "centrocusto",
+        "eventofinanceiro",
+    ),
+    ("view",),
 )
 
-# MODULO 16 PACOTE 2 PERMISSOES
-CV2_LEITURA = frozenset('compras_vendas.view_'+m for m in ('pessoacomercial', 'compra',
-                        'itemcompraanimal', 'itemcomprainsumo', 'despesacomercial', 'eventocomercial'))
-CV2_ESCRITA = frozenset({'compras_vendas.add_pessoacomercial', 'compras_vendas.change_pessoacomercial',
-                        'compras_vendas.add_compra', 'compras_vendas.change_compra'})
-CV2_GESTAO = frozenset(
-    {'compras_vendas.confirmar_compra', 'compras_vendas.cancelar_compra'})
-PERMISSOES_CONSULTA |= CV2_LEITURA
-PERMISSOES_OPERADOR |= CV2_LEITURA | CV2_ESCRITA
-PERMISSOES_GERENTE |= CV2_LEITURA | CV2_ESCRITA | CV2_GESTAO
-PERMISSOES_ADMINISTRADOR |= CV2_LEITURA | CV2_ESCRITA | CV2_GESTAO
+FINANCEIRO_LOCAL = _permissoes(
+    "financeiro",
+    ("contafinanceira", "centrocusto"),
+    ("add", "change"),
+)
 
-# MODULO 16 PACOTE 3
-CV3_LEITURA = frozenset('compras_vendas.view_'+m for m in ('venda',
-                        'itemvendaanimal', 'itemvendainsumo', 'despesavenda', 'eventovenda'))
-CV3_ESCRITA = frozenset(
-    {'compras_vendas.add_venda', 'compras_vendas.change_venda'})
-CV3_GESTAO = frozenset(
-    {'compras_vendas.confirmar_venda', 'compras_vendas.cancelar_venda'})
-PERMISSOES_CONSULTA |= CV3_LEITURA
-PERMISSOES_OPERADOR |= CV3_LEITURA | CV3_ESCRITA
-PERMISSOES_GERENTE |= CV3_LEITURA | CV3_ESCRITA | CV3_GESTAO
-PERMISSOES_ADMINISTRADOR |= CV3_LEITURA | CV3_ESCRITA | CV3_GESTAO
+FINANCEIRO_GLOBAL = _permissoes(
+    "financeiro",
+    ("planoconta", "formapagamento"),
+    ("add", "change"),
+)
 
+FINANCEIRO_P2 = frozenset({
+    "financeiro.view_titulofinanceiro",
+    "financeiro.add_titulofinanceiro",
+    "financeiro.view_liquidacaofinanceira",
+    "financeiro.liquidar_titulo",
+    "financeiro.estornar_titulo",
+    "financeiro.cancelar_titulo",
+})
 
-# PERMISSOES EDICAO ESTOQUE 15
-PERMISSOES_EDICAO_ESTOQUE = frozenset(
-    {"estoque.change_categoria", "estoque.change_unidade", "estoque.change_produto", "estoque.change_almoxarifado"})
-PERMISSOES_OPERADOR |= PERMISSOES_EDICAO_ESTOQUE
-PERMISSOES_GERENTE |= PERMISSOES_EDICAO_ESTOQUE
-PERMISSOES_ADMINISTRADOR |= PERMISSOES_EDICAO_ESTOQUE
+FINANCEIRO_P3 = frozenset({
+    "financeiro.view_integracaocomercial",
+    "financeiro.view_vinculotitulocomercial",
+    "financeiro.view_rateiocentrocusto",
+    "financeiro.integrar_comercial",
+    "financeiro.ratear_titulo",
+})
 
-# MODULO 16 PACOTE 4
-CV4_LEITURA = frozenset({'compras_vendas.view_parcelacomercial'})
-PERMISSOES_CONSULTA |= CV4_LEITURA
-PERMISSOES_OPERADOR |= CV4_LEITURA
-PERMISSOES_GERENTE |= CV4_LEITURA
-PERMISSOES_ADMINISTRADOR |= CV4_LEITURA
-
-# FINANCEIRO 17 PACOTE 1
-FIN17_LEITURA = frozenset('financeiro.view_'+m for m in ('planoconta','contafinanceira','formapagamento','centrocusto','eventofinanceiro'))
-FIN17_LOCAL = frozenset('financeiro.'+a+'_'+m for a in ('add','change') for m in ('contafinanceira','centrocusto'))
-FIN17_GLOBAL = frozenset('financeiro.'+a+'_'+m for a in ('add','change') for m in ('planoconta','formapagamento'))
-PERMISSOES_GERENTE |= FIN17_LEITURA | FIN17_LOCAL
-PERMISSOES_ADMINISTRADOR |= FIN17_LEITURA | FIN17_LOCAL | FIN17_GLOBAL
+FINANCEIRO_P4 = frozenset({
+    "financeiro.view_transferenciafinanceira",
+    "financeiro.add_transferenciafinanceira",
+    "financeiro.estornar_transferencia",
+})
 
 
-# FINANCEIRO 17 PACOTE 2
-FIN17_P2 = frozenset({'financeiro.view_titulofinanceiro','financeiro.add_titulofinanceiro','financeiro.view_liquidacaofinanceira','financeiro.liquidar_titulo','financeiro.estornar_titulo','financeiro.cancelar_titulo'})
-PERMISSOES_GERENTE |= FIN17_P2
-PERMISSOES_ADMINISTRADOR |= FIN17_P2
+# ==========================================
+# CHUVAS
+# ==========================================
 
+CHUVAS_CONSULTA = frozenset({
+    "chuvas.view_medicaochuva",
+})
 
-# FINANCEIRO 17 PACOTE 3
-FIN17_P3 = frozenset({'financeiro.view_integracaocomercial','financeiro.view_vinculotitulocomercial','financeiro.view_rateiocentrocusto','financeiro.integrar_comercial','financeiro.ratear_titulo'})
-PERMISSOES_GERENTE |= FIN17_P3
-PERMISSOES_ADMINISTRADOR |= FIN17_P3
-
-# FINANCEIRO 17 PACOTE 4
-FIN17_P4 = frozenset({'financeiro.view_transferenciafinanceira','financeiro.add_transferenciafinanceira','financeiro.estornar_transferencia'})
-PERMISSOES_GERENTE |= FIN17_P4
-PERMISSOES_ADMINISTRADOR |= FIN17_P4
-
-# Chuvas
-CHUVAS_CONSULTA = frozenset({"chuvas.view_medicaochuva"})
-CHUVAS_OPERACAO = CHUVAS_CONSULTA | {
+CHUVAS_OPERACAO = CHUVAS_CONSULTA | frozenset({
     "chuvas.add_medicaochuva",
     "chuvas.change_medicaochuva",
-}
-PERMISSOES_CONSULTA |= CHUVAS_CONSULTA
-PERMISSOES_OPERADOR |= CHUVAS_OPERACAO
-PERMISSOES_GERENTE |= CHUVAS_OPERACAO
-PERMISSOES_ADMINISTRADOR |= CHUVAS_OPERACAO
+})
+
+
+# ==========================================
+# COMPOSICAO POR PAPEL
+# ==========================================
+
+PERMISSOES_CONSULTA = (
+    PERMISSOES_BASE
+    | REPRODUCAO_LEITURA
+    | SANIDADE_LEITURA
+    | PASTAGENS_LEITURA
+    | ESTOQUE_LEITURA
+    | COMERCIAL_LEITURA
+    | CV2_LEITURA
+    | CV3_LEITURA
+    | CV4_LEITURA
+    | CHUVAS_CONSULTA
+)
+
+PERMISSOES_OPERADOR = (
+    PERMISSOES_CONSULTA
+    | OPERACIONAL_ESCRITA
+    | REPRODUCAO_ESCRITA
+    | SANIDADE_ESCRITA
+    | PASTAGENS_ESCRITA
+    | ESTOQUE_OPERACAO
+    | ESTOQUE_EDICAO
+    | COMERCIAL_ESCRITA
+    | CV2_ESCRITA
+    | CV3_ESCRITA
+    | CHUVAS_OPERACAO
+)
+
+PERMISSOES_GERENTE = (
+    PERMISSOES_OPERADOR
+    | OPERACIONAL_EXCLUSAO
+    | frozenset({PERMISSAO_BAIXA_POR_MORTE})
+    | CV2_GESTAO
+    | CV3_GESTAO
+    | FINANCEIRO_LEITURA
+    | FINANCEIRO_LOCAL
+    | FINANCEIRO_P2
+    | FINANCEIRO_P3
+    | FINANCEIRO_P4
+)
+
+PERMISSOES_ADMINISTRADOR = (
+    PERMISSOES_GERENTE
+    | frozenset({
+        PERMISSAO_ALTERAR_SITUACAO_ANIMAL,
+        "propriedades.add_propriedade",
+        "propriedades.change_propriedade",
+        "propriedades.delete_propriedade",
+        "propriedades.view_membrocliente",
+        "propriedades.add_membrocliente",
+        "propriedades.change_membrocliente",
+        "pesagens.view_faixaunidadeanimal",
+        "pesagens.add_faixaunidadeanimal",
+        "pesagens.change_faixaunidadeanimal",
+        "reproducao.delete_protocoloiatf",
+    })
+    | FINANCEIRO_GLOBAL
+)
 
 PERMISSOES_POR_PAPEL = {
-
-    Papel.ADMINISTRADOR:
-        PERMISSOES_ADMINISTRADOR,
-
-    Papel.GERENTE:
-        PERMISSOES_GERENTE,
-
-    Papel.OPERADOR:
-        PERMISSOES_OPERADOR,
-
-    Papel.CONSULTA:
-        PERMISSOES_CONSULTA,
-
+    Papel.ADMINISTRADOR: PERMISSOES_ADMINISTRADOR,
+    Papel.GERENTE: PERMISSOES_GERENTE,
+    Papel.OPERADOR: PERMISSOES_OPERADOR,
+    Papel.CONSULTA: PERMISSOES_CONSULTA,
 }
 
 
 def permissoes_do_papel(papel):
-
     return PERMISSOES_POR_PAPEL.get(
         papel,
         frozenset(),
