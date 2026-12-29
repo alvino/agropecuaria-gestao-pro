@@ -166,7 +166,7 @@ MENU_PRINCIPAL = [
     {
         "titulo": "Chuvas",
         "icone": "bi-cloud-rain",
-        "url": "chuvas:lista",
+        "url": "chuvas:painel",
         "namespace": "chuvas",
         "permissao": "chuvas.view_medicaochuva",
         "atalho": True,

@@ -32,7 +32,8 @@ class ChuvasTests(TestCase):
         sessao[CHAVE_CLIENTE] = self.organizacao.pk
         sessao[CHAVE_PROPRIEDADE] = self.fazenda.pk
         sessao.save()
-        self.lista = reverse("chuvas:lista")
+        self.painel = reverse("chuvas:painel")
+        self.historico = reverse("chuvas:historico")
         self.nova = reverse("chuvas:nova")
 
     def test_registra_decimal_na_propriedade_ativa_e_recusa_valores_invalidos(self):
@@ -44,7 +45,7 @@ class ChuvasTests(TestCase):
         self.assertFalse(MedicaoChuva.objects.exists())
 
         resposta = self.client.post(self.nova, {**dados, "milimetros": "0,5"})
-        self.assertRedirects(resposta, self.lista)
+        self.assertRedirects(resposta, self.historico)
         medicao = MedicaoChuva.objects.get()
         self.assertEqual(medicao.propriedade, self.fazenda)
         self.assertEqual(medicao.milimetros, Decimal("0.50"))
@@ -65,7 +66,7 @@ class ChuvasTests(TestCase):
         self.assertContains(resposta, "Já existe uma medição para esta data.")
 
         resposta = self.client.post(editar, {**dados, "milimetros": "20"})
-        self.assertRedirects(resposta, self.lista)
+        self.assertRedirects(resposta, self.historico)
         medicao.refresh_from_db()
         self.assertEqual(medicao.milimetros, Decimal("20"))
 
@@ -78,8 +79,41 @@ class ChuvasTests(TestCase):
         with self.assertRaises(IntegrityError), transaction.atomic():
             MedicaoChuva.objects.create(**dados, milimetros=20)
 
+    def test_modulo_exibe_opcoes_painel_e_historico(self):
+        for url in (self.painel, self.historico):
+            with self.subTest(url=url):
+                resposta = self.client.get(url)
+                self.assertEqual(resposta.status_code, 200)
+                self.assertContains(resposta, f'href="{self.painel}"')
+                self.assertContains(resposta, f'href="{self.historico}"')
+                self.assertContains(resposta, "Painel")
+                self.assertContains(resposta, "Histórico de chuvas")
+
+    def test_botoes_seguem_padrao_visual_do_modulo(self):
+        resposta = self.client.get(self.painel)
+        self.assertContains(resposta, f'class="btn btn-success" href="{self.nova}"')
+        self.assertContains(resposta, 'class="btn btn-sm btn-success"')
+        self.assertContains(resposta, 'class="btn btn-sm btn-outline-success"')
+        self.assertContains(resposta, "Limpar filtros")
+        self.assertNotContains(resposta, "Voltar ao mês atual")
+
+        resposta = self.client.get(self.historico)
+        self.assertContains(resposta, f'class="btn btn-success" href="{self.nova}"')
+        self.assertContains(resposta, "Limpar filtros")
+        self.assertNotContains(resposta, "Voltar ao mês atual")
+
+        medicao = MedicaoChuva.objects.create(
+            propriedade=self.fazenda, data=date(2024, 5, 21), milimetros=10,
+        )
+        resposta = self.client.get(self.historico, {
+            "inicio": "2024-05-21", "fim": "2024-05-21",
+        })
+        self.assertContains(resposta, f'href="{reverse("chuvas:editar", args=[medicao.pk])}"')
+        self.assertContains(resposta, 'class="btn btn-sm btn-outline-success"')
+        self.assertContains(resposta, 'title="Editar medição"')
+
     @patch("apps.chuvas.views.timezone.localdate", return_value=date(2024, 5, 21))
-    def test_historico_filtra_periodo_e_totais_respeitam_propriedade(self, _localdate):
+    def test_painel_mostra_totais_filtro_e_grafico_do_periodo(self, _localdate):
         MedicaoChuva.objects.bulk_create([
             MedicaoChuva(propriedade=self.fazenda, data=date(2024, 5, 12), milimetros=5),
             MedicaoChuva(propriedade=self.fazenda, data=date(2024, 4, 30), milimetros=10),
@@ -87,16 +121,33 @@ class ChuvasTests(TestCase):
             MedicaoChuva(propriedade=self.outra_fazenda, data=date(2024, 5, 12), milimetros=120),
         ])
 
-        resposta = self.client.get(self.lista, {"inicio": "2024-05-12", "fim": "2024-05-12"})
+        resposta = self.client.get(self.painel, {"inicio": "2024-05-12", "fim": "2024-05-12"})
+        self.assertTemplateUsed(resposta, "chuvas/painel.html")
         self.assertEqual(resposta.context["totais"], {"mes": Decimal("5"), "ano": Decimal("15")})
-        self.assertEqual([medicao.milimetros for medicao in resposta.context["pagina"]], [5])
+        self.assertNotIn("pagina", resposta.context)
         grafico = resposta.context["grafico_chuvas"]
         self.assertTrue(grafico["diario"])
         self.assertEqual(grafico["rotulos"], ["12/05/2024"])
         self.assertEqual(grafico["valores"], [5])
         self.assertContains(resposta, 'id="dadosGraficoChuvas"')
+        self.assertContains(resposta, "Filtrar painel por período")
 
-    def test_grafico_diario_cobre_todo_o_periodo_independente_da_paginacao(self):
+    def test_historico_filtra_periodo_e_respeita_propriedade(self):
+        MedicaoChuva.objects.bulk_create([
+            MedicaoChuva(propriedade=self.fazenda, data=date(2024, 5, 12), milimetros=5),
+            MedicaoChuva(propriedade=self.fazenda, data=date(2024, 4, 30), milimetros=10),
+            MedicaoChuva(propriedade=self.fazenda, data=date(2023, 12, 31), milimetros=15),
+            MedicaoChuva(propriedade=self.outra_fazenda, data=date(2024, 5, 12), milimetros=120),
+        ])
+
+        resposta = self.client.get(self.historico, {"inicio": "2024-05-12", "fim": "2024-05-12"})
+        self.assertTemplateUsed(resposta, "chuvas/historico.html")
+        self.assertNotIn("grafico_chuvas", resposta.context)
+        self.assertEqual([medicao.milimetros for medicao in resposta.context["pagina"]], [5])
+        self.assertNotContains(resposta, 'id="dadosGraficoChuvas"')
+        self.assertContains(resposta, "Filtrar histórico por período")
+
+    def test_grafico_diario_cobre_todo_o_periodo_filtrado(self):
         MedicaoChuva.objects.bulk_create([
             MedicaoChuva(
                 propriedade=self.fazenda,
@@ -106,17 +157,33 @@ class ChuvasTests(TestCase):
             for dia in range(27)
         ])
 
-        resposta = self.client.get(self.lista, {
-            "inicio": "2024-05-01", "fim": "2024-05-31", "page": 2,
+        resposta = self.client.get(self.painel, {
+            "inicio": "2024-05-01", "fim": "2024-05-31",
         })
 
-        self.assertEqual(resposta.context["pagina"].number, 2)
-        self.assertContains(resposta, 'href="?inicio=2024-05-01&amp;fim=2024-05-31&amp;page=1"')
         grafico = resposta.context["grafico_chuvas"]
         self.assertTrue(grafico["diario"])
         self.assertEqual(grafico["rotulos"][0], "01/05/2024")
         self.assertEqual(grafico["rotulos"][-1], "27/05/2024")
         self.assertEqual(grafico["valores"], [7.35] * 27)
+
+    def test_historico_pagina_e_preserva_filtro(self):
+        MedicaoChuva.objects.bulk_create([
+            MedicaoChuva(
+                propriedade=self.fazenda,
+                data=date(2024, 5, 1) + timedelta(days=dia),
+                milimetros=Decimal("7.35"),
+            )
+            for dia in range(27)
+        ])
+
+        resposta = self.client.get(self.historico, {
+            "inicio": "2024-05-01", "fim": "2024-05-31", "page": 2,
+        })
+
+        self.assertEqual(resposta.context["pagina"].number, 2)
+        self.assertEqual(len(resposta.context["pagina"]), 2)
+        self.assertContains(resposta, 'href="?inicio=2024-05-01&amp;fim=2024-05-31&amp;page=1"')
 
     def test_grafico_mensal_soma_apenas_medicoes_dentro_das_datas_filtradas(self):
         MedicaoChuva.objects.bulk_create([
@@ -130,7 +197,7 @@ class ChuvasTests(TestCase):
             ]
         ])
 
-        resposta = self.client.get(self.lista, {"inicio": "2024-05-01", "fim": "2024-06-01"})
+        resposta = self.client.get(self.painel, {"inicio": "2024-05-01", "fim": "2024-06-01"})
 
         grafico = resposta.context["grafico_chuvas"]
         self.assertFalse(grafico["diario"])
@@ -149,8 +216,7 @@ class ChuvasTests(TestCase):
             ]
         ])
 
-        resposta = self.client.get(self.lista)
-
+        resposta = self.client.get(self.painel)
         filtro = resposta.context["filtro"]
         self.assertEqual(filtro["inicio"].value(), "2024-05-01")
         self.assertEqual(filtro["fim"].value(), "2024-05-21")
@@ -158,17 +224,22 @@ class ChuvasTests(TestCase):
         self.assertTrue(grafico["diario"])
         self.assertEqual(grafico["rotulos"], ["01/05/2024", "21/05/2024"])
         self.assertEqual(grafico["valores"], [5, 10])
+
+        resposta = self.client.get(self.historico)
+        filtro = resposta.context["filtro"]
+        self.assertEqual(filtro["inicio"].value(), "2024-05-01")
+        self.assertEqual(filtro["fim"].value(), "2024-05-21")
         self.assertEqual(resposta.context["pagina"].paginator.count, 2)
 
-        resposta = self.client.get(self.lista, {"inicio": "", "fim": ""})
+        resposta = self.client.get(self.historico, {"inicio": "", "fim": ""})
         self.assertEqual(resposta.context["pagina"].paginator.count, 4)
 
     def test_grafico_sem_medicoes_e_com_filtro_invalido(self):
-        resposta = self.client.get(self.lista, {"inicio": "2024-05-01"})
+        resposta = self.client.get(self.painel, {"inicio": "2024-05-01"})
         self.assertContains(resposta, "Sem medições para o gráfico")
         self.assertNotContains(resposta, 'id="dadosGraficoChuvas"')
 
-        resposta = self.client.get(self.lista, {"inicio": "2024-06-01", "fim": "2024-05-01"})
+        resposta = self.client.get(self.painel, {"inicio": "2024-06-01", "fim": "2024-05-01"})
         self.assertIn("fim", resposta.context["filtro"].errors)
         self.assertIsNone(resposta.context["grafico_chuvas"])
         self.assertNotContains(resposta, 'id="dadosGraficoChuvas"')
@@ -183,7 +254,8 @@ class ChuvasTests(TestCase):
 
         self.membro.papel = MembroCliente.Papel.CONSULTA
         self.membro.save(update_fields=["papel"])
-        self.assertEqual(self.client.get(self.lista).status_code, 200)
+        self.assertEqual(self.client.get(self.painel).status_code, 200)
+        self.assertEqual(self.client.get(self.historico).status_code, 200)
         self.assertEqual(self.client.post(self.nova, dados).status_code, 403)
 
         medicao.refresh_from_db()

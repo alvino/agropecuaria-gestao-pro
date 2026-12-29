@@ -1,7 +1,7 @@
 {% extends "chuvas/base.html" %}
 
 {% block acoes_chuvas %}
-    <a class="btn btn-outline-secondary" href="{% url 'chuvas:lista' %}">
+    <a class="btn btn-outline-secondary" href="{% url 'chuvas:historico' %}">
         <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
     </a>
 {% endblock %}
@@ -26,9 +26,9 @@
                 {% endfor %}
             </div>
             <div class="d-flex justify-content-end flex-wrap gap-2 mt-4">
-                <a class="btn btn-outline-secondary" href="{% url 'chuvas:lista' %}">Cancelar</a>
+                <a class="btn btn-outline-secondary" href="{% url 'chuvas:historico' %}">Cancelar</a>
                 <button type="submit" class="btn btn-success">
-                    <i class="bi bi-check-lg" aria-hidden="true"></i> Salvar medição
+                    <i class="bi bi-floppy" aria-hidden="true"></i> Salvar medição
                 </button>
             </div>
         </form>

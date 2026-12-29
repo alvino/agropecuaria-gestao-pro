@@ -14,11 +14,9 @@
     <nav aria-label="Caminho de navegação">
         <ol class="breadcrumb small">
             <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'chuvas:painel' %}">Chuvas</a></li>
             {% if titulo %}
-                <li class="breadcrumb-item"><a href="{% url 'chuvas:lista' %}">Chuvas</a></li>
                 <li class="breadcrumb-item active" aria-current="page">{{ titulo }}</li>
-            {% else %}
-                <li class="breadcrumb-item active" aria-current="page">Chuvas</li>
             {% endif %}
         </ol>
     </nav>
@@ -31,8 +29,23 @@
             </h1>
             <p class="pagina-descricao">Medições do pluviômetro por propriedade.</p>
         </div>
-        <div class="pagina-acoes">{% block acoes_chuvas %}{% endblock %}</div>
+        <div class="pagina-acoes">
+            {% block acoes_chuvas %}{% endblock %}
+        </div>
     </div>
+
+    <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Opções do módulo de chuvas">
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'painel' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'painel' %}aria-current="page"{% endif %}
+           href="{% url 'chuvas:painel' %}">
+            <i class="bi bi-speedometer2" aria-hidden="true"></i> Painel
+        </a>
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'historico' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'historico' %}aria-current="page"{% endif %}
+           href="{% url 'chuvas:historico' %}">
+            <i class="bi bi-list-ul" aria-hidden="true"></i> Histórico de chuvas
+        </a>
+    </nav>
 
     {% if contexto_ativo.propriedade %}
         {% include "includes/contexto_operacional_visual.html" %}

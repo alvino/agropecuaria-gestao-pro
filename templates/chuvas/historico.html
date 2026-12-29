@@ -1,5 +1,4 @@
 {% extends "chuvas/base.html" %}
-{% load static %}
 
 {% block acoes_chuvas %}
     {% if pode_cadastrar %}
@@ -11,21 +10,12 @@
 
 {% block conteudo_chuvas %}
 {% if contexto_ativo.propriedade %}
-    <div class="row g-3 mb-4">
-        <div class="col-sm-6">
-            {% include "dashboard/includes/indicador.html" with titulo="Total no mês atual" valor=totais.mes unidade="mm" icone="bi-calendar-month" descricao="Chuva registrada desde o início do mês" only %}
-        </div>
-        <div class="col-sm-6">
-            {% include "dashboard/includes/indicador.html" with titulo="Total no ano atual" valor=totais.ano unidade="mm" icone="bi-calendar3" descricao="Chuva registrada desde o início do ano" only %}
-        </div>
-    </div>
-
     <section class="card mb-4">
         <h2 class="card-header h6 mb-0">
             <i class="bi bi-funnel" aria-hidden="true"></i> Filtrar histórico por período
         </h2>
         <div class="card-body">
-            <form method="get" action="{% url 'chuvas:lista' %}">
+            <form method="get" action="{% url 'chuvas:historico' %}">
                 <div class="row g-3">
                     {% for campo in filtro %}
                         <div class="col-md-6 col-xl-4">
@@ -39,43 +29,13 @@
                     <button class="btn btn-success" type="submit">
                         <i class="bi bi-search" aria-hidden="true"></i> Pesquisar
                     </button>
-                    <a class="btn btn-outline-secondary" href="{% url 'chuvas:lista' %}">Voltar ao mês atual</a>
+                    <a class="btn btn-outline-secondary" href="{% url 'chuvas:historico' %}">
+                        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpar filtros
+                    </a>
                 </div>
             </form>
         </div>
     </section>
-
-    {% if grafico_chuvas %}
-        <section class="card mb-4" aria-labelledby="tituloGraficoChuvas">
-            <div class="card-header">
-                <h2 class="h6 mb-0" id="tituloGraficoChuvas">
-                    <i class="bi bi-bar-chart" aria-hidden="true"></i> Volume de chuva (mm)
-                </h2>
-            </div>
-            <div class="card-body">
-                <p class="small text-muted" id="periodoGraficoChuvas">
-                    {% if grafico_chuvas.diario %}
-                        Volume diário registrado no período filtrado.
-                    {% else %}
-                        Total mensal registrado no período filtrado.
-                    {% endif %}
-                    Apenas períodos com medição são exibidos.
-                </p>
-                {% if grafico_chuvas.rotulos %}
-                    <div class="dashboard-chart" id="areaGraficoChuvas" hidden>
-                        <canvas id="graficoChuvas" role="img" aria-labelledby="tituloGraficoChuvas"
-                                aria-describedby="periodoGraficoChuvas"></canvas>
-                    </div>
-                    <p class="small text-muted mb-0" id="avisoGraficoChuvas">
-                        Se o gráfico não aparecer, consulte a tabela do histórico abaixo.
-                    </p>
-                    {{ grafico_chuvas|json_script:"dadosGraficoChuvas" }}
-                {% else %}
-                    {% include "includes/estado_vazio.html" with titulo="Sem medições para o gráfico" descricao="Altere o período no filtro acima ou registre novas medições." only %}
-                {% endif %}
-            </div>
-        </section>
-    {% endif %}
 
     <section class="card">
         <div class="card-header d-flex justify-content-between flex-wrap gap-2">
@@ -101,7 +61,10 @@
                                 <td>{{ medicao.milimetros|floatformat:"-2" }}</td>
                                 {% if pode_editar %}
                                     <td class="text-end">
-                                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'chuvas:editar' medicao.pk %}">
+                                        <a class="btn btn-sm btn-outline-success"
+                                           href="{% url 'chuvas:editar' medicao.pk %}"
+                                           title="Editar medição"
+                                           aria-label="Editar medição de {{ medicao.data|date:'d/m/Y' }}">
                                             <i class="bi bi-pencil" aria-hidden="true"></i> Editar
                                         </a>
                                     </td>
@@ -142,15 +105,4 @@
         Selecione uma propriedade no topo da página para consultar ou registrar medições.
     </div>
 {% endif %}
-{% endblock %}
-
-{% block extra_js %}
-    {{ block.super }}
-    {% if grafico_chuvas.rotulos %}
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"
-                integrity="sha384-T/4KgSWuZEPozpPz7rnnp/5lDSnpY1VPJCojf1S81uTHS1E38qgLfMgVsAeRCWc4"
-                crossorigin="anonymous"
-                defer></script>
-        <script src="{% static 'js/chuvas.js' %}" defer></script>
-    {% endif %}
 {% endblock %}
