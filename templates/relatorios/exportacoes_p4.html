@@ -1,5 +1,17 @@
-<div class="d-flex flex-wrap gap-2 my-3" aria-label="Exportações">
-<a class="btn btn-outline-success" href="{% url 'relatorios:exportar' tipo 'pdf' %}?{% for f in form %}{{ f.name|urlencode }}={{ f.value|default_if_none:''|urlencode }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">PDF</a>
-<a class="btn btn-outline-success" href="{% url 'relatorios:exportar' tipo 'xlsx' %}?{% for f in form %}{{ f.name|urlencode }}={{ f.value|default_if_none:''|urlencode }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">Excel</a>
-<a class="btn btn-outline-success" href="{% url 'relatorios:exportar' tipo 'csv' %}?{% for f in form %}{{ f.name|urlencode }}={{ f.value|default_if_none:''|urlencode }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">CSV</a>
-<small class="text-muted align-self-center">Exporta todas as seções, não apenas a página atual. Limites: PDF 2.000; Excel/CSV 10.000 linhas.</small></div>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3" aria-label="Exportações">
+    <div class="btn-group" role="group" aria-label="Exportar relatório">
+        <a class="btn btn-sm btn-outline-success"
+           href="{% url 'relatorios:exportar' tipo 'pdf' %}?{% for f in form %}{{ f.name|urlencode }}={{ f.value|default_if_none:''|urlencode }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">
+            <i class="bi bi-filetype-pdf" aria-hidden="true"></i> PDF
+        </a>
+        <a class="btn btn-sm btn-outline-success"
+           href="{% url 'relatorios:exportar' tipo 'xlsx' %}?{% for f in form %}{{ f.name|urlencode }}={{ f.value|default_if_none:''|urlencode }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">
+            <i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Excel
+        </a>
+        <a class="btn btn-sm btn-outline-success"
+           href="{% url 'relatorios:exportar' tipo 'csv' %}?{% for f in form %}{{ f.name|urlencode }}={{ f.value|default_if_none:''|urlencode }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">
+            <i class="bi bi-filetype-csv" aria-hidden="true"></i> CSV
+        </a>
+    </div>
+    <small class="text-muted">Exporta todas as seções, não apenas a página atual. Limites: PDF 2.000; Excel/CSV 10.000 linhas.</small>
+</div>

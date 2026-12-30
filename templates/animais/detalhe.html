@@ -1,21 +1,14 @@
 
-{% extends "base.html" %}
+{% extends "animais/base.html" %}
 {% load static %}
 
 {% block title %}
     Animal {{ animal.identificacao }}
 {% endblock %}
 
-{% block extra_css %}
-
-<link rel="stylesheet"
-      href="{% static 'css/animais.css' %}">
-
-{% endblock %}
-
 {% block content %}
 
-<div class="pagina-modulo modulo-animais">
+<div class="pagina-modulo modulo-animais agro-operacional">
 
     <!-- NAVEGAÇÃO -->
 
@@ -142,6 +135,8 @@
         </div>
 
     </div>
+
+    {% include "includes/contexto_operacional_visual.html" %}
 
     <!-- AVISO DE ANIMAL INATIVO -->
 
@@ -706,7 +701,7 @@
 
                     {% else %}
 
-                    <div class="animal-lista-vazia">
+                    <div class="animal-lista-vazia estado-vazio">
 
                         <i class="bi bi-speedometer2"></i>
 

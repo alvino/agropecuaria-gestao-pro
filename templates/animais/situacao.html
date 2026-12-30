@@ -1,5 +1,5 @@
 
-{% extends "base.html" %}
+{% extends "animais/base.html" %}
 {% load static %}
 
 {% block title %}
@@ -8,16 +8,9 @@
 
 {% endblock %}
 
-{% block extra_css %}
-
-<link rel="stylesheet"
-      href="{% static 'css/animais.css' %}">
-
-{% endblock %}
-
 {% block content %}
 
-<div class="pagina-modulo modulo-animais">
+<div class="pagina-modulo modulo-animais agro-operacional">
 
     <nav aria-label="breadcrumb">
 
@@ -64,6 +57,8 @@
         </p>
 
     </div>
+
+    {% include "includes/contexto_operacional_visual.html" %}
 
     <div class="row justify-content-center">
 

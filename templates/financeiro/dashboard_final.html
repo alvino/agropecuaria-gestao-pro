@@ -1,1 +1,154 @@
-{% extends 'base.html' %}{% block content %}<h1>Dashboard financeiro</h1><form method="get" class="card card-body mb-3">{{ form.as_p }}<button class="btn btn-success">Filtrar período</button></form>{% if d %}<p class="text-muted">Saldo bancário consolidado da propriedade selecionada (não rateado por centro); vencidos na data atual; realizado pela data da liquidação/estorno; previsto pelo vencimento (atrasados alocados hoje).</p><div class="row g-3">{% for c,s in d.contas %}<div class="col-md-4"><div class="card card-body">{{ c.propriedade }} / {{ c }}<strong>R$ {{ s|floatformat:2 }}</strong></div></div>{% endfor %}</div><div class="row g-3 my-3"><div class="col-md-4"><div class="card card-body">Saldo atual<strong>R$ {{ d.saldo|floatformat:2 }}</strong></div></div><div class="col-md-4"><div class="card card-body">Recebimentos líquidos realizados<strong>R$ {{ d.real_receber|floatformat:2 }}</strong></div></div><div class="col-md-4"><div class="card card-body">Pagamentos líquidos realizados<strong>R$ {{ d.real_pagar|floatformat:2 }}</strong></div></div><div class="col-md-4"><div class="card card-body">A receber previsto<strong>R$ {{ d.prev_receber|floatformat:2 }}</strong></div></div><div class="col-md-4"><div class="card card-body">A pagar previsto<strong>R$ {{ d.prev_pagar|floatformat:2 }}</strong></div></div><div class="col-md-4"><div class="card card-body">Saldo projetado{% if d.saldo_projetado != None %}<strong>R$ {{ d.saldo_projetado|floatformat:2 }}</strong>{% else %}<span>Selecione período que inclua hoje, sem filtro por centro.</span>{% endif %}</div></div></div><p>Vencidos a pagar: R$ {{ d.vencidos.pagar|floatformat:2 }} | Vencidos a receber: R$ {{ d.vencidos.receber|floatformat:2 }}</p><h2 class="h4">Fluxo líquido por dia</h2><table class="table"><thead><tr><th>Data</th><th>Tipo</th><th>Fluxo líquido</th></tr></thead><tbody>{% for dia,tipo,valor in d.dias %}<tr><td>{{ dia|date:'d/m/Y' }}</td><td>{{ tipo }}</td><td>R$ {{ valor|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="3">Sem lançamentos no período.</td></tr>{% endfor %}</tbody></table><a class="btn btn-outline-success" href="{% url 'financeiro:relatorios_financeiros' %}?inicio={{ form.cleaned_data.inicio|date:'Y-m-d' }}&fim={{ form.cleaned_data.fim|date:'Y-m-d' }}{% if form.cleaned_data.propriedade %}&propriedade={{ form.cleaned_data.propriedade.pk }}{% endif %}{% if form.cleaned_data.centro %}&centro={{ form.cleaned_data.centro.pk }}{% endif %}">Relatórios</a>{% endif %}{% endblock %}
+{% extends "financeiro/base.html" %}
+
+{% block title %}Dashboard financeiro{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Dashboard financeiro</li>
+{% endblock %}
+
+{% block titulo_pagina %}Dashboard financeiro{% endblock %}
+{% block descricao_pagina %}Indicadores financeiros consolidados por período, propriedade e centro de custo.{% endblock %}
+
+{% block acoes_pagina %}
+    {% if d %}
+        <a class="btn btn-outline-success"
+           href="{% url 'financeiro:relatorios_financeiros' %}?inicio={{ form.cleaned_data.inicio|date:'Y-m-d' }}&fim={{ form.cleaned_data.fim|date:'Y-m-d' }}{% if form.cleaned_data.propriedade %}&propriedade={{ form.cleaned_data.propriedade.pk }}{% endif %}{% if form.cleaned_data.centro %}&centro={{ form.cleaned_data.centro.pk }}{% endif %}">
+            <i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> Relatórios
+        </a>
+    {% endif %}
+{% endblock %}
+
+{% block conteudo_financeiro %}
+    <section class="card agro-filtros mb-4" aria-labelledby="tituloFiltroDashboard">
+        <h2 class="card-header h6 mb-0" id="tituloFiltroDashboard">
+            <i class="bi bi-funnel" aria-hidden="true"></i> Filtros de pesquisa
+        </h2>
+        <div class="card-body">
+            <form method="get" action="{% url 'financeiro:dashboard_financeiro' %}">
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <div class="row g-3 align-items-end">
+                    {% for campo in form.visible_fields %}
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            {% include "financeiro/includes/campo.html" with campo=campo only %}
+                        </div>
+                    {% endfor %}
+                    <div class="col-12 col-xl-auto">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-success" type="submit">
+                                <i class="bi bi-search" aria-hidden="true"></i> Pesquisar
+                            </button>
+                            <a href="{% url 'financeiro:dashboard_financeiro' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpar filtros
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    {% if d %}
+        <div class="alert alert-info d-flex align-items-start gap-2" role="status">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            <div>
+                Saldo bancário consolidado da propriedade selecionada (não rateado por centro);
+                vencidos na data atual; realizado pela data da liquidação/estorno; previsto pelo vencimento
+                (atrasados alocados hoje).
+            </div>
+        </div>
+
+        {% if d.contas %}
+            <section class="mb-4" aria-labelledby="tituloContasDashboard">
+                <h2 class="h5 fw-semibold mb-3" id="tituloContasDashboard">
+                    <i class="bi bi-bank me-1" aria-hidden="true"></i> Saldo por conta
+                </h2>
+                <div class="row g-3">
+                    {% for c,s in d.contas %}
+                        <div class="col-12 col-md-6 col-xl-4">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <div class="agro-indicador-label">{{ c.propriedade }} / {{ c }}</div>
+                                        <div class="agro-indicador-icone">
+                                            <i class="bi bi-bank" aria-hidden="true"></i>
+                                        </div>
+                                    </div>
+                                    <div class="agro-indicador-valor">R$ {{ s|floatformat:2 }}</div>
+                                    <div class="dashboard-indicador-descricao">Saldo bancário consolidado</div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-xl-4">
+                {% include "dashboard/includes/indicador.html" with titulo="Saldo atual (R$)" valor=d.saldo|floatformat:2 icone="bi-wallet2" descricao="Saldo consolidado das contas" only %}
+            </div>
+            <div class="col-12 col-sm-6 col-xl-4">
+                {% include "dashboard/includes/indicador.html" with titulo="Recebimentos líquidos realizados (R$)" valor=d.real_receber|floatformat:2 icone="bi-arrow-down-circle" descricao="Realizado pela data da liquidação/estorno" only %}
+            </div>
+            <div class="col-12 col-sm-6 col-xl-4">
+                {% include "dashboard/includes/indicador.html" with titulo="Pagamentos líquidos realizados (R$)" valor=d.real_pagar|floatformat:2 icone="bi-arrow-up-circle" descricao="Realizado pela data da liquidação/estorno" only %}
+            </div>
+            <div class="col-12 col-sm-6 col-xl-4">
+                {% include "dashboard/includes/indicador.html" with titulo="A receber previsto (R$)" valor=d.prev_receber|floatformat:2 icone="bi-calendar-check" descricao="Previsto pelo vencimento" only %}
+            </div>
+            <div class="col-12 col-sm-6 col-xl-4">
+                {% include "dashboard/includes/indicador.html" with titulo="A pagar previsto (R$)" valor=d.prev_pagar|floatformat:2 icone="bi-calendar-x" descricao="Previsto pelo vencimento" only %}
+            </div>
+            <div class="col-12 col-sm-6 col-xl-4">
+                {% if d.saldo_projetado != None %}
+                    {% include "dashboard/includes/indicador.html" with titulo="Saldo projetado (R$)" valor=d.saldo_projetado|floatformat:2 icone="bi-graph-up-arrow" descricao="Saldo atual com os previstos do período" only %}
+                {% else %}
+                    {% include "dashboard/includes/indicador.html" with titulo="Saldo projetado (R$)" valor=None icone="bi-graph-up-arrow" descricao="Selecione período que inclua hoje, sem filtro por centro." only %}
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="alert alert-warning d-flex flex-wrap align-items-center gap-3" role="status">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            <div><strong>Vencidos a pagar:</strong> R$ {{ d.vencidos.pagar|floatformat:2 }}</div>
+            <div><strong>Vencidos a receber:</strong> R$ {{ d.vencidos.receber|floatformat:2 }}</div>
+        </div>
+
+        <section class="card" aria-labelledby="tituloFluxoDiario">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h2 class="h6 mb-0" id="tituloFluxoDiario">
+                    <i class="bi bi-graph-up" aria-hidden="true"></i> Fluxo líquido por dia
+                </h2>
+                <span class="small text-muted">{{ d.dias|length }} registro(s)</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Data</th>
+                            <th scope="col">Tipo</th>
+                            <th scope="col" class="text-end">Fluxo líquido (R$)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dia,tipo,valor in d.dias %}
+                            <tr>
+                                <td class="text-nowrap">{{ dia|date:"d/m/Y" }}</td>
+                                <td>{{ tipo }}</td>
+                                <td class="text-end text-nowrap">{{ valor|floatformat:2 }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="3">
+                                    {% include "includes/estado_vazio.html" with titulo="Sem lançamentos no período" descricao="Ajuste o período ou os filtros para visualizar o fluxo líquido diário." icone="bi-graph-up" only %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}

@@ -214,6 +214,29 @@ class PainelPesagensTests(TestCase):
 
         self.assertEqual(resposta.status_code, 200)
 
+    def test_painel_usa_padrao_visual_do_modulo(self):
+        resposta = self.client.get(
+            reverse("pesagens:painel")
+        )
+
+        self.assertTemplateUsed(resposta, "pesagens/painel.html")
+        self.assertContains(
+            resposta,
+            'class="pagina-modulo modulo-pesagens agro-operacional"',
+        )
+        self.assertContains(resposta, 'class="pagina-cabecalho"')
+        self.assertContains(resposta, 'class="card agro-filtros mb-4"')
+        self.assertContains(resposta, "Pesquisar")
+        self.assertContains(resposta, "Limpar filtros")
+        self.assertContains(
+            resposta,
+            f'href="{reverse("pesagens:lista")}"',
+        )
+        self.assertContains(
+            resposta,
+            f'href="{reverse("pesagens:nova")}"',
+        )
+
 
 class CriacaoPesagensTests(TestCase):
 
@@ -258,6 +281,21 @@ class CriacaoPesagensTests(TestCase):
 
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, self.animal.identificacao)
+
+    def test_formulario_usa_padrao_visual_do_modulo(self):
+        resposta = self.client.get(
+            reverse("pesagens:nova")
+        )
+
+        self.assertTemplateUsed(resposta, "pesagens/form.html")
+        self.assertContains(
+            resposta,
+            'class="pagina-modulo modulo-pesagens agro-operacional"',
+        )
+        self.assertContains(resposta, 'class="form-label"')
+        self.assertContains(resposta, "Registrar pesagem")
+        self.assertContains(resposta, "Cancelar")
+        self.assertContains(resposta, "bi-floppy")
 
     def test_registra_nova_pesagem(self):
         resposta = self.client.post(
@@ -365,6 +403,94 @@ class EdicaoExclusaoPesagensTests(TestCase):
         )
 
         self.assertEqual(resposta.status_code, 200)
+
+    def test_lista_usa_padrao_visual_e_acoes_por_linha(self):
+        resposta = self.client.get(
+            reverse("pesagens:lista")
+        )
+
+        self.assertTemplateUsed(resposta, "pesagens/lista.html")
+        self.assertContains(
+            resposta,
+            'class="pagina-modulo modulo-pesagens agro-operacional"',
+        )
+        self.assertContains(resposta, 'class="table-responsive"')
+        self.assertContains(
+            resposta,
+            f'href="{reverse("pesagens:historico", args=[self.animal.pk])}"',
+        )
+        self.assertContains(
+            resposta,
+            f'href="{reverse("pesagens:editar", args=[self.pesagem.pk])}"',
+        )
+        self.assertContains(
+            resposta,
+            f'href="{reverse("pesagens:excluir", args=[self.pesagem.pk])}"',
+        )
+        self.assertContains(
+            resposta,
+            'class="btn btn-sm btn-outline-success"',
+        )
+        self.assertContains(
+            resposta,
+            'class="btn btn-sm btn-outline-danger"',
+        )
+
+    def test_lista_oculta_acoes_sem_permissao(self):
+        usuario_consulta = Usuario.objects.create_user(
+            username="usuario_consulta_pesagem",
+            email="usuario_consulta_pesagem@exemplo.com",
+            password="senha123",
+        )
+        MembroCliente.objects.create(
+            usuario=usuario_consulta,
+            cliente=self.cliente,
+            papel=MembroCliente.Papel.CONSULTA,
+            ativo=True,
+        )
+        self.client.force_login(usuario_consulta)
+
+        resposta = self.client.get(
+            reverse("pesagens:lista")
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(
+            resposta,
+            f'href="{reverse("pesagens:historico", args=[self.animal.pk])}"',
+        )
+        self.assertNotContains(
+            resposta,
+            f'href="{reverse("pesagens:nova")}"',
+        )
+        self.assertNotContains(
+            resposta,
+            f'href="{reverse("pesagens:editar", args=[self.pesagem.pk])}"',
+        )
+        self.assertNotContains(
+            resposta,
+            f'href="{reverse("pesagens:excluir", args=[self.pesagem.pk])}"',
+        )
+
+    def test_confirmacao_exclusao_usa_padrao_visual(self):
+        resposta = self.client.get(
+            reverse(
+                "pesagens:excluir",
+                args=[self.pesagem.pk],
+            )
+        )
+
+        self.assertTemplateUsed(
+            resposta,
+            "pesagens/confirmar_exclusao.html",
+        )
+        self.assertContains(
+            resposta,
+            'class="pagina-modulo modulo-pesagens agro-operacional"',
+        )
+        self.assertContains(resposta, "Confirmar exclusão")
+        self.assertContains(resposta, "btn-outline-secondary")
+        self.assertContains(resposta, "btn-danger")
 
     def test_editar_pesagem(self):
         resposta = self.client.post(
@@ -1238,3 +1364,57 @@ class InterfaceConfiguracaoUATests(TestCase):
             ).count(),
             1,
         )
+
+    def test_lista_configuracao_usa_padrao_visual(self):
+        resposta = self.client.get(
+            reverse("pesagens:faixas_ua"),
+            {"cliente": self.cliente.pk},
+        )
+
+        self.assertTemplateUsed(
+            resposta,
+            "pesagens/configuracao/lista.html",
+        )
+        self.assertContains(
+            resposta,
+            'class="pagina-modulo modulo-pesagens agro-operacional"',
+        )
+        self.assertContains(resposta, 'class="card agro-filtros mb-4"')
+        self.assertContains(resposta, "Referência de 1 UA")
+        self.assertContains(resposta, "Faixas ativas")
+        self.assertContains(resposta, "Pesquisar")
+        self.assertContains(resposta, "Limpar filtros")
+        self.assertContains(resposta, 'class="card dashboard-card h-100"')
+        self.assertContains(
+            resposta,
+            'class="btn btn-sm btn-outline-success"',
+        )
+
+    def test_formulario_configuracao_usa_padrao_visual(self):
+        resposta_nova = self.client.get(
+            reverse(
+                "pesagens:nova_faixa_ua",
+                args=[self.cliente.pk],
+            )
+        )
+        resposta_edicao = self.client.get(
+            reverse(
+                "pesagens:editar_faixa_ua",
+                args=[self.faixa.pk],
+            )
+        )
+
+        for resposta in (resposta_nova, resposta_edicao):
+            self.assertEqual(resposta.status_code, 200)
+            self.assertTemplateUsed(
+                resposta,
+                "pesagens/configuracao/form.html",
+            )
+            self.assertContains(
+                resposta,
+                'class="pagina-modulo modulo-pesagens agro-operacional"',
+            )
+            self.assertContains(resposta, 'class="agro-contexto mb-4"')
+            self.assertContains(resposta, "Referência de peso")
+            self.assertContains(resposta, "Cancelar")
+            self.assertContains(resposta, "bi-floppy")

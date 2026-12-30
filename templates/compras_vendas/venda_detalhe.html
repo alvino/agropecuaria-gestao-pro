@@ -1,9 +1,375 @@
-{% extends 'compras_vendas/base.html' %}{% block comercial_content %}<h2 class="h4">{{ venda }} — {{ venda.get_situacao_display }}</h2><div class="card card-body mb-3"><p>{{ venda.propriedade }} · {{ venda.comprador }} · {{ venda.data|date:'d/m/Y' }}</p><p>Documento: {{ venda.documento|default:'—' }} · GTA: {{ venda.gta|default:'—' }}</p><p>{{ venda.observacoes|linebreaksbr }}</p><strong>Bruto: R$ {{ venda.bruto|floatformat:2 }} · Despesas: R$ {{ venda.total_despesas|floatformat:2 }} · Líquido: R$ {{ venda.liquido|floatformat:2 }}</strong></div>
-{% if venda.situacao == 'rascunho' and pode_alterar %}<div class="d-flex flex-wrap gap-2 mb-3"><a class="btn btn-outline-success" href="{% url 'compras_vendas:venda_adicionar' venda.pk 'animal' %}">Adicionar animal</a><a class="btn btn-outline-success" href="{% url 'compras_vendas:venda_lote' venda.pk %}">Adicionar lote por cabeça</a><a class="btn btn-outline-success" href="{% url 'compras_vendas:venda_adicionar' venda.pk 'insumo' %}">Adicionar insumo</a><a class="btn btn-outline-success" href="{% url 'compras_vendas:venda_adicionar' venda.pk 'despesa' %}">Adicionar despesa</a></div>{% endif %}
-<h3 class="h5">Animais</h3><div class="table-responsive"><table class="table"><thead><tr><th>Identificação</th><th>Modalidade</th><th>Peso comercial (kg)</th><th>Valor</th><th>Registro de baixa</th><th></th></tr></thead><tbody>{% for x in venda.animais.all %}<tr><td>{{ x.identificacao }}</td><td>{{ x.get_modalidade_display }}</td><td>{{ x.peso_kg|default_if_none:'—' }}</td><td>{{ x.valor }}</td><td>{{ x.baixa_id|default_if_none:'—' }}{% if x.pesagem_comercial_id %}<small class="d-block">Pesagem #{{ x.pesagem_comercial_id }}</small>{% endif %}{% if x.reversao_id %}<small class="d-block">Reversão #{{ x.reversao_id }}</small>{% endif %}</td><td>{% if venda.situacao == 'rascunho' and pode_alterar %}<form method="post" action="{% url 'compras_vendas:venda_remover' venda.pk 'animal' x.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Remover</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="6">Sem animais.</td></tr>{% endfor %}</tbody></table></div>
-<h3 class="h5">Insumos</h3><div class="table-responsive"><table class="table"><thead><tr><th>Produto</th><th>Depósito</th><th>Quantidade</th><th>Valor</th><th>Movimento / estorno</th><th></th></tr></thead><tbody>{% for x in venda.insumos.all %}<tr><td>{{ x.produto }}</td><td>{{ x.almoxarifado }}</td><td>{{ x.quantidade }}</td><td>{{ x.valor }}</td><td>{{ x.movimento_id|default_if_none:'—' }} / {{ x.estorno_id|default_if_none:'—' }}</td><td>{% if venda.situacao == 'rascunho' and pode_alterar %}<form method="post" action="{% url 'compras_vendas:venda_remover' venda.pk 'insumo' x.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Remover</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="6">Sem insumos.</td></tr>{% endfor %}</tbody></table></div>
-<h3 class="h5">Despesas</h3><table class="table"><tbody>{% for x in venda.despesas.all %}<tr><td>{{ x.get_tipo_display }} — {{ x.descricao }}</td><td>{{ x.valor }}</td><td>{% if venda.situacao == 'rascunho' and pode_alterar %}<form method="post" action="{% url 'compras_vendas:venda_remover' venda.pk 'despesa' x.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Remover</button></form>{% endif %}</td></tr>{% empty %}<tr><td>Sem despesas.</td></tr>{% endfor %}</tbody></table>
-{% if venda.situacao == 'rascunho' and pode_confirmar %}<form method="post" action="{% url 'compras_vendas:venda_confirmar' venda.pk %}" class="mb-3">{% csrf_token %}<p>A confirmação efetiva as baixas no rebanho e no estoque.</p>{% if pode_pesagem_comercial %}<div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="registrar_pesagens" name="registrar_pesagens" value="1"><label class="form-check-label" for="registrar_pesagens">Registrar peso vivo informado em Pesagens (não sobrescreve registros)</label></div>{% endif %}<button class="btn btn-success">Confirmar venda</button></form>{% endif %}
-{% if venda.situacao != 'cancelada' and pode_cancelar %}<form method="post" action="{% url 'compras_vendas:venda_cancelar' venda.pk %}" class="card card-body mb-3">{% csrf_token %}<label for="motivo">Motivo do cancelamento</label><textarea id="motivo" name="motivo" required class="form-control mb-2"></textarea>{% if venda.situacao == 'confirmada' and venda.animais.exists and pode_reverter_animais %}<div class="alert alert-warning"><p>Reversão somente no mesmo dia, sem dependências posteriores. Histórico e pesagens permanecem registrados.</p><div class="form-check"><input class="form-check-input" type="checkbox" id="reverter_animais" name="reverter_animais" value="1"><label class="form-check-label" for="reverter_animais">Confirmo a reversão e que a situação física dos animais e os documentos fiscais/sanitários foram regularizados</label></div></div>{% else %}<p class="form-text">Reversões de animais confirmados exigem Administrador e validação de dependências.</p>{% endif %}<button class="btn btn-outline-danger">Cancelar venda</button></form>{% endif %}
-{% include "compras_vendas/parcelas_final.html" with obj=venda tipo="venda" %}
-<h3 class="h5">Histórico</h3><ul>{% for e in venda.eventos.all %}<li>{{ e.criado_em|date:'d/m/Y H:i' }} — {{ e.acao }} — {{ e.responsavel }} — {{ e.motivo }}</li>{% endfor %}</ul><a class="btn btn-secondary" href="{% url 'compras_vendas:vendas' %}">Voltar</a>{% endblock %}
+{% extends "compras_vendas/base.html" %}
+
+{% block title %}{{ venda }}{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item"><a href="{% url 'compras_vendas:vendas' %}">Vendas</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ venda }}</li>
+{% endblock %}
+
+{% block titulo_pagina %}{{ venda }}{% endblock %}
+{% block descricao_pagina %}
+    {{ venda.propriedade }} · {{ venda.comprador }} · {{ venda.data|date:"d/m/Y" }}
+{% endblock %}
+
+{% block acoes_pagina %}
+    <a class="btn btn-outline-secondary" href="{% url 'compras_vendas:vendas' %}">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+    </a>
+{% endblock %}
+
+{% block comercial_content %}
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            {% include "dashboard/includes/indicador.html" with titulo="Receita bruta (R$)" valor=venda.bruto|floatformat:2 icone="bi-cash-coin" descricao="Itens de animais e insumos" only %}
+        </div>
+        <div class="col-12 col-md-4">
+            {% include "dashboard/includes/indicador.html" with titulo="Despesas (R$)" valor=venda.total_despesas|floatformat:2 icone="bi-receipt" descricao="Despesas vinculadas à venda" only %}
+        </div>
+        <div class="col-12 col-md-4">
+            {% include "dashboard/includes/indicador.html" with titulo="Líquido (R$)" valor=venda.liquido|floatformat:2 icone="bi-graph-up-arrow" descricao="Receita bruta menos despesas" only %}
+        </div>
+    </div>
+
+    <section class="card mb-4" aria-labelledby="tituloDadosVendaDetalhe">
+        <h2 class="card-header h6 mb-0" id="tituloDadosVendaDetalhe">
+            <i class="bi bi-info-circle" aria-hidden="true"></i> Dados da venda
+        </h2>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="small text-muted">Propriedade</div>
+                    <strong>{{ venda.propriedade }}</strong>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="small text-muted">Comprador</div>
+                    <strong>{{ venda.comprador }}</strong>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="small text-muted">Documento fiscal</div>
+                    <strong>{{ venda.documento|default:"—" }}</strong>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="small text-muted">GTA</div>
+                    <strong>{{ venda.gta|default:"—" }}</strong>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="small text-muted">Situação</div>
+                    {% if venda.situacao == 'confirmada' %}
+                        <span class="badge text-bg-success">{{ venda.get_situacao_display }}</span>
+                    {% elif venda.situacao == 'cancelada' %}
+                        <span class="badge text-bg-secondary">{{ venda.get_situacao_display }}</span>
+                    {% else %}
+                        <span class="badge text-bg-warning">{{ venda.get_situacao_display }}</span>
+                    {% endif %}
+                </div>
+                <div class="col-12">
+                    <div class="small text-muted">Observações</div>
+                    <div>{{ venda.observacoes|linebreaksbr|default:"—" }}</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card mb-4" aria-labelledby="tituloAnimaisVenda">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloAnimaisVenda">
+                <i class="bi bi-clipboard2-pulse" aria-hidden="true"></i> Animais
+            </h2>
+            {% if venda.situacao == 'rascunho' and pode_alterar %}
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-sm btn-outline-success"
+                       href="{% url 'compras_vendas:venda_adicionar' venda.pk 'animal' %}">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar animal
+                    </a>
+                    <a class="btn btn-sm btn-outline-success"
+                       href="{% url 'compras_vendas:venda_lote' venda.pk %}">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar lote por cabeça
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Identificação</th>
+                        <th scope="col">Modalidade</th>
+                        <th scope="col" class="text-end">Peso comercial (kg)</th>
+                        <th scope="col" class="text-end">Valor (R$)</th>
+                        <th scope="col">Registro de baixa</th>
+                        <th scope="col" class="text-end">Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for x in venda.animais.all %}
+                        <tr>
+                            <td>{{ x.identificacao }}</td>
+                            <td>{{ x.get_modalidade_display }}</td>
+                            <td class="text-end">{{ x.peso_kg|default_if_none:"—" }}</td>
+                            <td class="text-end">{{ x.valor }}</td>
+                            <td>
+                                {{ x.baixa_id|default_if_none:"—" }}
+                                {% if x.pesagem_comercial_id %}
+                                    <small class="d-block text-muted">Pesagem #{{ x.pesagem_comercial_id }}</small>
+                                {% endif %}
+                                {% if x.reversao_id %}
+                                    <small class="d-block text-muted">Reversão #{{ x.reversao_id }}</small>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if venda.situacao == 'rascunho' and pode_alterar %}
+                                    <form method="post"
+                                          action="{% url 'compras_vendas:venda_remover' venda.pk 'animal' x.pk %}">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">
+                                            <i class="bi bi-trash" aria-hidden="true"></i> Remover
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-muted small">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhum animal informado" descricao="Adicione animais ou um lote ao rascunho da venda." icone="bi-clipboard2-pulse" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card mb-4" aria-labelledby="tituloInsumosVenda">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloInsumosVenda">
+                <i class="bi bi-box-seam" aria-hidden="true"></i> Insumos
+            </h2>
+            {% if venda.situacao == 'rascunho' and pode_alterar %}
+                <a class="btn btn-sm btn-outline-success"
+                   href="{% url 'compras_vendas:venda_adicionar' venda.pk 'insumo' %}">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar insumo
+                </a>
+            {% endif %}
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Produto</th>
+                        <th scope="col">Depósito</th>
+                        <th scope="col" class="text-end">Quantidade</th>
+                        <th scope="col" class="text-end">Valor (R$)</th>
+                        <th scope="col">Movimento / estorno</th>
+                        <th scope="col" class="text-end">Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for x in venda.insumos.all %}
+                        <tr>
+                            <td>{{ x.produto }}</td>
+                            <td>{{ x.almoxarifado }}</td>
+                            <td class="text-end">{{ x.quantidade }}</td>
+                            <td class="text-end">{{ x.valor }}</td>
+                            <td>{{ x.movimento_id|default_if_none:"—" }} / {{ x.estorno_id|default_if_none:"—" }}</td>
+                            <td class="text-end">
+                                {% if venda.situacao == 'rascunho' and pode_alterar %}
+                                    <form method="post"
+                                          action="{% url 'compras_vendas:venda_remover' venda.pk 'insumo' x.pk %}">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">
+                                            <i class="bi bi-trash" aria-hidden="true"></i> Remover
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-muted small">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhum insumo informado" descricao="Adicione insumos ao rascunho da venda." icone="bi-box-seam" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card mb-4" aria-labelledby="tituloDespesasVenda">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloDespesasVenda">
+                <i class="bi bi-receipt" aria-hidden="true"></i> Despesas
+            </h2>
+            {% if venda.situacao == 'rascunho' and pode_alterar %}
+                <a class="btn btn-sm btn-outline-success"
+                   href="{% url 'compras_vendas:venda_adicionar' venda.pk 'despesa' %}">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar despesa
+                </a>
+            {% endif %}
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Tipo / descrição</th>
+                        <th scope="col" class="text-end">Valor (R$)</th>
+                        <th scope="col" class="text-end">Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for x in venda.despesas.all %}
+                        <tr>
+                            <td>{{ x.get_tipo_display }} — {{ x.descricao }}</td>
+                            <td class="text-end">{{ x.valor }}</td>
+                            <td class="text-end">
+                                {% if venda.situacao == 'rascunho' and pode_alterar %}
+                                    <form method="post"
+                                          action="{% url 'compras_vendas:venda_remover' venda.pk 'despesa' x.pk %}">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">
+                                            <i class="bi bi-trash" aria-hidden="true"></i> Remover
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-muted small">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="3">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhuma despesa informada" descricao="Adicione frete, comissão ou outras despesas ao rascunho." icone="bi-receipt" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    {% if venda.situacao == 'rascunho' and pode_confirmar %}
+        <section class="card mb-4" aria-labelledby="tituloConfirmarVenda">
+            <h2 class="card-header h6 mb-0" id="tituloConfirmarVenda">
+                <i class="bi bi-check2-circle" aria-hidden="true"></i> Confirmação da venda
+            </h2>
+            <div class="card-body">
+                <form method="post" action="{% url 'compras_vendas:venda_confirmar' venda.pk %}">
+                    {% csrf_token %}
+                    <p class="text-muted">
+                        A confirmação efetiva as baixas no rebanho e no estoque.
+                    </p>
+                    {% if pode_pesagem_comercial %}
+                        <div class="form-check mb-3">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   id="registrar_pesagens"
+                                   name="registrar_pesagens"
+                                   value="1">
+                            <label class="form-check-label" for="registrar_pesagens">
+                                Registrar peso vivo informado em Pesagens (não sobrescreve registros)
+                            </label>
+                        </div>
+                    {% endif %}
+                    <button class="btn btn-success" type="submit">
+                        <i class="bi bi-check-circle" aria-hidden="true"></i> Confirmar venda
+                    </button>
+                </form>
+            </div>
+        </section>
+    {% endif %}
+
+    {% if venda.situacao != 'cancelada' and pode_cancelar %}
+        <section class="card mb-4" aria-labelledby="tituloCancelarVenda">
+            <h2 class="card-header h6 mb-0" id="tituloCancelarVenda">
+                <i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar venda
+            </h2>
+            <div class="card-body">
+                <form method="post" action="{% url 'compras_vendas:venda_cancelar' venda.pk %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label" for="motivo">Motivo do cancelamento</label>
+                        <textarea id="motivo"
+                                  name="motivo"
+                                  required
+                                  class="form-control"
+                                  rows="3"></textarea>
+                    </div>
+                    {% if venda.situacao == 'confirmada' and venda.animais.exists and pode_reverter_animais %}
+                        <div class="alert alert-warning" role="status">
+                            <p>
+                                Reversão somente no mesmo dia, sem dependências posteriores.
+                                Histórico e pesagens permanecem registrados.
+                            </p>
+                            <div class="form-check mb-0">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       id="reverter_animais"
+                                       name="reverter_animais"
+                                       value="1">
+                                <label class="form-check-label" for="reverter_animais">
+                                    Confirmo a reversão e que a situação física dos animais e os
+                                    documentos fiscais/sanitários foram regularizados
+                                </label>
+                            </div>
+                        </div>
+                    {% else %}
+                        <p class="form-text">
+                            Reversões de animais confirmados exigem Administrador e validação de dependências.
+                        </p>
+                    {% endif %}
+                    <button class="btn btn-outline-danger" type="submit">
+                        <i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar venda
+                    </button>
+                </form>
+            </div>
+        </section>
+    {% endif %}
+
+    {% include "compras_vendas/parcelas_final.html" with obj=venda tipo="venda" %}
+
+    <section class="card mb-4" aria-labelledby="tituloHistoricoVenda">
+        <h2 class="card-header h6 mb-0" id="tituloHistoricoVenda">
+            <i class="bi bi-clock-history" aria-hidden="true"></i> Histórico
+        </h2>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Data e hora</th>
+                        <th scope="col">Ação</th>
+                        <th scope="col">Responsável</th>
+                        <th scope="col">Motivo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in venda.eventos.all %}
+                        <tr>
+                            <td class="text-nowrap">{{ e.criado_em|date:"d/m/Y H:i" }}</td>
+                            <td>{{ e.acao }}</td>
+                            <td>{{ e.responsavel }}</td>
+                            <td>{{ e.motivo|default:"—" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">
+                                {% include "includes/estado_vazio.html" with titulo="Sem histórico registrado" descricao="Os eventos da venda aparecerão aqui." icone="bi-clock-history" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="d-flex justify-content-end">
+        <a class="btn btn-outline-secondary" href="{% url 'compras_vendas:vendas' %}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar para vendas
+        </a>
+    </div>
+{% endblock %}

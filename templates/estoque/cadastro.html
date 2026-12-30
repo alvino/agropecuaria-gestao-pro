@@ -1,1 +1,121 @@
-{% extends 'estoque/base.html' %}{% block estoque_content %}<h2 class="h5">{{ titulo }}</h2>{% if form %}<section class="card card-body mb-3"><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-success">Cadastrar</button></form></section>{% endif %}<div class="card card-body">{% for obj in pagina %}<div class="border-bottom py-2">{{ obj }} — {% if obj.ativo %}Ativo{% else %}Inativo{% endif %}</div>{% empty %}Nenhum registro.{% endfor %}{% include 'estoque/paginacao.html' %}</div>{% endblock %}
+{% extends "estoque/base.html" %}
+
+{% block title %}{{ titulo }} de estoque{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">{{ titulo }}</li>
+{% endblock %}
+
+{% block titulo_pagina %}{{ titulo }}{% endblock %}
+{% block descricao_pagina %}Cadastro e manutenção de {{ titulo|lower }} do módulo de estoque.{% endblock %}
+
+{% block conteudo_estoque %}
+    {% if form %}
+        <section class="card mb-4" aria-labelledby="tituloFormCadastro">
+            <h2 class="card-header h6 mb-0" id="tituloFormCadastro">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i> Novo registro
+            </h2>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if form.errors %}
+                        <div class="alert alert-danger" role="alert">
+                            <strong>
+                                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                                Verifique os dados informados.
+                            </strong>
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+                    <div class="row g-3">
+                        {% for campo in form.visible_fields %}
+                            <div class="{% if campo.field.widget.input_type == 'checkbox' %}col-auto d-flex align-items-end{% else %}col-12 col-md-6 col-xl-4{% endif %}">
+                                {% include "estoque/includes/campo.html" with campo=campo only %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-floppy" aria-hidden="true"></i> Cadastrar
+                        </button>
+                        <a href="{% url 'estoque:cadastro' grupo %}" class="btn btn-outline-secondary">
+                            Limpar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </section>
+    {% else %}
+        <div class="alert alert-info d-flex align-items-center gap-2" role="status">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            <div>Você não possui permissão para cadastrar novos registros nesta lista.</div>
+        </div>
+    {% endif %}
+
+    <section class="card" aria-labelledby="tituloListaCadastro">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloListaCadastro">
+                <i class="bi bi-list-ul" aria-hidden="true"></i> {{ titulo }} cadastrados
+            </h2>
+            <span class="small text-muted">{{ pagina.paginator.count }} registro(s) encontrado(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Nome</th>
+                        <th scope="col">Detalhes</th>
+                        <th scope="col">Situação</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for obj in pagina %}
+                        <tr>
+                            <td class="fw-semibold">{{ obj }}</td>
+                            <td class="small text-muted">
+                                {% if obj.sigla %}Sigla: {{ obj.sigla }}{% endif %}
+                                {% if obj.codigo %}Código: {{ obj.codigo }}{% endif %}
+                                {% if obj.propriedade %}Propriedade: {{ obj.propriedade }}{% endif %}
+                                {% if obj.categoria %}Categoria: {{ obj.categoria }}{% endif %}
+                                {% if obj.unidade %}Unidade: {{ obj.unidade }}{% endif %}
+                                {% if obj.minimo %}Mínimo: {{ obj.minimo }}{% endif %}
+                                {% if obj.suplemento %} · Suplemento{% endif %}
+                            </td>
+                            <td>
+                                {% if obj.ativo %}
+                                    <span class="badge text-bg-success">Ativo</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">Inativo</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if pode_alterar %}
+                                    <a href="{% url 'estoque:editar_cadastro' grupo obj.pk %}"
+                                       class="btn btn-sm btn-outline-success"
+                                       title="Editar registro"
+                                       aria-label="Editar {{ obj }}">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted small">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhum registro encontrado" descricao="Cadastre o primeiro registro para começar a usar esta lista." icone="bi-inbox" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if pagina.paginator.count %}
+            <div class="card-footer bg-white">
+                {% include "estoque/includes/paginacao.html" %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -1,21 +1,14 @@
 
-{% extends "base.html" %}
+{% extends "animais/base.html" %}
 {% load static %}
 
 {% block title %}
     {{ titulo }}
 {% endblock %}
 
-{% block extra_css %}
-
-<link rel="stylesheet"
-      href="{% static 'css/animais.css' %}">
-
-{% endblock %}
-
 {% block content %}
 
-<div class="pagina-modulo modulo-animais">
+<div class="pagina-modulo modulo-animais agro-operacional">
 
     <!-- NAVEGAÇÃO -->
 
@@ -103,7 +96,7 @@
 
     <!-- CONTEXTO -->
 
-    <div class="animal-contexto mb-4">
+    <div class="animal-contexto agro-contexto mb-4">
 
         <i class="bi bi-geo-alt-fill"></i>
 

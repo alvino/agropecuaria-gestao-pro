@@ -1,1 +1,122 @@
-{% extends 'base.html' %}{% block content %}<h1>Contas a {{ n }}</h1><a class="btn btn-success mb-3" href="{% url 'financeiro:titulo_novo' n %}">Novo título</a><form method="get" class="row g-2 mb-3"><div class="col"><input class="form-control" name="busca" value="{{ busca }}" placeholder="Descrição"></div><div class="col"><select class="form-select" name="situacao"><option value="todos">Todos</option><option value="ativos" {% if situacao == 'ativos' %}selected{% endif %}>Não cancelados</option><option value="cancelados" {% if situacao == 'cancelados' %}selected{% endif %}>Cancelados</option></select></div><div class="col-auto"><button class="btn btn-outline-success">Filtrar</button></div></form><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Título</th><th>Propriedade</th><th>Contraparte</th><th>Vencimento</th><th>Valor</th><th>Em aberto</th><th>Situação</th></tr></thead><tbody>{% for t in pagina %}<tr><td><a href="{% url 'financeiro:titulo_detalhe' t.pk %}">{{ t }}</a></td><td>{{ t.propriedade }}</td><td>{{ t.contraparte }}</td><td>{{ t.vencimento|date:'d/m/Y' }}</td><td>R$ {{ t.valor|floatformat:2 }}</td><td>R$ {{ t.aberto|floatformat:2 }}</td><td>{{ t.situacao }}</td></tr>{% empty %}<tr><td colspan="7">Nenhum título.</td></tr>{% endfor %}</tbody></table></div><div class="d-flex gap-3">{% if pagina.has_previous %}<a href="?{{ params }}&page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}<span>{{ pagina.number }} / {{ pagina.paginator.num_pages }}</span>{% if pagina.has_next %}<a href="?{{ params }}&page={{ pagina.next_page_number }}">Próxima</a>{% endif %}</div>{% endblock %}
+{% extends "financeiro/base.html" %}
+
+{% block title %}Contas a {{ n }}{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Contas a {{ n }}</li>
+{% endblock %}
+
+{% block titulo_pagina %}Contas a {{ n }}{% endblock %}
+{% block descricao_pagina %}
+    {% if n == 'pagar' %}
+        Títulos financeiros a pagar do contexto ativo.
+    {% else %}
+        Títulos financeiros a receber do contexto ativo.
+    {% endif %}
+{% endblock %}
+
+{% block acoes_pagina %}
+    <a class="btn btn-success" href="{% url 'financeiro:titulo_novo' n %}">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Novo título
+    </a>
+{% endblock %}
+
+{% block conteudo_financeiro %}
+    <section class="card agro-filtros mb-4" aria-labelledby="tituloFiltroTitulos">
+        <h2 class="card-header h6 mb-0" id="tituloFiltroTitulos">
+            <i class="bi bi-funnel" aria-hidden="true"></i> Filtros de pesquisa
+        </h2>
+        <div class="card-body">
+            <form method="get" action="{% if n == 'pagar' %}{% url 'financeiro:pagar' %}{% else %}{% url 'financeiro:receber' %}{% endif %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="id_busca">Descrição</label>
+                        <input class="form-control" id="id_busca" name="busca" value="{{ busca }}" placeholder="Buscar descrição">
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <label class="form-label" for="id_situacao">Situação</label>
+                        <select class="form-select" id="id_situacao" name="situacao">
+                            <option value="todos" {% if situacao == 'todos' %}selected{% endif %}>Todos</option>
+                            <option value="ativos" {% if situacao == 'ativos' %}selected{% endif %}>Não cancelados</option>
+                            <option value="cancelados" {% if situacao == 'cancelados' %}selected{% endif %}>Cancelados</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-search" aria-hidden="true"></i> Pesquisar
+                            </button>
+                            <a href="{% if n == 'pagar' %}{% url 'financeiro:pagar' %}{% else %}{% url 'financeiro:receber' %}{% endif %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpar filtros
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="tituloListaTitulos">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloListaTitulos">
+                <i class="bi bi-receipt" aria-hidden="true"></i> Títulos
+            </h2>
+            <span class="small text-muted">{{ pagina.paginator.count }} registro(s) encontrado(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Título</th>
+                        <th scope="col">Propriedade</th>
+                        <th scope="col">Contraparte</th>
+                        <th scope="col">Vencimento</th>
+                        <th scope="col" class="text-end">Valor (R$)</th>
+                        <th scope="col" class="text-end">Em aberto (R$)</th>
+                        <th scope="col">Situação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in pagina %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'financeiro:titulo_detalhe' t.pk %}" class="fw-semibold text-decoration-none">
+                                    {{ t }}
+                                </a>
+                            </td>
+                            <td>{{ t.propriedade }}</td>
+                            <td>{{ t.contraparte }}</td>
+                            <td class="text-nowrap">{{ t.vencimento|date:"d/m/Y" }}</td>
+                            <td class="text-end text-nowrap">{{ t.valor|floatformat:2 }}</td>
+                            <td class="text-end text-nowrap">{{ t.aberto|floatformat:2 }}</td>
+                            <td>
+                                {% if t.cancelado %}
+                                    <span class="badge text-bg-secondary">{{ t.situacao }}</span>
+                                {% elif t.aberto == 0 %}
+                                    <span class="badge text-bg-success">{{ t.situacao }}</span>
+                                {% elif 'Vencido' in t.situacao %}
+                                    <span class="badge text-bg-danger">{{ t.situacao }}</span>
+                                {% elif t.situacao == 'Parcial' %}
+                                    <span class="badge text-bg-warning">{{ t.situacao }}</span>
+                                {% else %}
+                                    <span class="badge text-bg-info">{{ t.situacao }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhum título encontrado" descricao="Cadastre um novo título ou ajuste os filtros de pesquisa." icone="bi-receipt" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if pagina.paginator.count %}
+            <div class="card-footer bg-white">
+                {% include "financeiro/includes/paginacao.html" %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

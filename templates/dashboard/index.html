@@ -1,5 +1,5 @@
 
-{% extends "base.html" %}
+{% extends "dashboard/base.html" %}
 
 {% load static %}
 
@@ -8,36 +8,39 @@
 {% endblock %}
 
 
-{% block extra_css %}
-
-<link rel="stylesheet"
-      href="{% static 'css/dashboard.css' %}">
-
-{% endblock %}
-
-
 {% block content %}
 
-<div class="container-fluid">
+<div class="pagina-modulo modulo-dashboard agro-operacional">
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+        </ol>
+    </nav>
 
     <!-- ==========================================
          CABEÇALHO
          ========================================== -->
 
-    <div class="mb-4">
+    <div class="pagina-cabecalho">
 
-        <h3 class="fw-bold">
-            Dashboard
-        </h3>
+        <div>
 
-        <p class="text-muted">
+            <h1 class="pagina-titulo">
+                <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                Dashboard
+            </h1>
 
-            Visão geral da atividade pecuária.
+            <p class="pagina-descricao">
 
-            Atualizado em
-            {{ indicadores.data_referencia|date:"d/m/Y" }}.
+                Visão geral da atividade pecuária.
 
-        </p>
+                Atualizado em
+                {{ indicadores.data_referencia|date:"d/m/Y" }}.
+
+            </p>
+
+        </div>
 
     </div>
 
@@ -46,7 +49,7 @@
          CONTEXTO OPERACIONAL
          ========================================== -->
 
-    <div class="dashboard-contexto mb-4">
+    <div class="dashboard-contexto agro-contexto mb-4">
 
         <div class="d-flex align-items-center
                     flex-wrap gap-3">
@@ -131,7 +134,12 @@
          FILTRO DE PROPRIEDADES
          ========================================== -->
 
-    <div class="card mb-4">
+    <div class="card agro-filtros mb-4">
+
+        <div class="card-header">
+            <i class="bi bi-funnel me-1" aria-hidden="true"></i>
+            Filtros de pesquisa
+        </div>
 
         <div class="card-body">
 
@@ -182,16 +190,18 @@
                             <button type="submit"
                                     class="btn btn-success">
 
-                                <i class="bi bi-funnel"></i>
+                                <i class="bi bi-search" aria-hidden="true"></i>
 
-                                Filtrar
+                                Pesquisar
 
                             </button>
 
                             <a href="{% url 'dashboard' %}"
                                class="btn btn-outline-secondary">
 
-                                Limpar
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+
+                                Limpar filtros
 
                             </a>
 

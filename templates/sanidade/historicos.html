@@ -1,5 +1,7 @@
 {% extends 'sanidade/base.html' %}
 {% block sanidade_content %}
-<form method="get" class="san-card mb-3">{{ form.as_p }}<button class="btn btn-success">Pesquisar</button></form>
-<div class="table-responsive"><table class="table"><thead><tr><th>Animal</th><th>Propriedade</th><th>Situação</th><th>Ação</th></tr></thead><tbody>{% for a in pagina %}<tr><td>{{ a.identificacao }}</td><td>{{ a.propriedade.nome }}</td><td>{{ a.get_situacao_display }}</td><td><a href="{% url 'sanidade:historico' a.pk %}">Histórico</a></td></tr>{% empty %}<tr><td colspan="4">Nenhum animal encontrado.</td></tr>{% endfor %}</tbody></table></div>{% include 'sanidade/paginacao.html' %}
+<form method="get" class="card agro-filtros mb-3">
+<div class="card-header"><i class="bi bi-funnel me-1" aria-hidden="true"></i> Filtros de pesquisa</div>
+<div class="card-body">{{ form.non_field_errors }}<div class="row g-3">{% for campo in form %}{% include 'sanidade/includes/campo.html' %}{% endfor %}</div><div class="d-flex flex-wrap gap-2 mt-3"><button class="btn btn-success" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Pesquisar</button><a class="btn btn-outline-secondary" href="{% url 'sanidade:historicos' %}"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpar filtros</a></div></div></form>
+<div class="table-responsive"><table class="table"><thead><tr><th>Animal</th><th>Propriedade</th><th>Situação</th><th>Ação</th></tr></thead><tbody>{% for a in pagina %}<tr><td>{{ a.identificacao }}</td><td>{{ a.propriedade.nome }}</td><td>{{ a.get_situacao_display }}</td><td><a href="{% url 'sanidade:historico' a.pk %}">Histórico</a></td></tr>{% empty %}<tr><td colspan="4"><div class="estado-vazio"><i class="bi bi-inbox estado-vazio-icone" aria-hidden="true"></i><h5>Nenhum animal encontrado.</h5></div></td></tr>{% endfor %}</tbody></table></div>{% include 'sanidade/paginacao.html' %}
 {% endblock %}

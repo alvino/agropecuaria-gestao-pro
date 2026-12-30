@@ -44,7 +44,7 @@ def transferencias(request):
         else: messages.success(request,'Transferência registrada.'); return redirect('financeiro:transferencias')
     pagina=Paginator(qs,25).get_page(request.GET.get('page'))
     linhas=[(x,pode_estornar and not x.estorno_de_id and not hasattr(x,'estorno'),uuid4()) for x in pagina]
-    return render(request,'financeiro/transferencias.html',dict(form=form,pagina=pagina,linhas=linhas,adicionar=adicionar))
+    return render(request,'financeiro/transferencias.html',dict(form=form,pagina=pagina,linhas=linhas,adicionar=adicionar,params=''))
 
 @login_required
 @require_POST

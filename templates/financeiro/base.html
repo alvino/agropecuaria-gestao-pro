@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% block titulo_documento %}Financeiro{% endblock %} | AgroPecuária Gestão Pro{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modulos_operacionais.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="pagina-modulo modulo-financeiro agro-operacional">
+    <nav aria-label="Caminho de navegação">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'financeiro:painel' %}">Financeiro</a></li>
+            {% block breadcrumb_atual %}{% endblock %}
+        </ol>
+    </nav>
+
+    <div class="pagina-cabecalho">
+        <div>
+            <h1 class="pagina-titulo">
+                <i class="bi bi-wallet2" aria-hidden="true"></i>
+                {% block titulo_pagina %}Financeiro{% endblock %}
+            </h1>
+            <p class="pagina-descricao">
+                {% block descricao_pagina %}Cadastros e operações financeiras do contexto ativo.{% endblock %}
+            </p>
+        </div>
+        <div class="pagina-acoes">
+            {% block acoes_pagina %}{% endblock %}
+        </div>
+    </div>
+
+    <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Opções do módulo financeiro">
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'painel' or request.resolver_match.url_name == 'lista' or request.resolver_match.url_name == 'novo' or request.resolver_match.url_name == 'editar' or request.resolver_match.url_name == 'situacao' or request.resolver_match.url_name == 'padrao' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'painel' or request.resolver_match.url_name == 'lista' or request.resolver_match.url_name == 'novo' or request.resolver_match.url_name == 'editar' or request.resolver_match.url_name == 'situacao' or request.resolver_match.url_name == 'padrao' %}aria-current="page"{% endif %}
+           href="{% url 'financeiro:painel' %}">
+            <i class="bi bi-speedometer2" aria-hidden="true"></i> Painel
+        </a>
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'pagar' or request.resolver_match.kwargs.n == 'pagar' or t.natureza == 'pagar' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'pagar' or request.resolver_match.kwargs.n == 'pagar' or t.natureza == 'pagar' %}aria-current="page"{% endif %}
+           href="{% url 'financeiro:pagar' %}">
+            <i class="bi bi-arrow-up-circle" aria-hidden="true"></i> Contas a pagar
+        </a>
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'receber' or request.resolver_match.kwargs.n == 'receber' or t.natureza == 'receber' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'receber' or request.resolver_match.kwargs.n == 'receber' or t.natureza == 'receber' %}aria-current="page"{% endif %}
+           href="{% url 'financeiro:receber' %}">
+            <i class="bi bi-arrow-down-circle" aria-hidden="true"></i> Contas a receber
+        </a>
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'saldos' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'saldos' %}aria-current="page"{% endif %}
+           href="{% url 'financeiro:saldos' %}">
+            <i class="bi bi-cash-stack" aria-hidden="true"></i> Saldos
+        </a>
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'dashboard_financeiro' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'dashboard_financeiro' %}aria-current="page"{% endif %}
+           href="{% url 'financeiro:dashboard_financeiro' %}">
+            <i class="bi bi-graph-up" aria-hidden="true"></i> Dashboard
+        </a>
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'relatorios_financeiros' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'relatorios_financeiros' %}aria-current="page"{% endif %}
+           href="{% url 'financeiro:relatorios_financeiros' %}">
+            <i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> Relatórios
+        </a>
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'transferencias' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'transferencias' %}aria-current="page"{% endif %}
+           href="{% url 'financeiro:transferencias' %}">
+            <i class="bi bi-arrow-left-right" aria-hidden="true"></i> Transferências
+        </a>
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'integracoes' or request.resolver_match.url_name == 'integracoes_tipo' or request.resolver_match.url_name == 'integrar_documento' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'integracoes' or request.resolver_match.url_name == 'integracoes_tipo' or request.resolver_match.url_name == 'integrar_documento' %}aria-current="page"{% endif %}
+           href="{% url 'financeiro:integracoes' %}">
+            <i class="bi bi-link-45deg" aria-hidden="true"></i> Integração comercial
+        </a>
+    </nav>
+
+    {% include "includes/contexto_operacional_visual.html" %}
+
+    {% block conteudo_financeiro %}{% endblock %}
+</div>
+{% endblock %}

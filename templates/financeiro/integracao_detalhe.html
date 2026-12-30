@@ -1,8 +1,183 @@
-{% extends 'base.html' %}
-{% block content %}
-<h1 class="h3">Integração financeira — {{ obj }}</h1><p>{{ obj.propriedade }} | {{ obj.data|date:'d/m/Y' }}</p>
-{% if vinculo %}<div class="alert alert-success">Documento já integrado. Os títulos originais são preservados.</div><table class="table"><thead><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Título</th></tr></thead><tbody>{% for v in vinculo.vinculos.all %}<tr><td>{{ v.numero }}</td><td>{{ v.titulo.vencimento|date:'d/m/Y' }}</td><td>R$ {{ v.titulo.valor|floatformat:2 }}</td><td><a href="{% url 'financeiro:titulo_detalhe' v.titulo_id %}">{{ v.titulo }} — {{ v.titulo.situacao }}</a></td></tr>{% endfor %}</tbody></table>
-{% else %}<p><strong>Total a integrar: R$ {{ total|floatformat:2 }}</strong></p>{% if tipo == 'venda' %}<p class="text-muted">Receita bruta. Despesas de venda devem ser lançadas separadamente como contas a pagar.</p>{% endif %}
-{% if parcelas %}<table class="table"><thead><tr><th>Número</th><th>Vencimento</th><th>Valor</th><th>Forma prevista</th></tr></thead><tbody>{% for p in parcelas %}<tr><td>{{ p.numero }}</td><td>{{ p.vencimento|date:'d/m/Y' }}</td><td>R$ {{ p.valor|floatformat:2 }}</td><td>{{ p.get_forma_display }}</td></tr>{% endfor %}</tbody></table>{% else %}<p>Sem parcelas: será criado um único título pelo valor total.</p>{% endif %}
-<form method="post" class="card card-body">{% csrf_token %}{{ form.as_p }}<div><button class="btn btn-success">Integrar documento</button></div></form>{% endif %}<a class="btn btn-link" href="{% url 'financeiro:integracoes_tipo' tipo %}">Voltar</a>
+{% extends "financeiro/base.html" %}
+
+{% block title %}Integração financeira — {{ obj }}{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item"><a href="{% url 'financeiro:integracoes_tipo' tipo %}">Integração comercial</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ obj }}</li>
+{% endblock %}
+
+{% block titulo_pagina %}Integração financeira — {{ obj }}{% endblock %}
+{% block descricao_pagina %}{{ obj.propriedade }} | {{ obj.data|date:"d/m/Y" }}{% endblock %}
+
+{% block acoes_pagina %}
+    <a href="{% url 'financeiro:integracoes_tipo' tipo %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+    </a>
+{% endblock %}
+
+{% block conteudo_financeiro %}
+    <section class="card mb-4" aria-labelledby="tituloResumoDocumento">
+        <h2 class="card-header h6 mb-0" id="tituloResumoDocumento">
+            <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Documento comercial
+        </h2>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-4">
+                    <div class="small text-muted">Documento</div>
+                    <strong>{{ obj }}</strong>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="small text-muted">Propriedade</div>
+                    <strong>{{ obj.propriedade }}</strong>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="small text-muted">Data</div>
+                    <strong>{{ obj.data|date:"d/m/Y" }}</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% if vinculo %}
+        <div class="alert alert-success d-flex align-items-start gap-2" role="status">
+            <i class="bi bi-check-circle" aria-hidden="true"></i>
+            <div>Documento já integrado. Os títulos originais são preservados.</div>
+        </div>
+
+        <section class="card" aria-labelledby="tituloVinculosIntegracao">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h2 class="h6 mb-0" id="tituloVinculosIntegracao">
+                    <i class="bi bi-link-45deg" aria-hidden="true"></i> Títulos gerados
+                </h2>
+                <span class="small text-muted">{{ vinculo.vinculos.all|length }} registro(s)</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Parcela</th>
+                            <th scope="col">Vencimento</th>
+                            <th scope="col" class="text-end">Valor (R$)</th>
+                            <th scope="col">Título</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for v in vinculo.vinculos.all %}
+                            <tr>
+                                <td>{{ v.numero }}</td>
+                                <td class="text-nowrap">{{ v.titulo.vencimento|date:"d/m/Y" }}</td>
+                                <td class="text-end text-nowrap">{{ v.titulo.valor|floatformat:2 }}</td>
+                                <td>
+                                    <a href="{% url 'financeiro:titulo_detalhe' v.titulo_id %}">
+                                        {{ v.titulo }} — {{ v.titulo.situacao }}
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4">
+                                    {% include "includes/estado_vazio.html" with titulo="Nenhum título vinculado" descricao="Não há títulos financeiros vinculados a este documento." icone="bi-receipt" only %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% else %}
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-4">
+                {% include "dashboard/includes/indicador.html" with titulo="Total a integrar (R$)" valor=total|floatformat:2 icone="bi-cash-stack" descricao="Valor total do documento" only %}
+            </div>
+            <div class="col-12 col-md-8">
+                {% if tipo == 'venda' %}
+                    <div class="alert alert-info h-100 d-flex align-items-start gap-2 mb-0" role="status">
+                        <i class="bi bi-info-circle" aria-hidden="true"></i>
+                        <div>
+                            Receita bruta. Despesas de venda devem ser lançadas separadamente como contas a pagar.
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info h-100 d-flex align-items-start gap-2 mb-0" role="status">
+                        <i class="bi bi-info-circle" aria-hidden="true"></i>
+                        <div>
+                            A integração gera títulos a pagar conforme as parcelas do documento de compra.
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <section class="card mb-4" aria-labelledby="tituloParcelasDocumento">
+            <h2 class="card-header h6 mb-0" id="tituloParcelasDocumento">
+                <i class="bi bi-list-ul" aria-hidden="true"></i> Parcelas
+            </h2>
+            {% if parcelas %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Número</th>
+                                <th scope="col">Vencimento</th>
+                                <th scope="col" class="text-end">Valor (R$)</th>
+                                <th scope="col">Forma prevista</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in parcelas %}
+                                <tr>
+                                    <td>{{ p.numero }}</td>
+                                    <td class="text-nowrap">{{ p.vencimento|date:"d/m/Y" }}</td>
+                                    <td class="text-end text-nowrap">{{ p.valor|floatformat:2 }}</td>
+                                    <td>{{ p.get_forma_display }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="card-body">
+                    <p class="mb-0 text-muted">Sem parcelas: será criado um único título pelo valor total.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for campo in form.hidden_fields %}{{ campo }}{% endfor %}
+
+            {% if form.errors %}
+                <div class="alert alert-danger" role="alert">
+                    <strong>
+                        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                        Verifique os dados informados.
+                    </strong>
+                    {% if form.non_field_errors %}<div class="mt-1">{{ form.non_field_errors }}</div>{% endif %}
+                </div>
+            {% endif %}
+
+            <section class="card mb-4" aria-labelledby="tituloDadosIntegracao">
+                <h2 class="card-header h6 mb-0" id="tituloDadosIntegracao">
+                    <i class="bi bi-ui-checks" aria-hidden="true"></i> Dados da integração
+                </h2>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for campo in form.visible_fields %}
+                            <div class="{% if campo.field.widget.input_type == 'checkbox' %}col-12{% else %}col-12 col-md-6{% endif %}">
+                                {% include "financeiro/includes/campo.html" with campo=campo only %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+
+            <div class="d-flex justify-content-end flex-wrap gap-2">
+                <a href="{% url 'financeiro:integracoes_tipo' tipo %}" class="btn btn-outline-secondary">Cancelar</a>
+                <button class="btn btn-success" type="submit">
+                    <i class="bi bi-floppy" aria-hidden="true"></i> Integrar documento
+                </button>
+            </div>
+        </form>
+    {% endif %}
 {% endblock %}

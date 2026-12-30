@@ -1,3 +1,83 @@
-{% extends 'base.html' %}
-{% block content %}<h1 class="h3">Rateio de centros de custos</h1><p>{{ t }} — R$ {{ t.valor|floatformat:2 }}</p><p class="text-muted">Distribua o valor integral entre os centros da propriedade. Linhas vazias são ignoradas; marque Remover para retirar uma linha existente.</p>
-{% if erro %}<div class="alert alert-danger">{{ erro }}</div>{% endif %}<form method="post">{% csrf_token %}{{ formset.management_form }}{{ formset.non_form_errors }}<div class="table-responsive"><table class="table"><thead><tr><th>Centro</th><th>Valor (R$)</th><th>Remover</th></tr></thead><tbody>{% for f in formset %}<tr><td>{{ f.non_field_errors }}{{ f.centro.errors }}{{ f.centro }}</td><td>{{ f.valor.errors }}{{ f.valor }}</td><td>{{ f.DELETE }}</td></tr>{% endfor %}</tbody></table></div><button class="btn btn-success">Salvar rateio</button> <a class="btn btn-outline-secondary" href="{% url 'financeiro:titulo_detalhe' t.pk %}">Voltar</a></form>{% endblock %}
+{% extends "financeiro/base.html" %}
+
+{% block title %}Rateio de centros de custos{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item"><a href="{% url 'financeiro:titulo_detalhe' t.pk %}">{{ t }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Rateio de centros de custos</li>
+{% endblock %}
+
+{% block titulo_pagina %}Rateio de centros de custos{% endblock %}
+{% block descricao_pagina %}{{ t }} — R$ {{ t.valor|floatformat:2 }}. Distribua o valor integral entre os centros da propriedade.{% endblock %}
+
+{% block acoes_pagina %}
+    <a href="{% url 'financeiro:titulo_detalhe' t.pk %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+    </a>
+{% endblock %}
+
+{% block conteudo_financeiro %}
+    <div class="alert alert-info d-flex align-items-start gap-2 mb-4" role="status">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        <div>
+            Distribua o valor integral entre os centros da propriedade. Linhas vazias são ignoradas;
+            marque Remover para retirar uma linha existente.
+        </div>
+    </div>
+
+    {% if erro %}
+        <div class="alert alert-danger" role="alert">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ erro }}
+        </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {{ formset.management_form }}
+        {% if formset.non_form_errors %}
+            <div class="alert alert-danger" role="alert">{{ formset.non_form_errors }}</div>
+        {% endif %}
+
+        <section class="card mb-4" aria-labelledby="tituloLinhasRateio">
+            <h2 class="card-header h6 mb-0" id="tituloLinhasRateio">
+                <i class="bi bi-diagram-2" aria-hidden="true"></i> Distribuição por centro de custo
+            </h2>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Centro de custo</th>
+                            <th scope="col">Valor (R$)</th>
+                            <th scope="col" class="text-center">Remover</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in formset %}
+                            <tr>
+                                <td>
+                                    {{ f.non_field_errors }}
+                                    {{ f.centro.errors }}
+                                    {{ f.centro }}
+                                </td>
+                                <td>
+                                    {{ f.valor.errors }}
+                                    {{ f.valor }}
+                                </td>
+                                <td class="text-center">
+                                    {{ f.DELETE }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="d-flex justify-content-end flex-wrap gap-2">
+            <a class="btn btn-outline-secondary" href="{% url 'financeiro:titulo_detalhe' t.pk %}">Cancelar</a>
+            <button class="btn btn-success" type="submit">
+                <i class="bi bi-floppy" aria-hidden="true"></i> Salvar rateio
+            </button>
+        </div>
+    </form>
+{% endblock %}

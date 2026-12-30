@@ -1,1 +1,64 @@
-{% extends 'base.html' %}{% block content %}<h1>Relatórios Gerenciais</h1><div class="my-3"><a class="btn btn-success" href="{% url 'relatorios:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard gerencial</a></div><p class="text-muted">Consultas de leitura no contexto autorizado.</p><div class="row g-3">{% for tipo,titulo in itens %}<div class="col-md-4"><div class="card card-body"><h2 class="h5">{{ titulo }}</h2><a class="btn btn-outline-success" href="{% url 'relatorios:'|add:tipo %}">Consultar</a></div></div>{% endfor %}</div>{% endblock %}
+{% extends "relatorios/base.html" %}
+
+{% block title %}Relatórios Gerenciais{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Central de relatórios</li>
+{% endblock %}
+
+{% block titulo_pagina %}Relatórios Gerenciais{% endblock %}
+{% block descricao_pagina %}Consultas de leitura no contexto autorizado.{% endblock %}
+
+{% block acoes_pagina %}
+    <a class="btn btn-success" href="{% url 'relatorios:dashboard' %}">
+        <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard gerencial
+    </a>
+{% endblock %}
+
+{% block conteudo_relatorios %}
+    <div class="row g-3">
+        {% for tipo,titulo in itens %}
+            <div class="col-12 col-sm-6 col-xl-4">
+                <div class="card h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <h2 class="h5 fw-semibold mb-0">{{ titulo }}</h2>
+                            <div class="agro-indicador-icone">
+                                {% if tipo == 'inventario' %}
+                                    <i class="bi bi-database" aria-hidden="true"></i>
+                                {% elif tipo == 'pesagens' %}
+                                    <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                                {% elif tipo == 'lotes' %}
+                                    <i class="bi bi-collection" aria-hidden="true"></i>
+                                {% elif tipo == 'iatf' %}
+                                    <i class="bi bi-calendar-heart" aria-hidden="true"></i>
+                                {% elif tipo == 'sanidade' %}
+                                    <i class="bi bi-shield-plus" aria-hidden="true"></i>
+                                {% elif tipo == 'pastagens' %}
+                                    <i class="bi bi-tree" aria-hidden="true"></i>
+                                {% elif tipo == 'estoque' %}
+                                    <i class="bi bi-box-seam" aria-hidden="true"></i>
+                                {% elif tipo == 'comercial' %}
+                                    <i class="bi bi-cart" aria-hidden="true"></i>
+                                {% elif tipo == 'financeiro' %}
+                                    <i class="bi bi-wallet2" aria-hidden="true"></i>
+                                {% elif tipo == 'agrodefesa' %}
+                                    <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+                                {% else %}
+                                    <i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <p class="small text-muted flex-grow-1">
+                            Consulta gerencial com filtros e exportação em PDF, Excel e CSV.
+                        </p>
+                        <a class="btn btn-outline-success align-self-start"
+                           href="{% url 'relatorios:'|add:tipo %}">
+                            <i class="bi bi-eye" aria-hidden="true"></i> Consultar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

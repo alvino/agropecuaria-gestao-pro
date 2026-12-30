@@ -1,0 +1,43 @@
+{% if pagina.paginator.count %}
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+        <div class="text-muted small">
+            Exibindo {{ pagina.start_index }} a {{ pagina.end_index }} de {{ pagina.paginator.count }} registro(s).
+        </div>
+
+        {% if pagina.paginator.num_pages > 1 %}
+            <nav aria-label="Paginação do financeiro">
+                <ul class="pagination pagination-sm mb-0">
+                    {% if pagina.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{{ params }}&amp;page=1" aria-label="Primeira página">
+                                <i class="bi bi-chevron-double-left" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?{{ params }}&amp;page={{ pagina.previous_page_number }}" aria-label="Página anterior">
+                                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item active" aria-current="page">
+                        <span class="page-link">{{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+                    </li>
+
+                    {% if pagina.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{{ params }}&amp;page={{ pagina.next_page_number }}" aria-label="Próxima página">
+                                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?{{ params }}&amp;page={{ pagina.paginator.num_pages }}" aria-label="Última página">
+                                <i class="bi bi-chevron-double-right" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+{% endif %}

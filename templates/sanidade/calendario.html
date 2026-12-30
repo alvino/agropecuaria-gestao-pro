@@ -11,7 +11,7 @@
 <p class="text-muted">{{ resultado.total }} agendamentos no período. Classificação de atraso relativa à data atual.</p>
 {% if resultado.modo == 'diario' %}
 <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Compromisso</th><th>Animal</th><th>Propriedade</th><th>Situação</th></tr></thead><tbody>
-{% for r in resultado.pagina %}<tr><td><a href="{% url 'sanidade:agendamento_detalhe' r.pk %}">{{ r.titulo }}</a></td><td>{{ r.animal.identificacao }}</td><td>{{ r.propriedade.nome }}</td><td>{{ r.get_situacao_display }}{% if r.situacao == 'pendente' and r.data_prevista < resultado.hoje %} — Atrasado{% endif %}</td></tr>{% empty %}<tr><td colspan="4">Nenhum registro encontrado.</td></tr>{% endfor %}</tbody></table></div>
+{% for r in resultado.pagina %}<tr><td><a href="{% url 'sanidade:agendamento_detalhe' r.pk %}">{{ r.titulo }}</a></td><td>{{ r.animal.identificacao }}</td><td>{{ r.propriedade.nome }}</td><td>{{ r.get_situacao_display }}{% if r.situacao == 'pendente' and r.data_prevista < resultado.hoje %} — Atrasado{% endif %}</td></tr>{% empty %}<tr><td colspan="4"><div class="estado-vazio"><i class="bi bi-inbox estado-vazio-icone" aria-hidden="true"></i><h5>Nenhum registro encontrado.</h5></div></td></tr>{% endfor %}</tbody></table></div>
 {% include 'sanidade/paginacao.html' with pagina=resultado.pagina %}
 {% else %}
 <div class="table-responsive"><table class="table table-bordered align-top" style="min-width:840px;table-layout:fixed"><thead><tr><th scope="col">Seg</th><th scope="col">Ter</th><th scope="col">Qua</th><th scope="col">Qui</th><th scope="col">Sex</th><th scope="col">Sáb</th><th scope="col">Dom</th></tr></thead><tbody>

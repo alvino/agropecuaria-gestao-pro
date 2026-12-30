@@ -1,1 +1,99 @@
-{% extends 'estoque/base.html' %}{% block estoque_content %}<h2 class="h4">Fornecimento de suplementos por lote</h2><p>Indicadores de fornecimento, não de ingestão efetiva. Movimentos estornados são excluídos.</p><form method="get">{{ form.as_p }}<button class="btn btn-success">Filtrar</button></form><a class="btn btn-outline-success my-3" href="{% url 'estoque:consumo_csv' %}?{{ parametros }}">Exportar CSV</a><div class="table-responsive"><table class="table"><thead><tr><th>Data</th><th>Lote</th><th>Produto</th><th>kg</th><th>Animais</th><th>Dias</th><th>g/animal/dia</th><th>R$/animal/dia</th></tr></thead><tbody>{% for l in linhas %}<tr><td>{{ l.m.criado_em|date:'d/m/Y' }}</td><td>{{ l.m.lote }}</td><td>{{ l.m.origem.produto }}</td><td>{{ l.m.quantidade }}</td><td>{{ l.m.animais }}</td><td>{{ l.m.dias }}</td><td>{{ l.gramas|floatformat:2 }}</td><td>{{ l.custo|floatformat:4 }}</td></tr>{% empty %}<tr><td colspan="8">Sem registros.</td></tr>{% endfor %}</tbody></table></div>{% include 'estoque/paginacao.html' %}{% endblock %}
+{% extends "estoque/base.html" %}
+
+{% block title %}Consumo de suplementos{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Consumo de suplementos</li>
+{% endblock %}
+
+{% block titulo_pagina %}Fornecimento de suplementos por lote{% endblock %}
+{% block descricao_pagina %}Indicadores de fornecimento, não de ingestão efetiva. Movimentos estornados são excluídos.{% endblock %}
+
+{% block acoes_pagina %}
+    <a class="btn btn-outline-success" href="{% url 'estoque:consumo_csv' %}?{{ parametros }}">
+        <i class="bi bi-download" aria-hidden="true"></i> Exportar CSV
+    </a>
+{% endblock %}
+
+{% block conteudo_estoque %}
+    <section class="card agro-filtros mb-4" aria-labelledby="tituloFiltroConsumo">
+        <h2 class="card-header h6 mb-0" id="tituloFiltroConsumo">
+            <i class="bi bi-funnel" aria-hidden="true"></i> Filtros de pesquisa
+        </h2>
+        <div class="card-body">
+            <form method="get" action="{% url 'estoque:consumo' %}">
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        {% include "estoque/includes/campo.html" with campo=form.inicio only %}
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        {% include "estoque/includes/campo.html" with campo=form.fim only %}
+                    </div>
+                    <div class="col-12 col-xl-6">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-search" aria-hidden="true"></i> Pesquisar
+                            </button>
+                            <a href="{% url 'estoque:consumo' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpar filtros
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="tituloListaConsumo">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloListaConsumo">
+                <i class="bi bi-graph-up" aria-hidden="true"></i> Consumo por lote
+            </h2>
+            <span class="small text-muted">{{ pagina.paginator.count }} registro(s) encontrado(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Data</th>
+                        <th scope="col">Lote</th>
+                        <th scope="col">Produto</th>
+                        <th scope="col" class="text-end">kg</th>
+                        <th scope="col" class="text-end">Animais</th>
+                        <th scope="col" class="text-end">Dias</th>
+                        <th scope="col" class="text-end">g/animal/dia</th>
+                        <th scope="col" class="text-end">R$/animal/dia</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for l in linhas %}
+                        <tr>
+                            <td class="text-nowrap">{{ l.m.criado_em|date:"d/m/Y" }}</td>
+                            <td class="fw-semibold">{{ l.m.lote }}</td>
+                            <td>{{ l.m.origem.produto }}</td>
+                            <td class="text-end text-nowrap">{{ l.m.quantidade }}</td>
+                            <td class="text-end">{{ l.m.animais }}</td>
+                            <td class="text-end">{{ l.m.dias }}</td>
+                            <td class="text-end text-nowrap">{{ l.gramas|floatformat:2 }}</td>
+                            <td class="text-end text-nowrap">{{ l.custo|floatformat:4 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhum consumo registrado" descricao="Nenhum fornecimento de suplemento corresponde ao período e aos filtros informados." icone="bi-graph-up" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if pagina.paginator.count %}
+            <div class="card-footer bg-white">
+                {% include "estoque/includes/paginacao.html" %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

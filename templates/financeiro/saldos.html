@@ -1,1 +1,49 @@
-{% extends 'base.html' %}{% block content %}<h1>Saldos financeiros</h1><p>Saldo inicial mais recebimentos menos pagamentos, incluindo estornos.</p><div class="table-responsive"><table class="table"><thead><tr><th>Propriedade</th><th>Conta</th><th>Saldo inicial</th><th>Saldo realizado</th></tr></thead><tbody>{% for c,saldo in linhas %}<tr><td>{{ c.propriedade }}</td><td>{{ c }}</td><td>R$ {{ c.saldo_inicial|floatformat:2 }}</td><td>R$ {{ saldo|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="4">Nenhuma conta.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}
+{% extends "financeiro/base.html" %}
+
+{% block title %}Saldos financeiros{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Saldos</li>
+{% endblock %}
+
+{% block titulo_pagina %}Saldos financeiros{% endblock %}
+{% block descricao_pagina %}Saldo inicial mais recebimentos menos pagamentos, incluindo estornos.{% endblock %}
+
+{% block conteudo_financeiro %}
+    <section class="card" aria-labelledby="tituloListaSaldos">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloListaSaldos">
+                <i class="bi bi-cash-stack" aria-hidden="true"></i> Saldos por conta
+            </h2>
+            <span class="small text-muted">{{ linhas|length }} conta(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Propriedade</th>
+                        <th scope="col">Conta</th>
+                        <th scope="col" class="text-end">Saldo inicial (R$)</th>
+                        <th scope="col" class="text-end">Saldo realizado (R$)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c,saldo in linhas %}
+                        <tr>
+                            <td>{{ c.propriedade }}</td>
+                            <td class="fw-semibold">{{ c }}</td>
+                            <td class="text-end text-nowrap">{{ c.saldo_inicial|floatformat:2 }}</td>
+                            <td class="text-end text-nowrap">{{ saldo|floatformat:2 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhuma conta financeira" descricao="Cadastre uma conta financeira para acompanhar os saldos realizados." icone="bi-bank" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

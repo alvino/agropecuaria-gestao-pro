@@ -1,21 +1,13 @@
-
-{% extends "base.html" %}
+{% extends "animais/base.html" %}
 {% load static %}
 
 {% block title %}
     Gerenciamento de animais
 {% endblock %}
 
-{% block extra_css %}
-
-<link rel="stylesheet"
-      href="{% static 'css/animais.css' %}">
-
-{% endblock %}
-
 {% block content %}
 
-<div class="pagina-modulo modulo-animais">
+<div class="pagina-modulo modulo-animais agro-operacional">
 
     <!-- NAVEGAÇÃO -->
 
@@ -50,7 +42,7 @@
 
             <h1 class="pagina-titulo">
 
-                <i class="bi bi-clipboard-data"></i>
+                <i class="bi bi-list-ul" aria-hidden="true"></i>
 
                 Gerenciamento de animais
 
@@ -68,26 +60,20 @@
         {% if pode_cadastrar %}
 
         <div class="pagina-acoes">
-            <a href="{% url 'animais:painel' %}"
-                class="btn btn-outline-primary">
-                
-                <i class="bi bi-bar-chart-line"></i>
-                
-                Painel do rebanho
-                
-            </a>
+
             <a href="{% url 'animais:coletivo' %}"
-                class="btn btn-outline-success">
+               class="btn btn-outline-success">
 
-                    <i class="bi bi-collection"></i>
+                <i class="bi bi-collection" aria-hidden="true"></i>
 
-                    Cadastro coletivo
+                Cadastro coletivo
 
             </a>
+
             <a href="{% url 'animais:novo' %}"
                class="btn btn-success">
 
-                <i class="bi bi-plus-lg"></i>
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
 
                 Novo animal
 
@@ -99,33 +85,33 @@
 
     </div>
 
+    <!-- ABAS DO MÓDULO -->
+
+    <nav class="d-flex flex-wrap gap-2 mb-4"
+         aria-label="Opções do módulo de animais">
+
+        <a class="btn btn-sm btn-outline-success"
+           href="{% url 'animais:painel' %}">
+
+            <i class="bi bi-speedometer2" aria-hidden="true"></i>
+            Painel do rebanho
+
+        </a>
+
+        <a class="btn btn-sm btn-success"
+           aria-current="page"
+           href="{% url 'animais:lista' %}">
+
+            <i class="bi bi-list-ul" aria-hidden="true"></i>
+            Listar animais
+
+        </a>
+
+    </nav>
+
     <!-- CONTEXTO OPERACIONAL -->
 
-    <div class="animal-contexto mb-4">
-
-        <i class="bi bi-geo-alt-fill"></i>
-
-        <div>
-
-            <strong>{{ cliente.nome }}</strong>
-
-            <div class="small text-muted">
-
-                {% if contexto_ativo.propriedade %}
-
-                    {{ contexto_ativo.propriedade.nome }}
-
-                {% else %}
-
-                    Todas as propriedades autorizadas
-
-                {% endif %}
-
-            </div>
-
-        </div>
-
-    </div>
+    {% include "includes/contexto_operacional_visual.html" %}
 
     <!-- INDICADORES PRINCIPAIS -->
 
@@ -191,10 +177,9 @@
 
     {% if resumo.sem_nascimento %}
 
-    <div class="alert alert-warning
-                d-flex align-items-center gap-2">
+    <div class="alert alert-warning d-flex align-items-center gap-2">
 
-        <i class="bi bi-exclamation-triangle"></i>
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
 
         <div>
 
@@ -213,19 +198,16 @@
 
     <!-- FILTROS -->
 
-    <div class="card animal-filtros mb-4">
+    <section class="card animal-filtros agro-filtros mb-4"
+             aria-labelledby="tituloFiltroAnimais">
 
-        <div class="card-header">
+        <h2 class="card-header h6 mb-0"
+            id="tituloFiltroAnimais">
 
-            <strong>
+            <i class="bi bi-funnel" aria-hidden="true"></i>
+            Filtros de pesquisa
 
-                <i class="bi bi-funnel me-1"></i>
-
-                Filtros de pesquisa
-
-            </strong>
-
-        </div>
+        </h2>
 
         <div class="card-body">
 
@@ -289,7 +271,7 @@
 
                     <summary>
 
-                        <i class="bi bi-sliders"></i>
+                        <i class="bi bi-sliders" aria-hidden="true"></i>
 
                         Mais filtros
 
@@ -324,7 +306,7 @@
                     <button type="submit"
                             class="btn btn-success">
 
-                        <i class="bi bi-search"></i>
+                        <i class="bi bi-search" aria-hidden="true"></i>
 
                         Pesquisar
 
@@ -333,7 +315,7 @@
                     <a href="{% url 'animais:lista' %}"
                        class="btn btn-outline-secondary">
 
-                        <i class="bi bi-arrow-counterclockwise"></i>
+                        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
 
                         Limpar filtros
 
@@ -345,34 +327,32 @@
 
         </div>
 
-    </div>
+    </section>
 
     <!-- TABELA DE ANIMAIS -->
 
-    <div class="card animal-listagem">
+    <section class="card animal-listagem"
+             aria-labelledby="tituloListaAnimais">
 
-        <div class="card-header">
+        <div class="card-header d-flex flex-wrap
+                    align-items-center
+                    justify-content-between gap-2">
 
-            <div class="d-flex flex-wrap
-                        align-items-center
-                        justify-content-between gap-2">
+            <h2 class="h6 mb-0"
+                id="tituloListaAnimais">
 
-                <strong>
+                <i class="bi bi-list-ul me-1" aria-hidden="true"></i>
 
-                    <i class="bi bi-list-ul me-1"></i>
+                Animais cadastrados
 
-                    Animais cadastrados
+            </h2>
 
-                </strong>
+            <span class="text-muted small">
 
-                <span class="text-muted small">
+                {{ pagina.paginator.count }}
+                registro(s) encontrado(s)
 
-                    {{ pagina.paginator.count }}
-                    registro(s) encontrado(s)
-
-                </span>
-
-            </div>
+            </span>
 
         </div>
 
@@ -406,47 +386,33 @@
 
                         <td>
 
-                            <div class="animal-identificacao">
+                            <a href="{% url 'animais:detalhe' animal.pk %}"
+                               class="animal-identificacao-link">
 
-                                <div class="animal-avatar">
+                                {{ animal.identificacao }}
 
-                                    <i class="bi bi-tag"></i>
+                            </a>
 
-                                </div>
+                            {% if animal.nome %}
 
-                                <div>
+                            <div class="animal-info-secundaria">
 
-                                    <a href="{% url 'animais:detalhe' animal.pk %}"
-                                       class="animal-identificacao-link">
-
-                                        {{ animal.identificacao }}
-
-                                    </a>
-
-                                    {% if animal.nome %}
-
-                                    <div class="animal-info-secundaria">
-
-                                        {{ animal.nome }}
-
-                                    </div>
-
-                                    {% endif %}
-
-                                    {% if animal.brinco_visual %}
-
-                                    <div class="animal-info-secundaria">
-
-                                        Brinco:
-                                        {{ animal.brinco_visual }}
-
-                                    </div>
-
-                                    {% endif %}
-
-                                </div>
+                                {{ animal.nome }}
 
                             </div>
+
+                            {% endif %}
+
+                            {% if animal.brinco_visual %}
+
+                            <div class="animal-info-secundaria">
+
+                                Brinco:
+                                {{ animal.brinco_visual }}
+
+                            </div>
+
+                            {% endif %}
 
                         </td>
 
@@ -462,8 +428,7 @@
 
                             <span class="animal-sexo-macho">
 
-                                <i class="bi bi-gender-male"></i>
-
+                                <i class="bi bi-gender-male" aria-hidden="true"></i>
                                 Macho
 
                             </span>
@@ -472,8 +437,7 @@
 
                             <span class="animal-sexo-femea">
 
-                                <i class="bi bi-gender-female"></i>
-
+                                <i class="bi bi-gender-female" aria-hidden="true"></i>
                                 Fêmea
 
                             </span>
@@ -525,14 +489,16 @@
 
                         <td>
 
-                            <div class="animal-acoes">
+                            <div class="d-flex flex-wrap
+                                        justify-content-end gap-1">
 
                                 <a href="{% url 'animais:detalhe' animal.pk %}"
-                                   class="btn btn-sm btn-outline-secondary"
+                                   class="btn btn-sm btn-outline-success"
                                    title="Visualizar animal"
                                    aria-label="Visualizar animal {{ animal.identificacao }}">
 
-                                    <i class="bi bi-eye"></i>
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                    Visualizar
 
                                 </a>
 
@@ -543,7 +509,8 @@
                                    title="Editar animal"
                                    aria-label="Editar animal {{ animal.identificacao }}">
 
-                                    <i class="bi bi-pencil"></i>
+                                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    Editar
 
                                 </a>
 
@@ -561,37 +528,7 @@
 
                         <td colspan="8">
 
-                            <div class="animal-lista-vazia">
-
-                                <i class="bi bi-inbox"></i>
-
-                                <h5>
-
-                                    Nenhum animal encontrado
-
-                                </h5>
-
-                                <p>
-
-                                    Verifique os filtros ou
-                                    cadastre um novo animal.
-
-                                </p>
-
-                                {% if pode_cadastrar %}
-
-                                <a href="{% url 'animais:novo' %}"
-                                   class="btn btn-success">
-
-                                    <i class="bi bi-plus-lg"></i>
-
-                                    Novo animal
-
-                                </a>
-
-                                {% endif %}
-
-                            </div>
+                            {% include "includes/estado_vazio.html" with titulo="Nenhum animal encontrado" descricao="Verifique os filtros ou cadastre um novo animal." icone="bi-tag" only %}
 
                         </td>
 
@@ -605,13 +542,17 @@
 
         </div>
 
-        <div class="card-footer">
+        {% if pagina.paginator.count %}
+
+        <div class="card-footer bg-white">
 
             {% include "animais/includes/paginacao.html" %}
 
         </div>
 
-    </div>
+        {% endif %}
+
+    </section>
 
 </div>
 

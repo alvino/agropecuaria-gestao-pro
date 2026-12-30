@@ -1,1 +1,131 @@
-{% extends 'compras_vendas/base.html' %}{% block comercial_content %}<h2 class="h5">{{ grupo|capfirst }}</h2><form method="get" class="card agro-filtros mb-4"><div class="card-header"><i class="bi bi-funnel me-1" aria-hidden="true"></i> Filtros de pesquisa</div><div class="card-body"><div class="row g-3 align-items-end"><div class="col-md-6"><label class="form-label" for="busca">Pesquisar</label><input id="busca" name="busca" class="form-control" value="{{ busca }}"></div><div class="col-md-3"><label class="form-label" for="situacao">Situação</label><select id="situacao" name="situacao" class="form-select"><option value="ativos" {% if situacao == 'ativos' %}selected{% endif %}>Ativos</option><option value="inativos" {% if situacao == 'inativos' %}selected{% endif %}>Inativos</option><option value="todos" {% if situacao == 'todos' %}selected{% endif %}>Todos</option></select></div><div class="col-md-3 align-self-end"><button type="submit" class="btn btn-success"><i class="bi bi-search" aria-hidden="true"></i> Pesquisar</button> <a class="btn btn-outline-secondary" href="{{ request.path }}">Limpar filtros</a></div></div></div></form>{% if pode_adicionar %}<a class="btn btn-success mb-3" href="{% url 'compras_vendas:novo' %}?grupo={{ grupo }}">Novo cadastro</a>{% endif %}<div class="card table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Nome</th><th>Documento</th><th>Finalidade</th><th>Situação</th></tr></thead><tbody>{% for p in pagina %}<tr><td><a href="{% url 'compras_vendas:detalhe' p.pk %}">{{ p.nome }}</a></td><td>{{ p.documento|default:'—' }}</td><td>{% if p.fornecedor %}Fornecedor {% endif %}{% if p.comprador %}Comprador{% endif %}</td><td>{{ p.ativo|yesno:'Ativo,Inativo' }}</td></tr>{% empty %}<tr><td colspan="4">Nenhum cadastro encontrado.</td></tr>{% endfor %}</tbody></table></div><nav class="mt-3" aria-label="Paginação">{% if pagina.has_previous %}<a href="?{{ params }}&page={{ pagina.previous_page_number }}">Anterior</a>{% endif %} Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} {% if pagina.has_next %}<a href="?{{ params }}&page={{ pagina.next_page_number }}">Próxima</a>{% endif %}</nav>{% endblock %}
+{% extends "compras_vendas/base.html" %}
+
+{% block title %}
+    {% if grupo == 'fornecedores' %}Fornecedores{% elif grupo == 'compradores' %}Compradores{% else %}Cadastros comerciais{% endif %}
+{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">
+        {% if grupo == 'fornecedores' %}Fornecedores{% elif grupo == 'compradores' %}Compradores{% else %}Cadastros comerciais{% endif %}
+    </li>
+{% endblock %}
+
+{% block titulo_pagina %}
+    {% if grupo == 'fornecedores' %}Fornecedores{% elif grupo == 'compradores' %}Compradores{% else %}Cadastros comerciais{% endif %}
+{% endblock %}
+{% block descricao_pagina %}Pessoas físicas e jurídicas habilitadas nas operações comerciais do cliente.{% endblock %}
+
+{% block acoes_pagina %}
+    {% if pode_adicionar %}
+        <a class="btn btn-success" href="{% url 'compras_vendas:novo' %}?grupo={{ grupo }}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Novo cadastro
+        </a>
+    {% endif %}
+{% endblock %}
+
+{% block comercial_content %}
+    <section class="card agro-filtros mb-4" aria-labelledby="tituloFiltroPessoas">
+        <h2 class="card-header h6 mb-0" id="tituloFiltroPessoas">
+            <i class="bi bi-funnel" aria-hidden="true"></i> Filtros de pesquisa
+        </h2>
+        <div class="card-body">
+            <form method="get" action="{{ request.path }}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="busca">Pesquisar</label>
+                        <input id="busca" name="busca" class="form-control" value="{{ busca }}" placeholder="Nome, documento ou e-mail">
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <label class="form-label" for="situacao">Situação</label>
+                        <select id="situacao" name="situacao" class="form-select">
+                            <option value="ativos" {% if situacao == 'ativos' %}selected{% endif %}>Ativos</option>
+                            <option value="inativos" {% if situacao == 'inativos' %}selected{% endif %}>Inativos</option>
+                            <option value="todos" {% if situacao == 'todos' %}selected{% endif %}>Todos</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-search" aria-hidden="true"></i> Pesquisar
+                            </button>
+                            <a class="btn btn-outline-secondary" href="{{ request.path }}">
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpar filtros
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="tituloListaPessoas">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloListaPessoas">
+                <i class="bi bi-person-lines-fill" aria-hidden="true"></i> Cadastros
+            </h2>
+            <span class="small text-muted">{{ pagina.paginator.count }} registro(s) encontrado(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Nome</th>
+                        <th scope="col">Documento</th>
+                        <th scope="col">Finalidade</th>
+                        <th scope="col">Situação</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pagina %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'compras_vendas:detalhe' p.pk %}" class="fw-semibold text-decoration-none">
+                                    {{ p.nome }}
+                                </a>
+                                {% if p.nome_fantasia %}
+                                    <div class="small text-muted">{{ p.nome_fantasia }}</div>
+                                {% endif %}
+                            </td>
+                            <td>{{ p.documento|default:'—' }}</td>
+                            <td>
+                                {% if p.fornecedor %}
+                                    <span class="badge text-bg-info">Fornecedor</span>
+                                {% endif %}
+                                {% if p.comprador %}
+                                    <span class="badge text-bg-success">Comprador</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if p.ativo %}
+                                    <span class="badge text-bg-success">Ativo</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">Inativo</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'compras_vendas:detalhe' p.pk %}"
+                                   class="btn btn-sm btn-outline-success"
+                                   title="Ver detalhes"
+                                   aria-label="Ver detalhes de {{ p.nome }}">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhum cadastro encontrado" descricao="Ajuste os filtros de pesquisa ou cadastre uma nova pessoa comercial." icone="bi-person-lines-fill" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if pagina.paginator.count %}
+            <div class="card-footer bg-white">
+                {% include "compras_vendas/includes/paginacao.html" %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

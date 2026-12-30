@@ -1,1 +1,141 @@
-{% extends 'base.html' %}{% block content %}<h1>{{ titulo|capfirst }}</h1><a href="{% url 'financeiro:painel' %}">Voltar ao Financeiro</a><form method="get" class="row g-2 my-3"><div class="col"><input class="form-control" name="busca" value="{{ busca }}" placeholder="Buscar nome"></div><div class="col"><select class="form-select" name="situacao"><option value="ativos" {% if situacao == 'ativos' %}selected{% endif %}>Ativos</option><option value="inativos" {% if situacao == 'inativos' %}selected{% endif %}>Inativos</option><option value="todos" {% if situacao == 'todos' %}selected{% endif %}>Todos</option></select></div><div class="col-auto"><button class="btn btn-outline-secondary">Filtrar</button></div></form>{% if adicionar %}<a class="btn btn-success" href="{% url 'financeiro:novo' grupo %}">Novo cadastro</a>{% if grupo == 'plano' %}<form method="post" action="{% url 'financeiro:padrao' %}" class="d-inline">{% csrf_token %}<button class="btn btn-outline-success">Criar plano rural padrão</button></form>{% endif %}{% endif %}<div class="table-responsive mt-3"><table class="table align-middle"><thead><tr><th>Nome</th><th>Informações</th><th>Situação</th><th>Ações</th></tr></thead><tbody>{% for obj in pagina %}<tr><td>{{ obj.nome }}</td><td>{% if grupo == 'plano' %}{{ obj.codigo }} · {{ obj.get_natureza_display }} · {% if obj.analitica %}Analítica{% else %}Sintética{% endif %}{% elif grupo == 'contas' %}{{ obj.propriedade }} · {{ obj.get_tipo_display }} · Abertura R$ {{ obj.saldo_inicial|floatformat:2 }}{% elif grupo == 'centros' %}{{ obj.codigo }} · {{ obj.propriedade }}{% endif %}</td><td>{{ obj.ativo|yesno:'Ativo,Inativo' }}</td><td>{% if editar %}<a class="btn btn-sm btn-outline-primary" href="{% url 'financeiro:editar' grupo obj.pk %}">Editar</a><form method="post" action="{% url 'financeiro:situacao' grupo obj.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" name="ativo" value="{{ obj.ativo|yesno:'0,1' }}">{{ obj.ativo|yesno:'Inativar,Reativar' }}</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="4">Nenhum cadastro.</td></tr>{% endfor %}</tbody></table></div><div>{% if pagina.has_previous %}<a href="?{{ params }}&page={{ pagina.previous_page_number }}">Anterior</a>{% endif %} Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} {% if pagina.has_next %}<a href="?{{ params }}&page={{ pagina.next_page_number }}">Próxima</a>{% endif %}</div>{% endblock %}
+{% extends "financeiro/base.html" %}
+
+{% block title %}{{ titulo|capfirst }}{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">{{ titulo|capfirst }}</li>
+{% endblock %}
+
+{% block titulo_pagina %}{{ titulo|capfirst }}{% endblock %}
+{% block descricao_pagina %}Consulta e manutenção dos cadastros financeiros.{% endblock %}
+
+{% block acoes_pagina %}
+    {% if adicionar %}
+        <a class="btn btn-success" href="{% url 'financeiro:novo' grupo %}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Novo cadastro
+        </a>
+        {% if grupo == 'plano' %}
+            <form method="post" action="{% url 'financeiro:padrao' %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-success">
+                    <i class="bi bi-table" aria-hidden="true"></i> Criar plano rural padrão
+                </button>
+            </form>
+        {% endif %}
+    {% endif %}
+{% endblock %}
+
+{% block conteudo_financeiro %}
+    <section class="card agro-filtros mb-4" aria-labelledby="tituloFiltroCadastro">
+        <h2 class="card-header h6 mb-0" id="tituloFiltroCadastro">
+            <i class="bi bi-funnel" aria-hidden="true"></i> Filtros de pesquisa
+        </h2>
+        <div class="card-body">
+            <form method="get" action="{% url 'financeiro:lista' grupo %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="id_busca">Nome</label>
+                        <input class="form-control" id="id_busca" name="busca" value="{{ busca }}" placeholder="Buscar nome">
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <label class="form-label" for="id_situacao">Situação</label>
+                        <select class="form-select" id="id_situacao" name="situacao">
+                            <option value="ativos" {% if situacao == 'ativos' %}selected{% endif %}>Ativos</option>
+                            <option value="inativos" {% if situacao == 'inativos' %}selected{% endif %}>Inativos</option>
+                            <option value="todos" {% if situacao == 'todos' %}selected{% endif %}>Todos</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-search" aria-hidden="true"></i> Pesquisar
+                            </button>
+                            <a href="{% url 'financeiro:lista' grupo %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpar filtros
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="tituloListaCadastro">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloListaCadastro">
+                <i class="bi bi-list-ul" aria-hidden="true"></i> {{ titulo|capfirst }}
+            </h2>
+            <span class="small text-muted">{{ pagina.paginator.count }} registro(s) encontrado(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Nome</th>
+                        <th scope="col">Informações</th>
+                        <th scope="col">Situação</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for obj in pagina %}
+                        <tr>
+                            <td class="fw-semibold">{{ obj.nome }}</td>
+                            <td class="small text-muted">
+                                {% if grupo == 'plano' %}
+                                    {{ obj.codigo }} · {{ obj.get_natureza_display }} · {% if obj.analitica %}Analítica{% else %}Sintética{% endif %}
+                                {% elif grupo == 'contas' %}
+                                    {{ obj.propriedade }} · {{ obj.get_tipo_display }} · Abertura R$ {{ obj.saldo_inicial|floatformat:2 }}
+                                {% elif grupo == 'centros' %}
+                                    {{ obj.codigo }} · {{ obj.propriedade }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if obj.ativo %}
+                                    <span class="badge text-bg-success">Ativo</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">Inativo</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if editar %}
+                                    <div class="d-flex flex-wrap justify-content-end gap-1">
+                                        <a class="btn btn-sm btn-outline-success"
+                                           href="{% url 'financeiro:editar' grupo obj.pk %}"
+                                           title="Editar cadastro"
+                                           aria-label="Editar {{ obj.nome }}">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+                                        </a>
+                                        <form method="post" action="{% url 'financeiro:situacao' grupo obj.pk %}">
+                                            {% csrf_token %}
+                                            <button class="btn btn-sm {% if obj.ativo %}btn-outline-secondary{% else %}btn-outline-success{% endif %}"
+                                                    name="ativo" value="{{ obj.ativo|yesno:'0,1' }}">
+                                                <i class="bi {% if obj.ativo %}bi-pause-circle{% else %}bi-play-circle{% endif %}" aria-hidden="true"></i>
+                                                {{ obj.ativo|yesno:'Inativar,Reativar' }}
+                                            </button>
+                                        </form>
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted small">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhum cadastro encontrado" descricao="Verifique os filtros ou cadastre um novo registro." icone="bi-wallet2" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if pagina.paginator.count %}
+            <div class="card-footer bg-white">
+                {% include "financeiro/includes/paginacao.html" %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

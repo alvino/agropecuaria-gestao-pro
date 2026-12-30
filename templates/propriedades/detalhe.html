@@ -1,21 +1,14 @@
 
-{% extends "base.html" %}
+{% extends "propriedades/base.html" %}
 {% load static %}
 
 {% block title %}
     {{ propriedade.nome }} | AgroPecuária Gestão Pro
 {% endblock %}
 
-{% block extra_css %}
-
-<link rel="stylesheet"
-      href="{% static 'css/propriedades.css' %}">
-
-{% endblock %}
-
 {% block content %}
 
-<div class="pagina-modulo">
+<div class="pagina-modulo modulo-propriedades agro-operacional">
 
     <!-- NAVEGAÇÃO -->
 
@@ -135,6 +128,8 @@
 
 
     </div>
+
+    {% include "includes/contexto_operacional_visual.html" %}
 
     {% if not propriedade.ativa %}
 

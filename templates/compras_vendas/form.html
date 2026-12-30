@@ -1,1 +1,133 @@
-{% extends 'compras_vendas/base.html' %}{% block comercial_content %}<div class="card card-body"><h2 class="h5">{% if pessoa %}Editar cadastro{% else %}Novo cadastro{% endif %}</h2><form method="post">{% csrf_token %}{{ form.non_field_errors }}<div class="row g-3">{% for campo in form %}<div class="col-md-6">{{ campo.label_tag }} {{ campo }} {{ campo.errors }}{% if campo.help_text %}<small>{{ campo.help_text }}</small>{% endif %}</div>{% endfor %}</div><button type="submit" class="btn btn-success mt-3"><i class="bi bi-check-lg" aria-hidden="true"></i> Salvar</button> <a class="btn btn-outline-secondary mt-3" href="{% url 'compras_vendas:pessoas' %}">Voltar</a></form></div>{% endblock %}
+{% extends "compras_vendas/base.html" %}
+
+{% block title %}{% if pessoa %}Editar cadastro{% else %}Novo cadastro{% endif %}{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item"><a href="{% url 'compras_vendas:pessoas' %}">Cadastros</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{% if pessoa %}Editar cadastro{% else %}Novo cadastro{% endif %}</li>
+{% endblock %}
+
+{% block titulo_pagina %}{% if pessoa %}Editar cadastro{% else %}Novo cadastro{% endif %}{% endblock %}
+{% block descricao_pagina %}Informe os dados da pessoa comercial e sua atuação como fornecedor e/ou comprador.{% endblock %}
+
+{% block acoes_pagina %}
+    <a class="btn btn-outline-secondary" href="{% if pessoa %}{% url 'compras_vendas:detalhe' pessoa.pk %}{% else %}{% url 'compras_vendas:pessoas' %}{% endif %}">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+    </a>
+{% endblock %}
+
+{% block comercial_content %}
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for campo in form.hidden_fields %}{{ campo }}{% endfor %}
+
+        {% if form.errors %}
+            <div class="alert alert-danger" role="alert">
+                <strong>
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                    Verifique os dados informados.
+                </strong>
+                {% if form.non_field_errors %}
+                    <div class="mt-1">{{ form.non_field_errors }}</div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <section class="card mb-4" aria-labelledby="tituloIdentificacaoPessoa">
+            <h2 class="card-header h6 mb-0" id="tituloIdentificacaoPessoa">
+                <i class="bi bi-person" aria-hidden="true"></i> Identificação
+            </h2>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        {% include "compras_vendas/includes/campo.html" with campo=form.nome only %}
+                    </div>
+                    <div class="col-12 col-md-6">
+                        {% include "compras_vendas/includes/campo.html" with campo=form.nome_fantasia only %}
+                    </div>
+                    <div class="col-12 col-md-4">
+                        {% include "compras_vendas/includes/campo.html" with campo=form.tipo only %}
+                    </div>
+                    <div class="col-12 col-md-4">
+                        {% include "compras_vendas/includes/campo.html" with campo=form.documento only %}
+                    </div>
+                    <div class="col-12 col-md-4">
+                        {% include "compras_vendas/includes/campo.html" with campo=form.inscricao_estadual only %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card mb-4" aria-labelledby="tituloAtuacaoPessoa">
+            <h2 class="card-header h6 mb-0" id="tituloAtuacaoPessoa">
+                <i class="bi bi-handshake" aria-hidden="true"></i> Atuação comercial e contato
+            </h2>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <div class="form-label">Finalidade</div>
+                        <div class="d-flex flex-wrap gap-4">
+                            {% include "compras_vendas/includes/campo.html" with campo=form.fornecedor only %}
+                            {% include "compras_vendas/includes/campo.html" with campo=form.comprador only %}
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        {% include "compras_vendas/includes/campo.html" with campo=form.telefone only %}
+                    </div>
+                    <div class="col-12 col-md-6">
+                        {% include "compras_vendas/includes/campo.html" with campo=form.email only %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card mb-4" aria-labelledby="tituloEnderecoPessoa">
+            <h2 class="card-header h6 mb-0" id="tituloEnderecoPessoa">
+                <i class="bi bi-geo-alt" aria-hidden="true"></i> Endereço
+            </h2>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-12 col-sm-4 col-lg-3">
+                        {% include "compras_vendas/includes/campo.html" with campo=form.cep only %}
+                    </div>
+                    <div class="col-12 col-sm-8 col-lg-6">
+                        {% include "compras_vendas/includes/campo.html" with campo=form.logradouro only %}
+                    </div>
+                    <div class="col-12 col-sm-4 col-lg-1">
+                        {% include "compras_vendas/includes/campo.html" with campo=form.numero only %}
+                    </div>
+                    <div class="col-12 col-lg-2">
+                        {% include "compras_vendas/includes/campo.html" with campo=form.complemento only %}
+                    </div>
+                    <div class="col-12 col-md-4">
+                        {% include "compras_vendas/includes/campo.html" with campo=form.bairro only %}
+                    </div>
+                    <div class="col-12 col-md-5">
+                        {% include "compras_vendas/includes/campo.html" with campo=form.municipio only %}
+                    </div>
+                    <div class="col-12 col-md-3">
+                        {% include "compras_vendas/includes/campo.html" with campo=form.estado only %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card mb-4" aria-labelledby="tituloObservacoesPessoa">
+            <h2 class="card-header h6 mb-0" id="tituloObservacoesPessoa">
+                <i class="bi bi-chat-left-text" aria-hidden="true"></i> Observações
+            </h2>
+            <div class="card-body">
+                {% include "compras_vendas/includes/campo.html" with campo=form.observacoes only %}
+            </div>
+        </section>
+
+        <div class="d-flex justify-content-end flex-wrap gap-2">
+            <a class="btn btn-outline-secondary" href="{% if pessoa %}{% url 'compras_vendas:detalhe' pessoa.pk %}{% else %}{% url 'compras_vendas:pessoas' %}{% endif %}">
+                Cancelar
+            </a>
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-floppy" aria-hidden="true"></i> Salvar
+            </button>
+        </div>
+    </form>
+{% endblock %}

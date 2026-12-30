@@ -1,10 +1,9 @@
-{% extends "base.html" %}
+{% extends "reproducao/base.html" %}
 {% load static %}
 {% block title %}{{ protocolo.nome }} | Reprodução / IATF{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/reproducao.css' %}">{% endblock %}
 {% block extra_js %}<script defer src="{% static 'js/reproducao.js' %}"></script>{% endblock %}
 {% block content %}
-<div class="pagina-modulo modulo-reproducao">
+<div class="pagina-modulo modulo-reproducao agro-operacional">
 {% include "reproducao/includes/contexto.html" %}
 
 <header class="pagina-cabecalho"><div><h1 class="pagina-titulo">{{ protocolo.nome }}</h1><p class="pagina-descricao">{{ protocolo.propriedade.nome }}</p></div>{% include 'reproducao/includes/situacao.html' %}</header><section class="card iatf-card mb-4"><div class="card-header">Dados do protocolo</div><div class="card-body"><dl class="row mb-0"><dt class="col-md-4">Início</dt><dd class="col-md-8">{{ protocolo.data_inicio|date:'d/m/Y' }}</dd><dt class="col-md-4">Responsável</dt><dd class="col-md-8">{{ protocolo.responsavel.username }}</dd><dt class="col-md-4">Médico-veterinário</dt><dd class="col-md-8">{{ protocolo.medico_veterinario|default:'—' }}</dd><dt class="col-md-4">Observações</dt><dd class="col-md-8 iatf-observacoes">{{ protocolo.observacoes|default:'—' }}</dd></dl></div></section><div class="iatf-acoes mb-4">

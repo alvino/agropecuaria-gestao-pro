@@ -1,1 +1,73 @@
-{% extends 'estoque/base.html' %}{% block estoque_content %}<section class="card card-body"><h2 class="h5">{{ titulo }}</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-success">Confirmar</button></form></section>{% endblock %}
+{% extends "estoque/base.html" %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">{{ titulo }}</li>
+{% endblock %}
+
+{% block titulo_pagina %}{{ titulo }}{% endblock %}
+{% block descricao_pagina %}
+    {% if request.resolver_match.url_name == 'movimentar' %}
+        Registre entradas, saídas, transferências, inventários e consumo de insumos.
+    {% elif request.resolver_match.url_name == 'baixa_vinculada' %}
+        Registre a baixa de um insumo vinculada a um registro de outro módulo.
+    {% else %}
+        Atualize os dados do cadastro selecionado.
+    {% endif %}
+{% endblock %}
+
+{% block acoes_pagina %}
+    {% if request.resolver_match.url_name == 'editar_cadastro' %}
+        <a href="{% url 'estoque:cadastro' request.resolver_match.kwargs.grupo %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+        </a>
+    {% else %}
+        <a href="{% url 'estoque:historico' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+        </a>
+    {% endif %}
+{% endblock %}
+
+{% block conteudo_estoque %}
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for campo in form.hidden_fields %}{{ campo }}{% endfor %}
+
+        {% if form.errors %}
+            <div class="alert alert-danger" role="alert">
+                <strong>
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                    Verifique os dados informados.
+                </strong>
+                {% if form.non_field_errors %}<div class="mt-1">{{ form.non_field_errors }}</div>{% endif %}
+            </div>
+        {% endif %}
+
+        <section class="card mb-4" aria-labelledby="tituloDadosFormulario">
+            <h2 class="card-header h6 mb-0" id="tituloDadosFormulario">
+                <i class="bi bi-ui-checks" aria-hidden="true"></i> Dados do registro
+            </h2>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for campo in form.visible_fields %}
+                        <div class="{% if campo.field.widget.input_type == 'checkbox' %}col-12 col-md-auto d-flex align-items-end{% elif campo.field.widget.input_type == 'textarea' %}col-12{% else %}col-12 col-md-6{% endif %}">
+                            {% include "estoque/includes/campo.html" with campo=campo only %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <div class="d-flex justify-content-end flex-wrap gap-2">
+            {% if request.resolver_match.url_name == 'editar_cadastro' %}
+                <a href="{% url 'estoque:cadastro' request.resolver_match.kwargs.grupo %}" class="btn btn-outline-secondary">Cancelar</a>
+            {% else %}
+                <a href="{% url 'estoque:historico' %}" class="btn btn-outline-secondary">Cancelar</a>
+            {% endif %}
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-floppy" aria-hidden="true"></i> Confirmar
+            </button>
+        </div>
+    </form>
+{% endblock %}

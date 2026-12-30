@@ -1,1 +1,56 @@
-{% extends 'base.html' %}{% block content %}<h1>{{ titulo|capfirst }}</h1><form method="post" class="card card-body">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div class="mb-3">{{ field.label_tag }} {{ field }} {{ field.errors }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endfor %}<div><button class="btn btn-success">Salvar</button> <a class="btn btn-outline-secondary" href="{% url 'financeiro:lista' grupo %}">Cancelar</a></div></form>{% endblock %}
+{% extends "financeiro/base.html" %}
+
+{% block title %}{{ titulo|capfirst }}{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item"><a href="{% url 'financeiro:lista' grupo %}">{{ titulo|capfirst }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Cadastro</li>
+{% endblock %}
+
+{% block titulo_pagina %}{{ titulo|capfirst }}{% endblock %}
+{% block descricao_pagina %}Informe os dados do cadastro financeiro.{% endblock %}
+
+{% block acoes_pagina %}
+    <a href="{% url 'financeiro:lista' grupo %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+    </a>
+{% endblock %}
+
+{% block conteudo_financeiro %}
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for campo in form.hidden_fields %}{{ campo }}{% endfor %}
+
+        {% if form.errors %}
+            <div class="alert alert-danger" role="alert">
+                <strong>
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                    Verifique os dados informados.
+                </strong>
+                {% if form.non_field_errors %}<div class="mt-1">{{ form.non_field_errors }}</div>{% endif %}
+            </div>
+        {% endif %}
+
+        <section class="card mb-4" aria-labelledby="tituloDadosCadastro">
+            <h2 class="card-header h6 mb-0" id="tituloDadosCadastro">
+                <i class="bi bi-ui-checks" aria-hidden="true"></i> Dados do cadastro
+            </h2>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for campo in form.visible_fields %}
+                        <div class="{% if campo.field.widget.input_type == 'checkbox' %}col-12 col-md-auto d-flex align-items-end{% else %}col-12 col-md-6{% endif %}">
+                            {% include "financeiro/includes/campo.html" with campo=campo only %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <div class="d-flex justify-content-end flex-wrap gap-2">
+            <a href="{% url 'financeiro:lista' grupo %}" class="btn btn-outline-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-floppy" aria-hidden="true"></i> Salvar
+            </button>
+        </div>
+    </form>
+{% endblock %}

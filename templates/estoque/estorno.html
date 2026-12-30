@@ -1,2 +1,78 @@
-{% extends 'estoque/base.html' %}{% block estoque_content %}
-<h2 class="h4">Estornar movimento #{{ original.pk }}</h2><p>{{ original.get_tipo_display }} — {{ original.quantidade }} — R$ {{ original.valor|floatformat:2 }}</p><p>O histórico original permanece intacto. O estorno utiliza o valor original e pode ser recusado se o saldo não permitir a compensação.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-danger">Confirmar estorno</button> <a class="btn btn-secondary" href="{% url 'estoque:historico' %}">Cancelar</a></form>{% endblock %}
+{% extends "estoque/base.html" %}
+
+{% block title %}Estornar movimento #{{ original.pk }}{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item"><a href="{% url 'estoque:historico' %}">Histórico</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Estornar movimento #{{ original.pk }}</li>
+{% endblock %}
+
+{% block titulo_pagina %}Estornar movimento #{{ original.pk }}{% endblock %}
+{% block descricao_pagina %}O histórico original permanece intacto e o estorno utiliza o valor original.{% endblock %}
+
+{% block acoes_pagina %}
+    <a href="{% url 'estoque:historico' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+    </a>
+{% endblock %}
+
+{% block conteudo_estoque %}
+    <section class="card mb-4" aria-labelledby="tituloResumoOriginal">
+        <h2 class="card-header h6 mb-0" id="tituloResumoOriginal">
+            <i class="bi bi-info-circle" aria-hidden="true"></i> Movimento original
+        </h2>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-4">
+                    <div class="small text-muted">Tipo</div>
+                    <strong>{{ original.get_tipo_display }}</strong>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="small text-muted">Quantidade</div>
+                    <strong>{{ original.quantidade }}</strong>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="small text-muted">Valor</div>
+                    <strong>R$ {{ original.valor|floatformat:2 }}</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for campo in form.hidden_fields %}{{ campo }}{% endfor %}
+
+        {% if form.errors %}
+            <div class="alert alert-danger" role="alert">
+                <strong>
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                    Verifique os dados informados.
+                </strong>
+                {% if form.non_field_errors %}<div class="mt-1">{{ form.non_field_errors }}</div>{% endif %}
+            </div>
+        {% endif %}
+
+        <section class="card mb-4" aria-labelledby="tituloDadosEstorno">
+            <h2 class="card-header h6 mb-0" id="tituloDadosEstorno">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Dados do estorno
+            </h2>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for campo in form.visible_fields %}
+                        <div class="{% if campo.field.widget.input_type == 'checkbox' %}col-12{% else %}col-12{% endif %}">
+                            {% include "estoque/includes/campo.html" with campo=campo only %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <div class="d-flex justify-content-end flex-wrap gap-2">
+            <a href="{% url 'estoque:historico' %}" class="btn btn-outline-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Confirmar estorno
+            </button>
+        </div>
+    </form>
+{% endblock %}

@@ -21,7 +21,11 @@ def contexto(request):
 def exibir(request,template,**dados):
     ctx=contexto(request)
     dados['pode_consultar_consumo']=all(possui_permissao(request.user,p,cliente_id=ctx['cliente_id']) for p in ('lotes.view_lote','animais.view_animal'))
+    dados.setdefault('pode_movimentar',possui_permissao(request.user,'estoque.add_movimento',cliente_id=ctx['cliente_id']))
     return render(request,'estoque/'+template+'.html',dados)
+
+def parametros_pagina(request):
+    params=request.GET.copy(); params.pop('page',None); return params.urlencode()
 
 def erro(form,exc):
     form.add_error(None,'; '.join(exc.messages) if isinstance(exc,ValidationError) else 'Conflito de integridade.')
@@ -45,7 +49,7 @@ def cadastro(request,grupo):
         except (ValidationError,IntegrityError) as exc: erro(form,exc)
         else: return redirect('estoque:cadastro',grupo=grupo)
     qs=modelo.objects.filter(propriedade__in=propriedades(**ctx)) if modelo==m.Almoxarifado else modelo.objects.filter(cliente_id=ctx['cliente_id'])
-    return exibir(request,'cadastro',titulo=grupo.capitalize(),form=form,pagina=Paginator(qs.order_by('nome','pk'),20).get_page(request.GET.get('page')))
+    return exibir(request,'cadastro',titulo=modelo._meta.verbose_name_plural.capitalize(),grupo=grupo,form=form,pode_adicionar=pode,pode_alterar=possui_permissao(request.user,'estoque.change_'+modelo._meta.model_name,cliente_id=ctx['cliente_id']),pagina=Paginator(qs.order_by('nome','pk'),20).get_page(request.GET.get('page')),parametros_filtro=parametros_pagina(request))
 
 @login_required
 @require_http_methods(['GET','POST'])
@@ -64,14 +68,14 @@ def movimentar(request):
 def saldos(request):
     qs=sel.saldos(**contexto(request)); busca=request.GET.get('busca','')[:120]
     if busca: qs=qs.filter(produto__nome__icontains=busca)
-    return exibir(request,'saldos',pagina=Paginator(qs.order_by('produto__nome','pk'),20).get_page(request.GET.get('page')),busca=busca)
+    return exibir(request,'saldos',pagina=Paginator(qs.order_by('produto__nome','pk'),20).get_page(request.GET.get('page')),busca=busca,parametros_filtro=parametros_pagina(request))
 
 @login_required
 @require_GET
 def historico(request):
     qs=sel.movimentos(**contexto(request)); tipo=request.GET.get('tipo','')
     if tipo: qs=qs.filter(tipo=tipo)
-    return exibir(request,'historico',pagina=Paginator(qs,20).get_page(request.GET.get('page')),tipo=tipo,pode_movimentar=possui_permissao(request.user,'estoque.add_movimento',cliente_id=contexto(request)['cliente_id']))
+    return exibir(request,'historico',pagina=Paginator(qs,20).get_page(request.GET.get('page')),tipo=tipo,parametros_filtro=parametros_pagina(request))
 
 @login_required
 @require_GET

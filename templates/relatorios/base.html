@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% block titulo_documento %}Relatórios{% endblock %} | AgroPecuária Gestão Pro{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modulos_operacionais.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="pagina-modulo modulo-relatorios agro-operacional">
+    <nav aria-label="Caminho de navegação">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'relatorios:index' %}">Relatórios</a></li>
+            {% block breadcrumb_atual %}{% endblock %}
+        </ol>
+    </nav>
+
+    <div class="pagina-cabecalho">
+        <div>
+            <h1 class="pagina-titulo">
+                <i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i>
+                {% block titulo_pagina %}Relatórios Gerenciais{% endblock %}
+            </h1>
+            <p class="pagina-descricao">
+                {% block descricao_pagina %}Consultas de leitura no contexto autorizado.{% endblock %}
+            </p>
+        </div>
+        <div class="pagina-acoes">
+            {% block acoes_pagina %}{% endblock %}
+        </div>
+    </div>
+
+    <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Opções do módulo de relatórios">
+        <a class="btn btn-sm {% if request.resolver_match.url_name != 'dashboard' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name != 'dashboard' %}aria-current="page"{% endif %}
+           href="{% url 'relatorios:index' %}">
+            <i class="bi bi-list-ul" aria-hidden="true"></i> Central de relatórios
+        </a>
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'dashboard' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}
+           href="{% url 'relatorios:dashboard' %}">
+            <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard gerencial
+        </a>
+    </nav>
+
+    {% include "includes/contexto_operacional_visual.html" %}
+
+    {% block conteudo_relatorios %}{% endblock %}
+</div>
+{% endblock %}

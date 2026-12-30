@@ -1,10 +1,113 @@
-{% extends 'base.html' %}
-{% block content %}
-<h1 class="h3">Integração de documentos comerciais</h1>
-<p class="text-muted">Importe compras e vendas confirmadas. A importação não registra pagamentos ou recebimentos.</p>
-<div class="d-flex gap-2 mb-3"><a class="btn btn-outline-success" href="{% url 'financeiro:integracoes_tipo' 'compra' %}">Compras</a><a class="btn btn-outline-success" href="{% url 'financeiro:integracoes_tipo' 'venda' %}">Vendas</a></div>
-<form method="get" class="row g-2 mb-3"><div class="col-md-6"><label for="busca" class="form-label">Fornecedor / comprador</label><input id="busca" class="form-control" name="busca" value="{{ busca }}"></div><div class="col-md-4"><label for="situacao" class="form-label">Integração</label><select id="situacao" name="situacao" class="form-select"><option value="pendentes" {% if situacao == 'pendentes' %}selected{% endif %}>Pendentes</option><option value="integrados" {% if situacao == 'integrados' %}selected{% endif %}>Integrados</option><option value="todos" {% if situacao == 'todos' %}selected{% endif %}>Todos</option></select></div><div class="col-md-2 align-self-end"><button class="btn btn-success">Filtrar</button></div></form>
-<div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Documento</th><th>Propriedade</th><th>Data</th><th>Parceiro</th><th>Valor</th><th>Integração</th></tr></thead><tbody>
-{% for obj in pagina %}<tr><td>{{ obj }}</td><td>{{ obj.propriedade }}</td><td>{{ obj.data|date:'d/m/Y' }}</td><td>{% if tipo == 'compra' %}{{ obj.fornecedor }}{% else %}{{ obj.comprador }}{% endif %}</td><td>R$ {% if tipo == 'compra' %}{{ obj.total|floatformat:2 }}{% else %}{{ obj.bruto|floatformat:2 }}{% endif %}</td><td><a class="btn btn-sm btn-outline-success" href="{% url 'financeiro:integrar_documento' tipo obj.pk %}">{% if obj.integracao_financeira %}Consultar{% else %}Integrar{% endif %}</a></td></tr>{% empty %}<tr><td colspan="6">Nenhum documento disponível.</td></tr>{% endfor %}
-</tbody></table></div><div class="d-flex gap-3 align-items-center">{% if pagina.has_previous %}<a href="?{{ params }}&page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}<span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>{% if pagina.has_next %}<a href="?{{ params }}&page={{ pagina.next_page_number }}">Próxima</a>{% endif %}</div>
+{% extends "financeiro/base.html" %}
+
+{% block title %}Integração de documentos comerciais{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Integração comercial</li>
+{% endblock %}
+
+{% block titulo_pagina %}Integração de documentos comerciais{% endblock %}
+{% block descricao_pagina %}Importe compras e vendas confirmadas. A importação não registra pagamentos ou recebimentos.{% endblock %}
+
+{% block conteudo_financeiro %}
+    <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Tipo de documento comercial">
+        <a class="btn btn-sm {% if tipo == 'compra' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if tipo == 'compra' %}aria-current="page"{% endif %}
+           href="{% url 'financeiro:integracoes_tipo' 'compra' %}">
+            <i class="bi bi-cart" aria-hidden="true"></i> Compras
+        </a>
+        <a class="btn btn-sm {% if tipo == 'venda' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if tipo == 'venda' %}aria-current="page"{% endif %}
+           href="{% url 'financeiro:integracoes_tipo' 'venda' %}">
+            <i class="bi bi-cash-coin" aria-hidden="true"></i> Vendas
+        </a>
+    </nav>
+
+    <section class="card agro-filtros mb-4" aria-labelledby="tituloFiltroIntegracoes">
+        <h2 class="card-header h6 mb-0" id="tituloFiltroIntegracoes">
+            <i class="bi bi-funnel" aria-hidden="true"></i> Filtros de pesquisa
+        </h2>
+        <div class="card-body">
+            <form method="get" action="{% if tipo == 'compra' %}{% url 'financeiro:integracoes_tipo' 'compra' %}{% else %}{% url 'financeiro:integracoes_tipo' 'venda' %}{% endif %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="id_busca">Fornecedor / comprador</label>
+                        <input class="form-control" id="id_busca" name="busca" value="{{ busca }}" placeholder="Buscar parceiro">
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <label class="form-label" for="id_situacao">Integração</label>
+                        <select class="form-select" id="id_situacao" name="situacao">
+                            <option value="pendentes" {% if situacao == 'pendentes' %}selected{% endif %}>Pendentes</option>
+                            <option value="integrados" {% if situacao == 'integrados' %}selected{% endif %}>Integrados</option>
+                            <option value="todos" {% if situacao == 'todos' %}selected{% endif %}>Todos</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-search" aria-hidden="true"></i> Pesquisar
+                            </button>
+                            <a href="{% if tipo == 'compra' %}{% url 'financeiro:integracoes_tipo' 'compra' %}{% else %}{% url 'financeiro:integracoes_tipo' 'venda' %}{% endif %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpar filtros
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="tituloListaIntegracoes">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloListaIntegracoes">
+                <i class="bi bi-link-45deg" aria-hidden="true"></i> Documentos de {{ tipo }}
+            </h2>
+            <span class="small text-muted">{{ pagina.paginator.count }} registro(s) encontrado(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Documento</th>
+                        <th scope="col">Propriedade</th>
+                        <th scope="col">Data</th>
+                        <th scope="col">Parceiro</th>
+                        <th scope="col" class="text-end">Valor (R$)</th>
+                        <th scope="col" class="text-end">Integração</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for obj in pagina %}
+                        <tr>
+                            <td class="fw-semibold">{{ obj }}</td>
+                            <td>{{ obj.propriedade }}</td>
+                            <td class="text-nowrap">{{ obj.data|date:"d/m/Y" }}</td>
+                            <td>{% if tipo == 'compra' %}{{ obj.fornecedor }}{% else %}{{ obj.comprador }}{% endif %}</td>
+                            <td class="text-end text-nowrap">
+                                {% if tipo == 'compra' %}{{ obj.total|floatformat:2 }}{% else %}{{ obj.bruto|floatformat:2 }}{% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-success"
+                                   href="{% url 'financeiro:integrar_documento' tipo obj.pk %}">
+                                    <i class="bi {% if obj.integracao_financeira %}bi-eye{% else %}bi-link-45deg{% endif %}" aria-hidden="true"></i>
+                                    {% if obj.integracao_financeira %}Consultar{% else %}Integrar{% endif %}
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhum documento disponível" descricao="Não há documentos comerciais que correspondam aos filtros informados." icone="bi-link-45deg" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if pagina.paginator.count %}
+            <div class="card-footer bg-white">
+                {% include "financeiro/includes/paginacao.html" %}
+            </div>
+        {% endif %}
+    </section>
 {% endblock %}

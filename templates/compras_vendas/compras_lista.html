@@ -1,6 +1,116 @@
-{% extends 'compras_vendas/base.html' %}{% block comercial_content %}
-<div class="d-flex justify-content-between mb-3"><h2 class="h4">Compras</h2>{% if pode_criar %}<a class="btn btn-success" href="{% url 'compras_vendas:compra_nova' %}">Nova compra</a>{% endif %}</div>
-<form method="get" class="card agro-filtros mb-4"><div class="card-header"><i class="bi bi-funnel me-1" aria-hidden="true"></i> Filtros de pesquisa</div><div class="card-body"><div class="row g-3 align-items-end"><div class="col-md-6"><label for="filtro-situacao" class="form-label">Situação</label><select id="filtro-situacao" name="situacao" class="form-select"><option value="">Todas</option><option value="rascunho" {% if situacao == 'rascunho' %}selected{% endif %}>Rascunho</option><option value="confirmada" {% if situacao == 'confirmada' %}selected{% endif %}>Confirmada</option><option value="cancelada" {% if situacao == 'cancelada' %}selected{% endif %}>Cancelada</option></select></div><div class="col-md-6 d-flex flex-wrap gap-2"><button type="submit" class="btn btn-success"><i class="bi bi-search" aria-hidden="true"></i> Pesquisar</button> <a class="btn btn-outline-secondary" href="{{ request.path }}">Limpar filtros</a></div></div></div></form>
-<div class="card table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Compra</th><th>Data</th><th>Propriedade</th><th>Fornecedor</th><th>Situação</th></tr></thead><tbody>{% for c in pagina %}<tr><td><a href="{% url 'compras_vendas:compra_detalhe' c.pk %}">#{{ c.pk }}</a></td><td>{{ c.data|date:'d/m/Y' }}</td><td>{{ c.propriedade }}</td><td>{{ c.fornecedor }}</td><td>{{ c.get_situacao_display }}</td></tr>{% empty %}<tr><td colspan="5">Nenhuma compra.</td></tr>{% endfor %}</tbody></table></div>
-{% if pagina.has_previous %}<a class="btn btn-outline-secondary" href="?situacao={{ situacao|urlencode }}&page={{ pagina.previous_page_number }}">Anterior</a>{% endif %} Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} {% if pagina.has_next %}<a class="btn btn-outline-secondary" href="?situacao={{ situacao|urlencode }}&page={{ pagina.next_page_number }}">Próxima</a>{% endif %}
+{% extends "compras_vendas/base.html" %}
+
+{% block title %}Compras{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Compras</li>
+{% endblock %}
+
+{% block titulo_pagina %}Compras{% endblock %}
+{% block descricao_pagina %}Documentos de compra de animais, insumos e despesas vinculadas.{% endblock %}
+
+{% block acoes_pagina %}
+    {% if pode_criar %}
+        <a class="btn btn-success" href="{% url 'compras_vendas:compra_nova' %}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Nova compra
+        </a>
+    {% endif %}
+{% endblock %}
+
+{% block comercial_content %}
+    <section class="card agro-filtros mb-4" aria-labelledby="tituloFiltroCompras">
+        <h2 class="card-header h6 mb-0" id="tituloFiltroCompras">
+            <i class="bi bi-funnel" aria-hidden="true"></i> Filtros de pesquisa
+        </h2>
+        <div class="card-body">
+            <form method="get" action="{% url 'compras_vendas:compras' %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-md-6">
+                        <label for="filtro-situacao" class="form-label">Situação</label>
+                        <select id="filtro-situacao" name="situacao" class="form-select">
+                            <option value="">Todas</option>
+                            <option value="rascunho" {% if situacao == 'rascunho' %}selected{% endif %}>Rascunho</option>
+                            <option value="confirmada" {% if situacao == 'confirmada' %}selected{% endif %}>Confirmada</option>
+                            <option value="cancelada" {% if situacao == 'cancelada' %}selected{% endif %}>Cancelada</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-search" aria-hidden="true"></i> Pesquisar
+                            </button>
+                            <a class="btn btn-outline-secondary" href="{% url 'compras_vendas:compras' %}">
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpar filtros
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="tituloListaCompras">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloListaCompras">
+                <i class="bi bi-cart-plus" aria-hidden="true"></i> Compras registradas
+            </h2>
+            <span class="small text-muted">{{ pagina.paginator.count }} registro(s) encontrado(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Compra</th>
+                        <th scope="col">Data</th>
+                        <th scope="col">Propriedade</th>
+                        <th scope="col">Fornecedor</th>
+                        <th scope="col">Situação</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in pagina %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'compras_vendas:compra_detalhe' c.pk %}" class="fw-semibold text-decoration-none">
+                                    #{{ c.pk }}
+                                </a>
+                            </td>
+                            <td class="text-nowrap">{{ c.data|date:'d/m/Y' }}</td>
+                            <td>{{ c.propriedade }}</td>
+                            <td>{{ c.fornecedor }}</td>
+                            <td>
+                                {% if c.situacao == 'confirmada' %}
+                                    <span class="badge text-bg-success">{{ c.get_situacao_display }}</span>
+                                {% elif c.situacao == 'cancelada' %}
+                                    <span class="badge text-bg-secondary">{{ c.get_situacao_display }}</span>
+                                {% else %}
+                                    <span class="badge text-bg-warning">{{ c.get_situacao_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'compras_vendas:compra_detalhe' c.pk %}"
+                                   class="btn btn-sm btn-outline-success"
+                                   title="Ver detalhes"
+                                   aria-label="Ver detalhes da compra #{{ c.pk }}">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhuma compra encontrada" descricao="Ajuste o filtro de situação ou registre uma nova compra." icone="bi-cart-plus" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if pagina.paginator.count %}
+            <div class="card-footer bg-white">
+                {% include "compras_vendas/includes/paginacao.html" %}
+            </div>
+        {% endif %}
+    </section>
 {% endblock %}

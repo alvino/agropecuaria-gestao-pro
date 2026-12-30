@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% block titulo_documento %}Usuários{% endblock %}{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modulos_operacionais.css' %}">
+    <link rel="stylesheet" href="{% static 'css/usuarios.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="pagina-modulo modulo-usuarios agro-operacional">
+    <nav aria-label="Caminho de navegação">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            {% block breadcrumb_raiz %}
+                <li class="breadcrumb-item">Configurações</li>
+            {% endblock %}
+            {% block breadcrumb_atual %}{% endblock %}
+        </ol>
+    </nav>
+
+    <div class="pagina-cabecalho">
+        <div>
+            <h1 class="pagina-titulo">
+                <i class="bi bi-people" aria-hidden="true"></i>
+                {% block titulo_pagina %}Gerenciamento de usuários{% endblock %}
+            </h1>
+            <p class="pagina-descricao">
+                {% block descricao_pagina %}Contas, perfis e permissões do cliente ativo.{% endblock %}
+            </p>
+        </div>
+        <div class="pagina-acoes">
+            {% block acoes_pagina %}{% endblock %}
+        </div>
+    </div>
+
+    <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Opções do módulo de usuários">
+        <a class="btn btn-sm {% if request.resolver_match.url_name != 'meu_perfil' and request.resolver_match.url_name != 'alterar_senha' and request.resolver_match.url_name != 'senha_alterada' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name != 'meu_perfil' and request.resolver_match.url_name != 'alterar_senha' and request.resolver_match.url_name != 'senha_alterada' %}aria-current="page"{% endif %}
+           href="{% url 'usuarios:lista' %}">
+            <i class="bi bi-people" aria-hidden="true"></i> Usuários
+        </a>
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'meu_perfil' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'meu_perfil' %}aria-current="page"{% endif %}
+           href="{% url 'usuarios:meu_perfil' %}">
+            <i class="bi bi-person-circle" aria-hidden="true"></i> Meu perfil
+        </a>
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'alterar_senha' or request.resolver_match.url_name == 'senha_alterada' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'alterar_senha' or request.resolver_match.url_name == 'senha_alterada' %}aria-current="page"{% endif %}
+           href="{% url 'usuarios:alterar_senha' %}">
+            <i class="bi bi-key" aria-hidden="true"></i> Alterar senha
+        </a>
+    </nav>
+
+    {% include "includes/contexto_operacional_visual.html" %}
+
+    {% block conteudo_usuarios %}{% endblock %}
+</div>
+{% endblock %}

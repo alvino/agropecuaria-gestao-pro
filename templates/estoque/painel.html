@@ -1,3 +1,66 @@
-{% extends 'estoque/base.html' %}{% block estoque_content %}
-<div class="row g-3"><div class="col-md-4"><div class="card card-body">Valor em estoque <strong class="fs-3">R$ {{ resumo.valor|floatformat:2 }}</strong></div></div><div class="col-md-4"><div class="card card-body">Registros de saldo <strong class="fs-3">{{ resumo.registros }}</strong></div></div><div class="col-md-4"><div class="card card-body">Abaixo do mínimo <strong class="fs-3">{{ resumo.abaixo }}</strong></div></div><div class="col-md-4"><div class="card card-body">Vencidos <strong class="fs-3 text-danger">{{ resumo.vencidos }}</strong></div></div><div class="col-md-4"><div class="card card-body">Vencem em 30 dias <strong class="fs-3">{{ resumo.proximos }}</strong></div></div></div>
-<a class="btn btn-outline-success mt-3" href="{% url 'estoque:csv' %}">Exportar saldos CSV</a>{% endblock %}
+{% extends "estoque/base.html" %}
+
+{% block title %}Painel de estoque{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Painel</li>
+{% endblock %}
+
+{% block titulo_pagina %}Painel de estoque{% endblock %}
+{% block descricao_pagina %}Visão consolidada dos saldos, alertas e validade dos insumos.{% endblock %}
+
+{% block acoes_pagina %}
+    {% if pode_movimentar %}
+        <a href="{% url 'estoque:movimentar' %}" class="btn btn-success">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Registrar movimentação
+        </a>
+    {% endif %}
+    <a href="{% url 'estoque:csv' %}" class="btn btn-outline-success">
+        <i class="bi bi-download" aria-hidden="true"></i> Exportar saldos CSV
+    </a>
+{% endblock %}
+
+{% block conteudo_estoque %}
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-4">
+            {% include "dashboard/includes/indicador.html" with titulo="Valor em estoque (R$)" valor=resumo.valor|floatformat:2 icone="bi-cash-coin" descricao="Valor total dos saldos" only %}
+        </div>
+        <div class="col-12 col-sm-6 col-xl-4">
+            {% include "dashboard/includes/indicador.html" with titulo="Registros de saldo" valor=resumo.registros icone="bi-boxes" descricao="Combinações de almoxarifado, produto e lote" only %}
+        </div>
+        <div class="col-12 col-sm-6 col-xl-4">
+            {% include "dashboard/includes/indicador.html" with titulo="Abaixo do mínimo" valor=resumo.abaixo icone="bi-exclamation-triangle" descricao="Produtos com saldo inferior ao mínimo" only %}
+        </div>
+        <div class="col-12 col-sm-6 col-xl-6">
+            {% include "dashboard/includes/indicador.html" with titulo="Vencidos" valor=resumo.vencidos icone="bi-calendar-x" descricao="Lotes com validade expirada" only %}
+        </div>
+        <div class="col-12 col-sm-6 col-xl-6">
+            {% include "dashboard/includes/indicador.html" with titulo="Vencem em 30 dias" valor=resumo.proximos icone="bi-calendar-event" descricao="Lotes próximos do vencimento" only %}
+        </div>
+    </div>
+
+    <section class="card" aria-labelledby="tituloAtalhosEstoque">
+        <h2 class="card-header h6 mb-0" id="tituloAtalhosEstoque">
+            <i class="bi bi-lightning-charge" aria-hidden="true"></i> Acesso rápido
+        </h2>
+        <div class="card-body">
+            <nav class="agro-atalhos" aria-label="Acesso rápido do estoque">
+                <a class="dashboard-atalho" href="{% url 'estoque:saldos' %}">
+                    <span class="dashboard-atalho-icone"><i class="bi bi-boxes" aria-hidden="true"></i></span>
+                    <span class="flex-grow-1 fw-semibold">Saldos</span>
+                    <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+                </a>
+                <a class="dashboard-atalho" href="{% url 'estoque:historico' %}">
+                    <span class="dashboard-atalho-icone"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+                    <span class="flex-grow-1 fw-semibold">Histórico</span>
+                    <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+                </a>
+                <a class="dashboard-atalho" href="{% url 'estoque:alertas' %}">
+                    <span class="dashboard-atalho-icone"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
+                    <span class="flex-grow-1 fw-semibold">Alertas</span>
+                    <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+                </a>
+            </nav>
+        </div>
+    </section>
+{% endblock %}

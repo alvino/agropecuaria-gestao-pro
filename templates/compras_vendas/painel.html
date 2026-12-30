@@ -1,1 +1,78 @@
-{% extends 'compras_vendas/base.html' %}{% block comercial_content %}<div class="row g-3"><div class="col-sm-6 col-xl-4"><div class="card agro-indicador h-100"><div class="card-body"><div class="d-flex justify-content-between gap-2"><span class="agro-indicador-label">Fornecedores ativos</span><span class="agro-indicador-icone"><i class="bi bi-people" aria-hidden="true"></i></span></div><div class="agro-indicador-valor">{{ fornecedores }}</div></div></div></div><div class="col-sm-6 col-xl-4"><div class="card agro-indicador h-100"><div class="card-body"><div class="d-flex justify-content-between gap-2"><span class="agro-indicador-label">Compradores ativos</span><span class="agro-indicador-icone"><i class="bi bi-people" aria-hidden="true"></i></span></div><div class="agro-indicador-valor">{{ compradores }}</div></div></div></div><div class="col-sm-6 col-xl-4"><div class="card agro-indicador h-100"><div class="card-body"><div class="d-flex justify-content-between gap-2"><span class="agro-indicador-label">Pessoas ativas (sem duplicar)</span><span class="agro-indicador-icone"><i class="bi bi-people" aria-hidden="true"></i></span></div><div class="agro-indicador-valor">{{ total }}</div></div></div></div></div><p class="text-muted mt-3">Cadastros comerciais. <a href="{% url 'compras_vendas:dashboard_comercial' %}">Acessar indicadores de compras e vendas.</a></p>{% endblock %}
+{% extends "compras_vendas/base.html" %}
+
+{% block title %}Painel comercial{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Painel</li>
+{% endblock %}
+
+{% block titulo_pagina %}Painel comercial{% endblock %}
+{% block descricao_pagina %}Visão dos cadastros comerciais e acesso às operações de compras e vendas.{% endblock %}
+
+{% block acoes_pagina %}
+    <a class="btn btn-outline-success" href="{% url 'compras_vendas:dashboard_comercial' %}">
+        <i class="bi bi-bar-chart-line" aria-hidden="true"></i> Dashboard comercial
+    </a>
+    <a class="btn btn-outline-success" href="{% url 'compras_vendas:relatorios_comerciais' %}">
+        <i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> Relatórios
+    </a>
+{% endblock %}
+
+{% block comercial_content %}
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-4">
+            {% include "dashboard/includes/indicador.html" with titulo="Fornecedores ativos" valor=fornecedores icone="bi-truck" descricao="Pessoas habilitadas a fornecer" only %}
+        </div>
+        <div class="col-12 col-sm-6 col-xl-4">
+            {% include "dashboard/includes/indicador.html" with titulo="Compradores ativos" valor=compradores icone="bi-people" descricao="Pessoas habilitadas a comprar" only %}
+        </div>
+        <div class="col-12 col-sm-6 col-xl-4">
+            {% include "dashboard/includes/indicador.html" with titulo="Pessoas ativas (sem duplicar)" valor=total icone="bi-person-lines-fill" descricao="Cadastros ativos neste cliente" only %}
+        </div>
+    </div>
+
+    <section class="card mb-4" aria-labelledby="tituloAtalhosComercial">
+        <h2 class="card-header h6 mb-0" id="tituloAtalhosComercial">
+            <i class="bi bi-lightning-charge" aria-hidden="true"></i> Acesso rápido
+        </h2>
+        <div class="card-body">
+            <nav class="agro-atalhos" aria-label="Compras e Vendas">
+                <a class="dashboard-atalho" href="{% url 'compras_vendas:fornecedores' %}">
+                    <span class="dashboard-atalho-icone"><i class="bi bi-truck" aria-hidden="true"></i></span>
+                    <span class="flex-grow-1 fw-semibold">Fornecedores</span>
+                    <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+                </a>
+                <a class="dashboard-atalho" href="{% url 'compras_vendas:compradores' %}">
+                    <span class="dashboard-atalho-icone"><i class="bi bi-people" aria-hidden="true"></i></span>
+                    <span class="flex-grow-1 fw-semibold">Compradores</span>
+                    <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+                </a>
+                <a class="dashboard-atalho" href="{% url 'compras_vendas:pessoas' %}">
+                    <span class="dashboard-atalho-icone"><i class="bi bi-person-lines-fill" aria-hidden="true"></i></span>
+                    <span class="flex-grow-1 fw-semibold">Todos os cadastros</span>
+                    <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+                </a>
+                <a class="dashboard-atalho" href="{% url 'compras_vendas:compras' %}">
+                    <span class="dashboard-atalho-icone"><i class="bi bi-cart-plus" aria-hidden="true"></i></span>
+                    <span class="flex-grow-1 fw-semibold">Compras</span>
+                    <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+                </a>
+                <a class="dashboard-atalho" href="{% url 'compras_vendas:vendas' %}">
+                    <span class="dashboard-atalho-icone"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+                    <span class="flex-grow-1 fw-semibold">Vendas</span>
+                    <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+                </a>
+                <a class="dashboard-atalho" href="{% url 'compras_vendas:dashboard_comercial' %}">
+                    <span class="dashboard-atalho-icone"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></span>
+                    <span class="flex-grow-1 fw-semibold">Dashboard comercial</span>
+                    <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+                </a>
+                <a class="dashboard-atalho" href="{% url 'compras_vendas:relatorios_comerciais' %}">
+                    <span class="dashboard-atalho-icone"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i></span>
+                    <span class="flex-grow-1 fw-semibold">Relatórios</span>
+                    <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+                </a>
+            </nav>
+        </div>
+    </section>
+{% endblock %}

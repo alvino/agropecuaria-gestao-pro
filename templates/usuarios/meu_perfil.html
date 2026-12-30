@@ -1,123 +1,81 @@
-
-{% extends "base.html" %}
+{% extends "usuarios/base.html" %}
 {% load static %}
 
 {% block title %}Meu perfil{% endblock %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/usuarios.css' %}">
+{% block breadcrumb_raiz %}{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Meu perfil</li>
 {% endblock %}
 
-{% block content %}
+{% block titulo_pagina %}Meu perfil{% endblock %}
+{% block descricao_pagina %}Atualize seus dados pessoais de acesso ao sistema.{% endblock %}
 
-<div class="usuario-form-container">
+{% block acoes_pagina %}
+    <a href="{% url 'usuarios:alterar_senha' %}" class="btn btn-outline-success">
+        <i class="bi bi-key" aria-hidden="true"></i> Alterar senha
+    </a>
+{% endblock %}
 
-    <h2 class="mb-4">
-
-        <i class="bi bi-person-circle me-2"></i>
-        Meu perfil
-
-    </h2>
-
-    <div class="card mb-4">
-
+{% block conteudo_usuarios %}
+    <section class="card mb-4" aria-labelledby="tituloDadosConta">
+        <h2 class="card-header h6 mb-0" id="tituloDadosConta">
+            <i class="bi bi-person-circle" aria-hidden="true"></i> Dados da conta
+        </h2>
         <div class="card-body">
-
-            <div class="d-flex align-items-center gap-3">
-
+            <div class="d-flex flex-wrap align-items-center gap-3">
                 <div class="usuario-avatar usuario-avatar-lg">
-
                     {{ request.user.username|slice:":1"|upper }}
-
                 </div>
-
                 <div>
-
-                    <h4 class="mb-1">
-                        {{ request.user }}
-                    </h4>
-
-                    <div class="text-muted">
-                        @{{ request.user.username }}
-                    </div>
-
-                    <div class="text-muted">
-                        {{ request.user.email }}
-                    </div>
-
+                    <div class="fw-semibold fs-5">{{ request.user }}</div>
+                    <div class="text-muted">@{{ request.user.username }}</div>
+                    <div class="text-muted">{{ request.user.email }}</div>
                 </div>
-
             </div>
-
         </div>
+    </section>
 
-    </div>
+    <form method="post" novalidate>
+        {% csrf_token %}
 
-    <div class="card">
-
-        <div class="card-header bg-transparent">
-
-            <h6 class="mb-0 py-2">
-                Dados pessoais
-            </h6>
-
-        </div>
-
-        <div class="card-body">
-
-            <form method="post">
-
-                {% csrf_token %}
-
+        {% if form.errors %}
+            <div class="alert alert-danger" role="alert">
+                <strong>
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                    Verifique os dados informados.
+                </strong>
                 {% if form.non_field_errors %}
-
-                    <div class="alert alert-danger">
-                        {{ form.non_field_errors }}
-                    </div>
-
+                    <div class="mt-1">{{ form.non_field_errors }}</div>
                 {% endif %}
+            </div>
+        {% endif %}
 
-                <div class="row">
-
-                    <div class="col-md-6">
-                        {% include "usuarios/includes/campo.html" with campo=form.first_name %}
+        <section class="card mb-4" aria-labelledby="tituloDadosPessoaisPerfil">
+            <h2 class="card-header h6 mb-0" id="tituloDadosPessoaisPerfil">
+                <i class="bi bi-person" aria-hidden="true"></i> Dados pessoais
+            </h2>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        {% include "usuarios/includes/campo.html" with campo=form.first_name only %}
                     </div>
-
-                    <div class="col-md-6">
-                        {% include "usuarios/includes/campo.html" with campo=form.last_name %}
+                    <div class="col-12 col-md-6">
+                        {% include "usuarios/includes/campo.html" with campo=form.last_name only %}
                     </div>
-
-                    <div class="col-md-6">
-                        {% include "usuarios/includes/campo.html" with campo=form.telefone %}
+                    <div class="col-12 col-md-6">
+                        {% include "usuarios/includes/campo.html" with campo=form.telefone only %}
                     </div>
-
                 </div>
+            </div>
+        </section>
 
-                <div class="d-flex justify-content-end gap-2">
-
-                    <a href="{% url 'dashboard' %}"
-                       class="btn btn-outline-secondary">
-
-                        Voltar
-
-                    </a>
-
-                    <button type="submit"
-                            class="btn btn-success">
-
-                        <i class="bi bi-save me-1"></i>
-                        Salvar dados
-
-                    </button>
-
-                </div>
-
-            </form>
-
+        <div class="d-flex justify-content-end flex-wrap gap-2">
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Voltar</a>
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-floppy" aria-hidden="true"></i> Salvar dados
+            </button>
         </div>
-
-    </div>
-
-</div>
-
+    </form>
 {% endblock %}

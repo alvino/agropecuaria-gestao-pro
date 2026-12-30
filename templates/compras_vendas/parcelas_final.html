@@ -1,2 +1,81 @@
-<section class="card card-body mb-3"><h3 class="h5">Condições de pagamento</h3><p class="text-muted">Planejamento financeiro, sem liquidação nesta etapa. Compra: valor total. Venda: receita bruta.</p>{% if obj.situacao == 'rascunho' and pode_alterar %}<div class="d-flex flex-wrap gap-2 mb-2"><a class="btn btn-outline-success" href="{% url 'compras_vendas:editar_cabecalho' tipo obj.pk %}">Editar cabeçalho</a><a class="btn btn-outline-success" href="{% url 'compras_vendas:inclusao_coletiva' tipo obj.pk %}">Inclusão coletiva</a><a class="btn btn-outline-success" href="{% url 'compras_vendas:parcela_nova' tipo obj.pk %}">Nova parcela</a></div>{% endif %}
-<div class="table-responsive"><table class="table"><thead><tr><th>Nº</th><th>Vencimento</th><th>Natureza</th><th>Valor (R$)</th><th>Forma</th><th>Situação</th><th></th></tr></thead><tbody>{% for p in obj.parcelas.all %}<tr><td>{{ p.numero }}</td><td>{{ p.vencimento|date:'d/m/Y' }}</td><td>{{ p.natureza }}</td><td>{{ p.valor|floatformat:2 }}</td><td>{{ p.get_forma_display }}</td><td>{{ p.get_situacao_display }}</td><td>{% if obj.situacao == 'rascunho' and pode_alterar %}<form method="post" action="{% url 'compras_vendas:parcela_remover' tipo obj.pk p.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Remover</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="7">Nenhuma parcela informada.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="card mb-4" aria-labelledby="tituloCondicoesPagamento">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h2 class="h6 mb-0" id="tituloCondicoesPagamento">
+            <i class="bi bi-calendar-check" aria-hidden="true"></i> Condições de pagamento
+        </h2>
+        {% if obj.situacao == 'rascunho' and pode_alterar %}
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-sm btn-outline-success"
+                   href="{% url 'compras_vendas:editar_cabecalho' tipo obj.pk %}">
+                    <i class="bi bi-pencil" aria-hidden="true"></i> Editar cabeçalho
+                </a>
+                <a class="btn btn-sm btn-outline-success"
+                   href="{% url 'compras_vendas:inclusao_coletiva' tipo obj.pk %}">
+                    <i class="bi bi-list-check" aria-hidden="true"></i> Inclusão coletiva
+                </a>
+                <a class="btn btn-sm btn-outline-success"
+                   href="{% url 'compras_vendas:parcela_nova' tipo obj.pk %}">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Nova parcela
+                </a>
+            </div>
+        {% endif %}
+    </div>
+    <div class="card-body pb-0">
+        <p class="small text-muted">
+            Planejamento financeiro, sem liquidação nesta etapa.
+            Compra: valor total. Venda: receita bruta.
+        </p>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Nº</th>
+                    <th scope="col">Vencimento</th>
+                    <th scope="col">Natureza</th>
+                    <th scope="col" class="text-end">Valor (R$)</th>
+                    <th scope="col">Forma</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col" class="text-end">Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in obj.parcelas.all %}
+                    <tr>
+                        <td>{{ p.numero }}</td>
+                        <td class="text-nowrap">{{ p.vencimento|date:"d/m/Y" }}</td>
+                        <td>{{ p.natureza }}</td>
+                        <td class="text-end">{{ p.valor|floatformat:2 }}</td>
+                        <td>{{ p.get_forma_display }}</td>
+                        <td>
+                            {% if p.situacao == 'cancelada' %}
+                                <span class="badge text-bg-secondary">{{ p.get_situacao_display }}</span>
+                            {% else %}
+                                <span class="badge text-bg-warning">{{ p.get_situacao_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if obj.situacao == 'rascunho' and pode_alterar %}
+                                <form method="post"
+                                      action="{% url 'compras_vendas:parcela_remover' tipo obj.pk p.pk %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">
+                                        <i class="bi bi-trash" aria-hidden="true"></i> Remover
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="text-muted small">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7">
+                            {% include "includes/estado_vazio.html" with titulo="Nenhuma parcela informada" descricao="As condições de pagamento aparecerão aqui." icone="bi-calendar-check" only %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>

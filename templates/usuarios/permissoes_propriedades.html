@@ -1,231 +1,144 @@
-
-{% extends "base.html" %}
+{% extends "usuarios/base.html" %}
 {% load static %}
 
-{% block title %}
-Permissões por propriedade
+{% block title %}Permissões por propriedade{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item"><a href="{% url 'usuarios:lista' %}">Usuários</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Permissões por propriedade</li>
 {% endblock %}
 
-{% block extra_css %}
-<link rel="stylesheet"
-      href="{% static 'css/usuarios.css' %}">
+{% block titulo_pagina %}Permissões por propriedade{% endblock %}
+{% block descricao_pagina %}Defina quais propriedades o usuário pode acessar neste cliente.{% endblock %}
+
+{% block acoes_pagina %}
+    <a href="{% url 'usuarios:lista' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+    </a>
 {% endblock %}
 
-{% block content %}
-
-<div class="usuario-form-container">
-
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item">
-                <a href="{% url 'usuarios:lista' %}">
-                    Usuários
-                </a>
-            </li>
-            <li class="breadcrumb-item active">
-                Permissões por propriedade
-            </li>
-        </ol>
-    </nav>
-
-    <h2 class="mb-4">
-        <i class="bi bi-shield-check me-2"></i>
-        Permissões por propriedade
-    </h2>
-
-    <div class="card mb-4">
+{% block conteudo_usuarios %}
+    <section class="card mb-4" aria-labelledby="tituloUsuarioPermissoes">
+        <h2 class="card-header h6 mb-0" id="tituloUsuarioPermissoes">
+            <i class="bi bi-person" aria-hidden="true"></i> Dados do usuário
+        </h2>
         <div class="card-body">
-
-            <h5 class="mb-1">
-                {{ vinculo.usuario }}
-            </h5>
-
-            <div class="text-muted">
-                {{ vinculo.usuario.email }}
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <div class="small text-muted">Usuário</div>
+                    <strong>{{ vinculo.usuario }}</strong>
+                    <div class="small text-muted">{{ vinculo.usuario.email }}</div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="small text-muted">Cliente</div>
+                    <strong>{{ cliente.nome }}</strong>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="small text-muted">Perfil</div>
+                    <span class="perfil-badge perfil-{{ vinculo.papel }}">
+                        {{ vinculo.get_papel_display }}
+                    </span>
+                </div>
             </div>
-
-            <hr>
-
-            <p class="mb-1">
-                <strong>Cliente:</strong>
-                {{ cliente.nome }}
-            </p>
-
-            <p class="mb-0">
-                <strong>Perfil:</strong>
-                {{ vinculo.get_papel_display }}
-            </p>
-
         </div>
-    </div>
+    </section>
 
-    <form method="post" id="formPermissoes">
+    <form method="post" id="formPermissoes" novalidate>
         {% csrf_token %}
 
-        {% if form.non_field_errors %}
-            <div class="alert alert-danger">
-                {{ form.non_field_errors }}
+        {% if form.errors %}
+            <div class="alert alert-danger" role="alert">
+                <strong>
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                    Verifique os dados informados.
+                </strong>
+                {% if form.non_field_errors %}
+                    <div class="mt-1">{{ form.non_field_errors }}</div>
+                {% endif %}
             </div>
         {% endif %}
 
-        <div class="card mb-4">
-
-            <div class="card-header bg-transparent py-3">
-                <h5 class="mb-0">
-                    Tipo de acesso
-                </h5>
-            </div>
-
+        <section class="card mb-4" aria-labelledby="tituloTipoAcesso">
+            <h2 class="card-header h6 mb-0" id="tituloTipoAcesso">
+                <i class="bi bi-shield-check" aria-hidden="true"></i> Tipo de acesso
+            </h2>
             <div class="card-body">
-
                 {% for opcao in form.tipo_acesso %}
-
-                    <div class="form-check mb-3">
-
+                    <div class="form-check mb-2">
                         {{ opcao.tag }}
-
-                        <label class="form-check-label"
-                               for="{{ opcao.id_for_label }}">
+                        <label class="form-check-label" for="{{ opcao.id_for_label }}">
                             {{ opcao.choice_label }}
                         </label>
-
                     </div>
-
                 {% endfor %}
-
                 {% for erro in form.tipo_acesso.errors %}
-                    <div class="text-danger small">
-                        {{ erro }}
+                    <div class="text-danger small mt-1" role="alert">
+                        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ erro }}
                     </div>
                 {% endfor %}
-
             </div>
-        </div>
+        </section>
 
-        <div class="card mb-4"
-             id="painelPropriedades">
-
-            <div class="card-header bg-transparent py-3">
-
-                <div class="d-flex justify-content-between
-                            align-items-center gap-2 flex-wrap">
-
-                    <h5 class="mb-0">
-                        Propriedades autorizadas
-                    </h5>
-
-                    <span class="badge text-bg-secondary"
-                          id="contadorPropriedades">
-                        0 selecionadas
-                    </span>
-
-                </div>
-
+        <section class="card mb-4" id="painelPropriedades" aria-labelledby="tituloPropriedadesAutorizadas">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h2 class="h6 mb-0" id="tituloPropriedadesAutorizadas">
+                    <i class="bi bi-geo-alt" aria-hidden="true"></i> Propriedades autorizadas
+                </h2>
+                <span class="badge text-bg-secondary" id="contadorPropriedades">0 selecionada(s)</span>
             </div>
-
             <div class="card-body">
+                <p class="text-muted">Selecione as propriedades que este usuário poderá acessar.</p>
 
-                <p class="text-muted">
-                    Selecione as propriedades que
-                    este usuário poderá acessar.
-                </p>
-
-                <div class="d-flex gap-2 mb-3">
-
-                    <button type="button"
-                            id="selecionarTodas"
-                            class="btn btn-sm btn-outline-success">
-                        Selecionar todas
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button type="button" id="selecionarTodas" class="btn btn-sm btn-outline-success">
+                        <i class="bi bi-check2-all" aria-hidden="true"></i> Selecionar todas
                     </button>
-
-                    <button type="button"
-                            id="limparSelecao"
-                            class="btn btn-sm btn-outline-secondary">
-                        Limpar seleção
+                    <button type="button" id="limparSelecao" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-x-lg" aria-hidden="true"></i> Limpar seleção
                     </button>
-
                 </div>
 
                 <div class="row g-2">
-
                     {% for opcao in form.propriedades %}
-
-                        <div class="col-md-6">
-
+                        <div class="col-12 col-md-6">
                             <div class="border rounded p-3 h-100">
-
                                 <div class="form-check">
-
                                     {{ opcao.tag }}
-
-                                    <label class="form-check-label"
-                                           for="{{ opcao.id_for_label }}">
+                                    <label class="form-check-label" for="{{ opcao.id_for_label }}">
                                         {{ opcao.choice_label }}
                                     </label>
-
                                 </div>
-
                             </div>
-
                         </div>
-
                     {% empty %}
-
                         <div class="col-12">
-
-                            <div class="alert alert-warning">
-                                Nenhuma propriedade ativa
-                                cadastrada neste cliente.
-                            </div>
-
+                            {% include "includes/estado_vazio.html" with titulo="Nenhuma propriedade ativa" descricao="Cadastre uma propriedade ativa neste cliente para configurar permissões." icone="bi-geo-alt" only %}
                         </div>
-
                     {% endfor %}
-
                 </div>
 
                 {% for erro in form.propriedades.errors %}
-                    <div class="text-danger small mt-2">
-                        {{ erro }}
+                    <div class="text-danger small mt-2" role="alert">
+                        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ erro }}
                     </div>
                 {% endfor %}
 
-                <div class="alert alert-warning mt-3 mb-0"
-                     id="avisoSemPropriedades"
-                     hidden>
-
-                    Nenhuma propriedade selecionada.
-                    O usuário ficará sem acesso
-                    às fazendas deste cliente.
-
+                <div class="alert alert-warning mt-3 mb-0" id="avisoSemPropriedades" hidden>
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                    Nenhuma propriedade selecionada. O usuário ficará sem acesso às fazendas deste cliente.
                 </div>
-
             </div>
-        </div>
+        </section>
 
-        <div class="d-flex justify-content-end gap-2">
-
-            <a href="{% url 'usuarios:lista' %}"
-               class="btn btn-outline-secondary">
-                Cancelar
-            </a>
-
-            <button type="submit"
-                    class="btn btn-success">
-
-                <i class="bi bi-save me-1"></i>
-                Salvar permissões
-
+        <div class="d-flex justify-content-end flex-wrap gap-2">
+            <a href="{% url 'usuarios:lista' %}" class="btn btn-outline-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-floppy" aria-hidden="true"></i> Salvar permissões
             </button>
-
         </div>
-
     </form>
-
-</div>
-
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/permissoes_propriedades.js' %}"></script>
+    <script src="{% static 'js/permissoes_propriedades.js' %}"></script>
 {% endblock %}

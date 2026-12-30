@@ -1,13 +1,91 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% block titulo_documento %}Estoque e Insumos{% endblock %} | AgroPecuária Gestão Pro{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modulos_operacionais.css' %}">
+{% endblock %}
+
 {% block content %}
-<div class="container-fluid py-3"><h1 class="h3"><i class="bi bi-box-seam"></i> Estoque e Insumos</h1>
-<nav class="d-flex flex-wrap gap-2 mb-3">
-<a class="btn btn-outline-success" href="{% url 'estoque:painel' %}">Painel</a>
-<a class="btn btn-outline-success" href="{% url 'estoque:cadastro' 'categorias' %}">Categorias</a>
-<a class="btn btn-outline-success" href="{% url 'estoque:cadastro' 'unidades' %}">Unidades</a>
-<a class="btn btn-outline-success" href="{% url 'estoque:cadastro' 'produtos' %}">Produtos</a>
-<a class="btn btn-outline-success" href="{% url 'estoque:cadastro' 'almoxarifados' %}">Almoxarifados</a>
-<a class="btn btn-outline-success" href="{% url 'estoque:saldos' %}">Saldos</a>
-<a class="btn btn-outline-success" href="{% url 'estoque:historico' %}">Histórico</a>
-{% if pode_consultar_consumo %}<a class="btn btn-outline-success" href="{% url 'estoque:consumo' %}">Consumo de suplementos</a>{% endif %}</nav>{% block estoque_content %}{% endblock %}</div>
+<div class="pagina-modulo modulo-estoque agro-operacional">
+    <nav aria-label="Caminho de navegação">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'estoque:painel' %}">Estoque e Insumos</a></li>
+            {% block breadcrumb_atual %}{% endblock %}
+        </ol>
+    </nav>
+
+    <div class="pagina-cabecalho">
+        <div>
+            <h1 class="pagina-titulo">
+                <i class="bi bi-box-seam" aria-hidden="true"></i>
+                {% block titulo_pagina %}Estoque e Insumos{% endblock %}
+            </h1>
+            <p class="pagina-descricao">
+                {% block descricao_pagina %}Controle de saldos, movimentações e cadastros de insumos.{% endblock %}
+            </p>
+        </div>
+        <div class="pagina-acoes">
+            {% block acoes_pagina %}{% endblock %}
+        </div>
+    </div>
+
+    <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Opções do módulo de estoque">
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'painel' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'painel' %}aria-current="page"{% endif %}
+           href="{% url 'estoque:painel' %}">
+            <i class="bi bi-speedometer2" aria-hidden="true"></i> Painel
+        </a>
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'saldos' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'saldos' %}aria-current="page"{% endif %}
+           href="{% url 'estoque:saldos' %}">
+            <i class="bi bi-boxes" aria-hidden="true"></i> Saldos
+        </a>
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'historico' or request.resolver_match.url_name == 'estorno' or request.resolver_match.url_name == 'movimentar' or request.resolver_match.url_name == 'baixa_vinculada' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'historico' or request.resolver_match.url_name == 'estorno' or request.resolver_match.url_name == 'movimentar' or request.resolver_match.url_name == 'baixa_vinculada' %}aria-current="page"{% endif %}
+           href="{% url 'estoque:historico' %}">
+            <i class="bi bi-clock-history" aria-hidden="true"></i> Histórico
+        </a>
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'alertas' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'alertas' %}aria-current="page"{% endif %}
+           href="{% url 'estoque:alertas' %}">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Alertas
+        </a>
+        {% if pode_consultar_consumo %}
+            <a class="btn btn-sm {% if request.resolver_match.url_name == 'consumo' %}btn-success{% else %}btn-outline-success{% endif %}"
+               {% if request.resolver_match.url_name == 'consumo' %}aria-current="page"{% endif %}
+               href="{% url 'estoque:consumo' %}">
+                <i class="bi bi-graph-up" aria-hidden="true"></i> Consumo de suplementos
+            </a>
+        {% endif %}
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'cadastro' and request.resolver_match.kwargs.grupo == 'categorias' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'cadastro' and request.resolver_match.kwargs.grupo == 'categorias' %}aria-current="page"{% endif %}
+           href="{% url 'estoque:cadastro' 'categorias' %}">
+            <i class="bi bi-tags" aria-hidden="true"></i> Categorias
+        </a>
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'cadastro' and request.resolver_match.kwargs.grupo == 'unidades' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'cadastro' and request.resolver_match.kwargs.grupo == 'unidades' %}aria-current="page"{% endif %}
+           href="{% url 'estoque:cadastro' 'unidades' %}">
+            <i class="bi bi-rulers" aria-hidden="true"></i> Unidades
+        </a>
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'cadastro' and request.resolver_match.kwargs.grupo == 'produtos' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'cadastro' and request.resolver_match.kwargs.grupo == 'produtos' %}aria-current="page"{% endif %}
+           href="{% url 'estoque:cadastro' 'produtos' %}">
+            <i class="bi bi-box-seam" aria-hidden="true"></i> Produtos
+        </a>
+        <a class="btn btn-sm {% if request.resolver_match.url_name == 'cadastro' and request.resolver_match.kwargs.grupo == 'almoxarifados' %}btn-success{% else %}btn-outline-success{% endif %}"
+           {% if request.resolver_match.url_name == 'cadastro' and request.resolver_match.kwargs.grupo == 'almoxarifados' %}aria-current="page"{% endif %}
+           href="{% url 'estoque:cadastro' 'almoxarifados' %}">
+            <i class="bi bi-building" aria-hidden="true"></i> Almoxarifados
+        </a>
+    </nav>
+
+    {% include "includes/contexto_operacional_visual.html" %}
+
+    {% block conteudo_estoque %}{% endblock %}
+</div>
 {% endblock %}

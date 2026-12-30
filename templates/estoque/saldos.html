@@ -1,1 +1,90 @@
-{% extends 'estoque/base.html' %}{% block estoque_content %}<form method="get" class="d-flex gap-2 mb-3"><input class="form-control" name="busca" value="{{ busca }}" placeholder="Produto"><button class="btn btn-outline-success">Pesquisar</button></form><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Almoxarifado</th><th>Produto</th><th>Lote</th><th>Validade</th><th>Saldo</th><th>Valor (R$)</th></tr></thead><tbody>{% for x in pagina %}<tr><td>{{ x.almoxarifado }}</td><td>{{ x.produto }}</td><td>{{ x.lote_fabricacao }}</td><td>{{ x.validade|default_if_none:'—' }}</td><td>{{ x.quantidade }} {{ x.produto.unidade.sigla }}</td><td>{{ x.valor|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="6">Sem saldos.</td></tr>{% endfor %}</tbody></table></div>{% include 'estoque/paginacao.html' %}{% endblock %}
+{% extends "estoque/base.html" %}
+
+{% block title %}Saldos de estoque{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Saldos</li>
+{% endblock %}
+
+{% block titulo_pagina %}Saldos de estoque{% endblock %}
+{% block descricao_pagina %}Consulta de saldos por almoxarifado, produto e lote de fabricação.{% endblock %}
+
+{% block acoes_pagina %}
+    <a href="{% url 'estoque:csv' %}" class="btn btn-outline-success">
+        <i class="bi bi-download" aria-hidden="true"></i> Exportar saldos CSV
+    </a>
+{% endblock %}
+
+{% block conteudo_estoque %}
+    <section class="card agro-filtros mb-4" aria-labelledby="tituloFiltroSaldos">
+        <h2 class="card-header h6 mb-0" id="tituloFiltroSaldos">
+            <i class="bi bi-funnel" aria-hidden="true"></i> Filtros de pesquisa
+        </h2>
+        <div class="card-body">
+            <form method="get" action="{% url 'estoque:saldos' %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-md-8">
+                        <label class="form-label" for="id_busca">Produto</label>
+                        <input class="form-control" id="id_busca" name="busca" value="{{ busca }}" placeholder="Buscar nome do produto">
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-search" aria-hidden="true"></i> Pesquisar
+                            </button>
+                            <a href="{% url 'estoque:saldos' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpar filtros
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="tituloListaSaldos">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloListaSaldos">
+                <i class="bi bi-boxes" aria-hidden="true"></i> Saldos registrados
+            </h2>
+            <span class="small text-muted">{{ pagina.paginator.count }} registro(s) encontrado(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Almoxarifado</th>
+                        <th scope="col">Produto</th>
+                        <th scope="col">Lote</th>
+                        <th scope="col">Validade</th>
+                        <th scope="col">Saldo</th>
+                        <th scope="col" class="text-end">Valor (R$)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for x in pagina %}
+                        <tr>
+                            <td>{{ x.almoxarifado }}</td>
+                            <td class="fw-semibold">{{ x.produto }}</td>
+                            <td>{{ x.lote_fabricacao|default:"—" }}</td>
+                            <td class="text-nowrap">{{ x.validade|date:"d/m/Y"|default:"—" }}</td>
+                            <td class="text-nowrap">{{ x.quantidade }} {{ x.produto.unidade.sigla }}</td>
+                            <td class="text-end text-nowrap">{{ x.valor|floatformat:2 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhum saldo encontrado" descricao="Verifique os filtros ou registre movimentações de entrada para gerar saldos." icone="bi-boxes" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if pagina.paginator.count %}
+            <div class="card-footer bg-white">
+                {% include "estoque/includes/paginacao.html" %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

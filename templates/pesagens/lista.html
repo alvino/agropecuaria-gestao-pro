@@ -1,75 +1,91 @@
+{% extends "pesagens/base.html" %}
+{% load static %}
 
-{% extends "base.html" %}
+{% block title %}Pesagens dos animais | AgroPecuária Gestão Pro{% endblock %}
 
-{% block content %}
-<div class="container-fluid py-4">
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Pesagens dos animais</li>
+{% endblock %}
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Pesagens dos Animais</h2>
-        <a href="{% url 'pesagens:nova' %}" class="btn btn-primary">
-            Nova pesagem
+{% block icone_titulo %}<i class="bi bi-list-ul" aria-hidden="true"></i>{% endblock %}
+{% block titulo_pagina %}Pesagens dos animais{% endblock %}
+{% block descricao_pagina %}Registros de peso individual dos animais do contexto ativo.{% endblock %}
+
+{% block acoes_pagina %}
+    {% if pode_cadastrar %}
+        <a href="{% url 'pesagens:nova' %}" class="btn btn-success">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Nova pesagem
         </a>
-    </div>
+    {% endif %}
+{% endblock %}
 
-    <div class="card shadow-sm">
-        <div class="card-body table-responsive">
+{% block conteudo_pesagens %}
+    <section class="card" aria-labelledby="tituloListaPesagens">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloListaPesagens">
+                <i class="bi bi-list-ul" aria-hidden="true"></i> Pesagens registradas
+            </h2>
+            <span class="small text-muted">{{ pesagens|length }} registro(s) encontrado(s)</span>
+        </div>
 
-            <table class="table table-hover align-middle">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>Animal</th>
-                        <th>Propriedade</th>
-                        <th>Data</th>
-                        <th>Peso (kg)</th>
-                        <th>Responsável</th>
-                        <th>Ações</th>
+                        <th scope="col">Animal</th>
+                        <th scope="col">Propriedade</th>
+                        <th scope="col">Data</th>
+                        <th scope="col">Peso (kg)</th>
+                        <th scope="col">Responsável</th>
+                        <th scope="col" class="text-end">Ações</th>
                     </tr>
                 </thead>
-
                 <tbody>
                     {% for pesagem in pesagens %}
-                    <tr>
-                        <td>{{ pesagem.animal.identificacao }}</td>
-                        <td>{{ pesagem.propriedade.nome }}</td>
-                        <td>{{ pesagem.data|date:"d/m/Y" }}</td>
-                        <td>{{ pesagem.peso_kg }}</td>
-                        <td>{{ pesagem.responsavel }}</td>
-                        <td>
-                            <a
-                                href="{% url 'pesagens:historico' pesagem.animal_id %}"
-                                class="btn btn-sm btn-outline-primary"
-                            >
-                                Histórico
-                            </a>
-                        </td>
-                        <td>
-                            <div class="btn-group btn-group-sm">
-
-                                <a href="{% url 'pesagens:editar' pesagem.pk %}"
-                                class="btn btn-outline-primary">
-                                    Editar
-                                </a>
-
-                                <a href="{% url 'pesagens:excluir' pesagem.pk %}"
-                                class="btn btn-outline-danger">
-                                    Excluir
-                                </a>
-
-                            </div>
-                        </td>
-                    </tr>
+                        <tr>
+                            <td>
+                                <span class="fw-semibold">{{ pesagem.animal.identificacao }}</span>
+                            </td>
+                            <td>{{ pesagem.propriedade.nome }}</td>
+                            <td class="text-nowrap">{{ pesagem.data|date:"d/m/Y" }}</td>
+                            <td class="text-nowrap">{{ pesagem.peso_kg|floatformat:2 }} kg</td>
+                            <td>{{ pesagem.responsavel }}</td>
+                            <td>
+                                <div class="d-flex flex-wrap justify-content-end gap-1">
+                                    <a href="{% url 'pesagens:historico' pesagem.animal_id %}"
+                                       class="btn btn-sm btn-outline-success"
+                                       title="Consultar histórico do animal"
+                                       aria-label="Consultar histórico de {{ pesagem.animal.identificacao }}">
+                                        <i class="bi bi-clock-history" aria-hidden="true"></i> Histórico
+                                    </a>
+                                    {% if pode_editar %}
+                                        <a href="{% url 'pesagens:editar' pesagem.pk %}"
+                                           class="btn btn-sm btn-outline-success"
+                                           title="Editar pesagem"
+                                           aria-label="Editar pesagem de {{ pesagem.animal.identificacao }} em {{ pesagem.data|date:'d/m/Y' }}">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+                                        </a>
+                                    {% endif %}
+                                    {% if pode_excluir %}
+                                        <a href="{% url 'pesagens:excluir' pesagem.pk %}"
+                                           class="btn btn-sm btn-outline-danger"
+                                           title="Excluir pesagem"
+                                           aria-label="Excluir pesagem de {{ pesagem.animal.identificacao }} em {{ pesagem.data|date:'d/m/Y' }}">
+                                            <i class="bi bi-trash" aria-hidden="true"></i> Excluir
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
                     {% empty %}
-                    <tr>
-                        <td colspan="6" class="text-center py-4">
-                            Nenhuma pesagem cadastrada.
-                        </td>
-                    </tr>
+                        <tr>
+                            <td colspan="6">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhuma pesagem cadastrada" descricao="Registre as pesagens dos animais para acompanhar o peso e a Unidade Animal do rebanho." only %}
+                            </td>
+                        </tr>
                     {% endfor %}
                 </tbody>
             </table>
-
         </div>
-    </div>
-
-</div>
+    </section>
 {% endblock %}

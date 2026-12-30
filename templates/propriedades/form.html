@@ -1,21 +1,14 @@
 
-{% extends "base.html" %}
+{% extends "propriedades/base.html" %}
 {% load static %}
 
 {% block title %}
     {{ titulo }} | AgroPecuária Gestão Pro
 {% endblock %}
 
-{% block extra_css %}
-
-<link rel="stylesheet"
-      href="{% static 'css/propriedades.css' %}">
-
-{% endblock %}
-
 {% block content %}
 
-<div class="pagina-modulo">
+<div class="pagina-modulo modulo-propriedades agro-operacional">
 
     <!-- NAVEGAÇÃO -->
 
@@ -96,6 +89,8 @@
         </div>
 
     </div>
+
+    {% include "includes/contexto_operacional_visual.html" %}
 
     <div class="row g-4">
 
@@ -303,7 +298,7 @@
                             <button type="submit"
                                     class="btn btn-success px-4">
 
-                                <i class="bi bi-check-lg me-1"></i>
+                                <i class="bi bi-floppy me-1"></i>
 
                                 {% if editando %}
 

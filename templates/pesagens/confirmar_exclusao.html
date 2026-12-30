@@ -1,71 +1,57 @@
-{% extends "base.html" %}
+{% extends "pesagens/base.html" %}
+{% load static %}
 
-{% block content %}
+{% block title %}Excluir pesagem | AgroPecuária Gestão Pro{% endblock %}
 
-<div class="container py-4">
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Excluir pesagem</li>
+{% endblock %}
 
-    <div class="card border-danger">
+{% block icone_titulo %}<i class="bi bi-trash" aria-hidden="true"></i>{% endblock %}
+{% block titulo_pagina %}Excluir pesagem{% endblock %}
+{% block descricao_pagina %}Confirme a exclusão do registro selecionado.{% endblock %}
 
-        <div class="card-header bg-danger text-white">
-            <h5 class="mb-0">
-                Excluir pesagem
-            </h5>
+{% block conteudo_pesagens %}
+    <div class="row">
+        <div class="col-12 col-xl-8">
+            <section class="card border-danger" aria-labelledby="tituloConfirmarExclusao">
+                <h2 class="card-header h6 mb-0" id="tituloConfirmarExclusao">
+                    <i class="bi bi-exclamation-triangle text-danger" aria-hidden="true"></i>
+                    Pesagem selecionada
+                </h2>
+                <div class="card-body">
+                    <p>Deseja realmente excluir esta pesagem?</p>
+
+                    <dl class="row g-2 mb-4">
+                        <dt class="col-sm-4">Animal</dt>
+                        <dd class="col-sm-8">{{ pesagem.animal.identificacao }}</dd>
+
+                        <dt class="col-sm-4">Propriedade</dt>
+                        <dd class="col-sm-8">{{ pesagem.propriedade.nome }}</dd>
+
+                        <dt class="col-sm-4">Data</dt>
+                        <dd class="col-sm-8">{{ pesagem.data|date:"d/m/Y" }}</dd>
+
+                        <dt class="col-sm-4">Peso</dt>
+                        <dd class="col-sm-8 mb-0">{{ pesagem.peso_kg|floatformat:2 }} kg</dd>
+                    </dl>
+
+                    <div class="alert alert-warning d-flex align-items-start gap-2" role="alert">
+                        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                        <div>Esta operação não poderá ser desfeita.</div>
+                    </div>
+
+                    <form method="post" class="d-flex justify-content-end flex-wrap gap-2">
+                        {% csrf_token %}
+                        <a href="{% url 'pesagens:lista' %}" class="btn btn-outline-secondary">
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash" aria-hidden="true"></i> Confirmar exclusão
+                        </button>
+                    </form>
+                </div>
+            </section>
         </div>
-
-        <div class="card-body">
-
-            <p>
-                Deseja realmente excluir esta pesagem?
-            </p>
-
-            <table class="table table-bordered">
-
-                <tr>
-                    <th>Animal</th>
-                    <td>{{ pesagem.animal.identificacao }}</td>
-                </tr>
-
-                <tr>
-                    <th>Propriedade</th>
-                    <td>{{ pesagem.propriedade.nome }}</td>
-                </tr>
-
-                <tr>
-                    <th>Data</th>
-                    <td>{{ pesagem.data|date:"d/m/Y" }}</td>
-                </tr>
-
-                <tr>
-                    <th>Peso</th>
-                    <td>{{ pesagem.peso_kg }} kg</td>
-                </tr>
-
-            </table>
-
-            <div class="alert alert-warning">
-                Esta operação não poderá ser desfeita.
-            </div>
-
-            <form method="post">
-
-                {% csrf_token %}
-
-                <a href="{% url 'pesagens:lista' %}"
-                   class="btn btn-secondary">
-                    Cancelar
-                </a>
-
-                <button type="submit"
-                        class="btn btn-danger">
-                    Confirmar exclusão
-                </button>
-
-            </form>
-
-        </div>
-
     </div>
-
-</div>
-
 {% endblock %}

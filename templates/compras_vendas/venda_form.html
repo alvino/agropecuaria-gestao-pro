@@ -1,1 +1,66 @@
-{% extends 'compras_vendas/base.html' %}{% block comercial_content %}<h2 class="h4">{{ titulo }}</h2><form method="post" class="card card-body">{% csrf_token %}{{ form.non_field_errors }}<div class="row g-3">{% for campo in form %}<div class="col-12 {% if campo.name != 'observacoes' and campo.name != 'animais' and campo.name != 'confirmacao' %}col-md-6{% endif %}">{{ campo.label_tag }}{{ campo }}{{ campo.errors }}{% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}</div>{% endfor %}</div><div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top"><button type="submit" class="btn btn-success"><i class="bi bi-check-lg" aria-hidden="true"></i> Salvar</button> {% if venda %}<a class="btn btn-outline-secondary" href="{% url 'compras_vendas:venda_detalhe' venda.pk %}">Voltar</a>{% else %}<a class="btn btn-secondary" href="{% url 'compras_vendas:vendas' %}">Voltar</a>{% endif %}</div></form>{% endblock %}
+{% extends "compras_vendas/base.html" %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item"><a href="{% url 'compras_vendas:vendas' %}">Vendas</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ titulo }}</li>
+{% endblock %}
+
+{% block titulo_pagina %}{{ titulo }}{% endblock %}
+{% block descricao_pagina %}
+    {% if venda %}
+        {{ venda }} — {{ venda.propriedade }}
+    {% else %}
+        Registre os dados do documento de venda. Os itens são incluídos após salvar o rascunho.
+    {% endif %}
+{% endblock %}
+
+{% block acoes_pagina %}
+    <a class="btn btn-outline-secondary" href="{% if venda %}{% url 'compras_vendas:venda_detalhe' venda.pk %}{% else %}{% url 'compras_vendas:vendas' %}{% endif %}">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+    </a>
+{% endblock %}
+
+{% block comercial_content %}
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for campo in form.hidden_fields %}{{ campo }}{% endfor %}
+
+        {% if form.errors %}
+            <div class="alert alert-danger" role="alert">
+                <strong>
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                    Verifique os dados informados.
+                </strong>
+                {% if form.non_field_errors %}
+                    <div class="mt-1">{{ form.non_field_errors }}</div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <section class="card mb-4" aria-labelledby="tituloDadosVenda">
+            <h2 class="card-header h6 mb-0" id="tituloDadosVenda">
+                <i class="bi bi-receipt" aria-hidden="true"></i> Dados do documento
+            </h2>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for campo in form.visible_fields %}
+                        <div class="col-12 {% if campo.name == 'observacoes' or campo.name == 'animais' or campo.name == 'identificacoes' or campo.field.widget.input_type == 'textarea' %}{% else %}col-md-6{% endif %}">
+                            {% include "compras_vendas/includes/campo.html" with campo=campo only %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <div class="d-flex justify-content-end flex-wrap gap-2">
+            <a class="btn btn-outline-secondary" href="{% if venda %}{% url 'compras_vendas:venda_detalhe' venda.pk %}{% else %}{% url 'compras_vendas:vendas' %}{% endif %}">
+                Cancelar
+            </a>
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-floppy" aria-hidden="true"></i> Salvar
+            </button>
+        </div>
+    </form>
+{% endblock %}

@@ -1,0 +1,80 @@
+<section class="card mb-4"{% if chave %} id="{{ chave }}"{% endif %} aria-labelledby="tituloSecao{{ chave|default:'Principal' }}">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h2 class="h6 mb-0" id="tituloSecao{{ chave|default:'Principal' }}">
+            <i class="bi bi-table" aria-hidden="true"></i> {{ titulo }}
+        </h2>
+        <span class="small text-muted">{{ pagina.paginator.count }} registro(s)</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    {% for c in colunas %}
+                        <th scope="col">{{ c }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for linha in pagina %}
+                    <tr>
+                        {% for v in linha %}
+                            <td>{{ v|default_if_none:"—" }}</td>
+                        {% endfor %}
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="{{ colunas|length }}">
+                            {% include "includes/estado_vazio.html" with titulo="Nenhum registro" descricao="Nenhum registro corresponde aos filtros informados." icone="bi-table" only %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pagina.paginator.num_pages > 1 %}
+        <div class="card-footer bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span class="small text-muted">
+                Exibindo {{ pagina.start_index }} a {{ pagina.end_index }} de {{ pagina.paginator.count }} registro(s).
+            </span>
+            <nav aria-label="Paginação da seção {{ titulo }}">
+                <ul class="pagination pagination-sm mb-0">
+                    {% if pagina.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?{{ params }}{% if params %}&amp;{% endif %}{% if chave %}{{ chave }}=1#{{ chave }}{% else %}page=1{% endif %}"
+                               aria-label="Primeira página">
+                                <i class="bi bi-chevron-double-left" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?{{ params }}{% if params %}&amp;{% endif %}{% if chave %}{{ chave }}={{ pagina.previous_page_number }}#{{ chave }}{% else %}page={{ pagina.previous_page_number }}{% endif %}"
+                               aria-label="Página anterior">
+                                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+                    <li class="page-item active" aria-current="page">
+                        <span class="page-link">{{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+                    </li>
+                    {% if pagina.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?{{ params }}{% if params %}&amp;{% endif %}{% if chave %}{{ chave }}={{ pagina.next_page_number }}#{{ chave }}{% else %}page={{ pagina.next_page_number }}{% endif %}"
+                               aria-label="Próxima página">
+                                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?{{ params }}{% if params %}&amp;{% endif %}{% if chave %}{{ chave }}={{ pagina.paginator.num_pages }}#{{ chave }}{% else %}page={{ pagina.paginator.num_pages }}{% endif %}"
+                               aria-label="Última página">
+                                <i class="bi bi-chevron-double-right" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    {% endif %}
+</section>

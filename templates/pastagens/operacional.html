@@ -2,7 +2,7 @@
 {% block pastagens_content %}
 <section id="painelOperacionalPastagens">
 <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
-<form method="get" class="d-flex gap-2"><input class="form-control" name="busca" value="{{ busca }}" maxlength="200" aria-label="Pesquisar área" placeholder="Pasto, piquete ou propriedade"><button class="btn btn-outline-success">Pesquisar</button></form>
+<form method="get" class="card agro-filtros d-flex flex-wrap gap-2 p-3 mb-0"><input class="form-control" style="max-width: 360px" name="busca" value="{{ busca }}" maxlength="200" aria-label="Pesquisar área" placeholder="Pasto, piquete ou propriedade"><button class="btn btn-success" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Pesquisar</button><a class="btn btn-outline-secondary" href="{% url 'pastagens:operacional' %}"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpar filtros</a></form>
 {% if pode_entrada %}<a class="btn btn-success" href="{% url 'pastagens:ocupacao_novo' %}">Registrar entrada</a>{% endif %}
 <a class="btn btn-outline-secondary" href="{% url 'pastagens:ocupacoes' %}">Histórico de ocupações</a></div>
 {% if erro %}<p class="alert alert-danger">{{ erro }}</p>{% endif %}
@@ -17,6 +17,6 @@
 {% if linha.lotacao.acima_capacidade %}<p class="alert alert-warning">Carga conhecida acima da capacidade informada.</p>{% endif %}{% if not linha.lotacao.completa %}<p class="small text-warning">Lotação incompleta: há pesos indisponíveis.</p>{% endif %}{% endif %}
 {% for o in linha.ocupacoes %}<div class="border-top py-2"><a href="{% url 'pastagens:ocupacao_detalhe' o.pk %}">{{ o.lote.nome }}</a> <span class="small text-muted">desde {{ o.data_entrada|date:'d/m/Y' }}</span><div class="d-flex gap-2 mt-1">{% if pode_saida %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'pastagens:ocupacao_saida' o.pk %}">Registrar saída</a>{% endif %}{% if pode_transferir %}<a class="btn btn-sm btn-outline-success" href="{% url 'pastagens:ocupacao_transferir' o.pk %}">Transferir</a>{% endif %}</div></div>{% empty %}<p class="text-muted">Sem ocupações abertas autorizadas.</p>{% endfor %}
 {% if linha.total_ocupacoes > 5 %}<a href="{% url 'pastagens:ocupacoes' %}?pasto={{ linha.pasto.pk }}{% if linha.piquete %}&amp;piquete={{ linha.piquete.pk }}{% endif %}&amp;situacao=abertas">Consultar todas as ocupações</a>{% endif %}
-</div></article></div>{% empty %}<p>Nenhuma área operacional encontrada.</p>{% endfor %}</div>
+</div></article></div>{% empty %}<div class="estado-vazio"><i class="bi bi-inbox estado-vazio-icone" aria-hidden="true"></i><h5>Nenhuma área operacional encontrada.</h5></div>{% endfor %}</div>
 {% include 'pastagens/paginacao.html' %}</section>
 {% endblock %}

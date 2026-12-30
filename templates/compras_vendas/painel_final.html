@@ -1,8 +1,111 @@
-{% extends 'compras_vendas/base.html' %}
+{% extends "compras_vendas/base.html" %}
+
+{% block title %}Dashboard comercial{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Dashboard comercial</li>
+{% endblock %}
+
+{% block titulo_pagina %}Dashboard comercial{% endblock %}
+{% block descricao_pagina %}
+    Indicadores e evolução mensal das operações comerciais confirmadas.
+{% endblock %}
+
+{% block acoes_pagina %}
+    <a class="btn btn-outline-success" href="{% url 'compras_vendas:relatorios_comerciais' %}">
+        <i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> Relatórios e CSV
+    </a>
+{% endblock %}
+
 {% block comercial_content %}
-<h2 class="h4">Dashboard comercial</h2>
-<form method="get" class="card agro-filtros mb-4"><div class="card-header"><i class="bi bi-funnel me-1" aria-hidden="true"></i> Filtros de pesquisa</div><div class="card-body"><div class="row g-2">{% for f in form %}{% if f.name == 'inicio' or f.name == 'fim' or f.name == 'propriedade' %}<div class="col-md-4">{{ f.label_tag }}{{ f }}{{ f.errors }}</div>{% endif %}{% endfor %}</div>{{ form.non_field_errors }}<div class="mt-2"><button type="submit" class="btn btn-success"><i class="bi bi-search" aria-hidden="true"></i> Pesquisar</button> <a class="btn btn-outline-secondary" href="{{ request.path }}">Limpar filtros</a></div></div></form>
-{% include 'dashboard/includes/resumo_comercial.html' with resumo_comercial=resumo %}
-{% if resumo.meses %}<h3 class="h5 mt-3">Evolução mensal</h3><div class="card table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Mês</th>{% if resumo.compra %}<th>Compras (R$)</th>{% endif %}{% if resumo.venda %}<th>Vendas brutas (R$)</th>{% endif %}</tr></thead><tbody>{% for m in resumo.meses %}<tr><td>{{ m.mes }}</td>{% if resumo.compra %}<td>{{ m.compras|floatformat:2 }}</td>{% endif %}{% if resumo.venda %}<td>{{ m.vendas|floatformat:2 }}</td>{% endif %}</tr>{% endfor %}</tbody></table></div>{% endif %}
-<a class="btn btn-outline-success" href="{% url 'compras_vendas:relatorios_comerciais' %}">Relatórios e CSV</a>
+    <section class="card agro-filtros mb-4" aria-labelledby="tituloFiltroDashboardComercial">
+        <h2 class="card-header h6 mb-0" id="tituloFiltroDashboardComercial">
+            <i class="bi bi-funnel" aria-hidden="true"></i> Filtros de pesquisa
+        </h2>
+        <div class="card-body">
+            <form method="get" action="{% url 'compras_vendas:dashboard_comercial' %}" novalidate>
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+                <div class="row g-3 align-items-end">
+                    {% for f in form %}
+                        {% if f.name == 'inicio' or f.name == 'fim' or f.name == 'propriedade' %}
+                            <div class="col-12 col-md-4">
+                                {% include "compras_vendas/includes/campo.html" with campo=f only %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    <div class="col-12">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-search" aria-hidden="true"></i> Pesquisar
+                            </button>
+                            <a class="btn btn-outline-secondary" href="{{ request.path }}">
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpar filtros
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    {% if resumo %}
+        {% include "dashboard/includes/resumo_comercial.html" with resumo_comercial=resumo only %}
+
+        <section class="card mb-4" aria-labelledby="tituloEvolucaoMensal">
+            <h2 class="card-header h6 mb-0" id="tituloEvolucaoMensal">
+                <i class="bi bi-graph-up" aria-hidden="true"></i> Evolução mensal
+            </h2>
+            {% if resumo.meses %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Mês</th>
+                                {% if resumo.compra %}
+                                    <th scope="col" class="text-end">Compras (R$)</th>
+                                {% endif %}
+                                {% if resumo.venda %}
+                                    <th scope="col" class="text-end">Vendas brutas (R$)</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in resumo.meses %}
+                                <tr>
+                                    <td>{{ m.mes }}</td>
+                                    {% if resumo.compra %}
+                                        <td class="text-end">{{ m.compras|floatformat:2 }}</td>
+                                    {% endif %}
+                                    {% if resumo.venda %}
+                                        <td class="text-end">{{ m.vendas|floatformat:2 }}</td>
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="card-body">
+                    {% include "includes/estado_vazio.html" with titulo="Nenhuma operação confirmada no período" descricao="Ajuste os filtros para consultar outros períodos ou propriedades." icone="bi-graph-up" only %}
+                </div>
+            {% endif %}
+        </section>
+    {% else %}
+        <section class="card">
+            <div class="card-body">
+                {% include "includes/estado_vazio.html" with titulo="Nenhum dado comercial disponível" descricao="Não há operações comerciais acessíveis para o contexto e filtros informados." icone="bi-cart" only %}
+            </div>
+        </section>
+    {% endif %}
+
+    <div class="d-flex justify-content-end">
+        <a class="btn btn-outline-success" href="{% url 'compras_vendas:relatorios_comerciais' %}">
+            <i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> Relatórios e CSV
+        </a>
+    </div>
 {% endblock %}

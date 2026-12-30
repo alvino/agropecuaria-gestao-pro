@@ -1,14 +1,9 @@
 
-{% extends "base.html" %}
+{% extends "lotes/base.html" %}
 {% load static %}
 
 {% block title %}
     {{ titulo }}
-{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet"
-      href="{% static 'css/lotes.css' %}">
 {% endblock %}
 
 {% block extra_js %}
@@ -18,7 +13,7 @@
 
 {% block content %}
 
-<div class="pagina-modulo modulo-lotes">
+<div class="pagina-modulo modulo-lotes agro-operacional">
 
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb small">
@@ -301,7 +296,7 @@
                     id="btnConfirmarColetivo"
                     class="btn btn-success">
 
-                <i class="bi bi-check-lg"></i>
+                <i class="bi bi-floppy"></i>
                 Confirmar movimentação coletiva
 
             </button>

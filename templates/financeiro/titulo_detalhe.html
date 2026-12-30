@@ -1,1 +1,167 @@
-{% extends 'base.html' %}{% block content %}<h1>{{ t }}</h1><p>{{ t.propriedade }} — {{ t.contraparte }} — {{ t.get_natureza_display }}</p><p>Plano: {{ t.plano }} | Centro: {{ t.centro|default:'—' }} | Documento: {{ t.documento|default:'—' }}</p><p>Emissão: {{ t.emissao|date:'d/m/Y' }} | Vencimento: {{ t.vencimento|date:'d/m/Y' }}</p><div class="row g-3 mb-3"> <div class="col-md-4"><div class="card card-body">Valor <strong>R$ {{ t.valor|floatformat:2 }}</strong></div></div><div class="col-md-4"><div class="card card-body">Liquidado <strong>R$ {{ t.liquidado|floatformat:2 }}</strong></div></div><div class="col-md-4"><div class="card card-body">Em aberto <strong>R$ {{ t.aberto|floatformat:2 }}</strong></div></div></div><p>Situação: {{ t.situacao }}</p>{% if not t.cancelado %}{% if pode_liquidar and t.aberto > 0 %}<a class="btn btn-success" href="{% url 'financeiro:titulo_liquidar' t.pk %}">Registrar liquidação</a>{% endif %}{% if pode_cancelar and t.liquidado == 0 and not t.origem_comercial %}<form method="post" action="{% url 'financeiro:titulo_cancelar' t.pk %}" class="my-3">{% csrf_token %}<label>Justificativa de cancelamento</label><input class="form-control mb-2" name="motivo" required maxlength="1000"><button class="btn btn-outline-danger">Cancelar título</button></form>{% endif %}{% endif %}{% include 'financeiro/origem_rateio.html' %}<h2 class="h4 mt-4">Histórico de liquidações</h2><div class="table-responsive"><table class="table"><thead><tr><th>Data</th><th>Conta / forma</th><th>Valor</th><th>Tipo / observação</th><th>Ação</th></tr></thead><tbody>{% for x,pode,chave in linhas %}<tr><td>{{ x.data|date:'d/m/Y' }}</td><td>{{ x.conta }} / {{ x.forma }}</td><td>R$ {{ x.valor|floatformat:2 }}</td><td>{% if x.estorno_de_id %}Estorno de #{{ x.estorno_de_id }}{% else %}Liquidação #{{ x.pk }}{% endif %} {{ x.observacoes }}</td><td>{% if pode and not t.cancelado %}<form method="post" action="{% url 'financeiro:titulo_estornar' t.pk x.pk %}">{% csrf_token %}<input type="hidden" name="chave" value="{{ chave }}"><input class="form-control" name="motivo" placeholder="Justificativa" required maxlength="1000"><button class="btn btn-outline-danger btn-sm mt-1">Estornar</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="5">Sem liquidações.</td></tr>{% endfor %}</tbody></table></div>{% if t.natureza == 'pagar' %}<a href="{% url 'financeiro:pagar' %}">Voltar</a>{% else %}<a href="{% url 'financeiro:receber' %}">Voltar</a>{% endif %}{% endblock %}
+{% extends "financeiro/base.html" %}
+
+{% block title %}{{ t }}{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item"><a href="{% if t.natureza == 'pagar' %}{% url 'financeiro:pagar' %}{% else %}{% url 'financeiro:receber' %}{% endif %}">Contas a {{ t.natureza }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ t }}</li>
+{% endblock %}
+
+{% block titulo_pagina %}{{ t }}{% endblock %}
+{% block descricao_pagina %}{{ t.propriedade }} — {{ t.contraparte }} — {{ t.get_natureza_display }}{% endblock %}
+
+{% block acoes_pagina %}
+    {% if pode_liquidar and not t.cancelado and t.aberto > 0 %}
+        <a class="btn btn-success" href="{% url 'financeiro:titulo_liquidar' t.pk %}">
+            <i class="bi bi-cash-coin" aria-hidden="true"></i> Registrar liquidação
+        </a>
+    {% endif %}
+    {% if t.natureza == 'pagar' %}
+        <a href="{% url 'financeiro:pagar' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+        </a>
+    {% else %}
+        <a href="{% url 'financeiro:receber' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+        </a>
+    {% endif %}
+{% endblock %}
+
+{% block conteudo_financeiro %}
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            {% include "dashboard/includes/indicador.html" with titulo="Valor do título (R$)" valor=t.valor|floatformat:2 icone="bi-receipt" descricao="Valor total previsto" only %}
+        </div>
+        <div class="col-12 col-md-4">
+            {% include "dashboard/includes/indicador.html" with titulo="Liquidado (R$)" valor=t.liquidado|floatformat:2 icone="bi-check-circle" descricao="Total já liquidado" only %}
+        </div>
+        <div class="col-12 col-md-4">
+            {% include "dashboard/includes/indicador.html" with titulo="Em aberto (R$)" valor=t.aberto|floatformat:2 icone="bi-hourglass-split" descricao="Saldo ainda pendente" only %}
+        </div>
+    </div>
+
+    <section class="card mb-4" aria-labelledby="tituloDadosTituloDetalhe">
+        <h2 class="card-header h6 mb-0" id="tituloDadosTituloDetalhe">
+            <i class="bi bi-info-circle" aria-hidden="true"></i> Dados do título
+        </h2>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="small text-muted">Plano</div>
+                    <strong>{{ t.plano }}</strong>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="small text-muted">Centro de custo</div>
+                    <strong>{{ t.centro|default:"—" }}</strong>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="small text-muted">Documento</div>
+                    <strong>{{ t.documento|default:"—" }}</strong>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="small text-muted">Situação</div>
+                    {% if t.cancelado %}
+                        <span class="badge text-bg-secondary">{{ t.situacao }}</span>
+                    {% elif t.aberto == 0 %}
+                        <span class="badge text-bg-success">{{ t.situacao }}</span>
+                    {% elif 'Vencido' in t.situacao %}
+                        <span class="badge text-bg-danger">{{ t.situacao }}</span>
+                    {% elif t.situacao == 'Parcial' %}
+                        <span class="badge text-bg-warning">{{ t.situacao }}</span>
+                    {% else %}
+                        <span class="badge text-bg-info">{{ t.situacao }}</span>
+                    {% endif %}
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="small text-muted">Emissão</div>
+                    <strong>{{ t.emissao|date:"d/m/Y" }}</strong>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="small text-muted">Vencimento</div>
+                    <strong>{{ t.vencimento|date:"d/m/Y" }}</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% if pode_cancelar and not t.cancelado and t.liquidado == 0 and not t.origem_comercial %}
+        <section class="card mb-4" aria-labelledby="tituloCancelarTitulo">
+            <h2 class="card-header h6 mb-0" id="tituloCancelarTitulo">
+                <i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar título
+            </h2>
+            <div class="card-body">
+                <form method="post" action="{% url 'financeiro:titulo_cancelar' t.pk %}">
+                    {% csrf_token %}
+                    <label class="form-label" for="id_motivo_cancelamento">Justificativa de cancelamento</label>
+                    <input class="form-control" id="id_motivo_cancelamento" name="motivo" required maxlength="1000">
+                    <div class="mt-3">
+                        <button class="btn btn-outline-danger" type="submit">
+                            <i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar título
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    {% endif %}
+
+    {% include "financeiro/origem_rateio.html" %}
+
+    <section class="card" aria-labelledby="tituloLiquidacoes">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloLiquidacoes">
+                <i class="bi bi-clock-history" aria-hidden="true"></i> Histórico de liquidações
+            </h2>
+            <span class="small text-muted">{{ linhas|length }} registro(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Data</th>
+                        <th scope="col">Conta / forma</th>
+                        <th scope="col" class="text-end">Valor (R$)</th>
+                        <th scope="col">Tipo / observação</th>
+                        <th scope="col" class="text-end">Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for x,pode,chave in linhas %}
+                        <tr>
+                            <td class="text-nowrap">{{ x.data|date:"d/m/Y" }}</td>
+                            <td>{{ x.conta }} / {{ x.forma }}</td>
+                            <td class="text-end text-nowrap">{{ x.valor|floatformat:2 }}</td>
+                            <td>
+                                {% if x.estorno_de_id %}
+                                    <span class="badge text-bg-warning">Estorno de #{{ x.estorno_de_id }}</span>
+                                {% else %}
+                                    <span class="badge text-bg-success">Liquidação #{{ x.pk }}</span>
+                                {% endif %}
+                                {{ x.observacoes }}
+                            </td>
+                            <td class="text-end">
+                                {% if pode and not t.cancelado %}
+                                    <form method="post" action="{% url 'financeiro:titulo_estornar' t.pk x.pk %}" class="d-flex flex-wrap justify-content-end gap-1">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="chave" value="{{ chave }}">
+                                        <input class="form-control form-control-sm" name="motivo" placeholder="Justificativa" required maxlength="1000" aria-label="Justificativa do estorno">
+                                        <button class="btn btn-outline-danger btn-sm" type="submit">
+                                            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Estornar
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-muted small">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5">
+                                {% include "includes/estado_vazio.html" with titulo="Sem liquidações" descricao="Este título ainda não possui liquidações registradas." icone="bi-cash-coin" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

@@ -1,2 +1,47 @@
-{% if t.origem_comercial %}<div class="alert alert-info mt-3"><strong>Origem comercial:</strong> {{ t.origem_comercial.integracao.documento }}{% if t.origem_comercial.parcela %} — Parcela {{ t.origem_comercial.numero }}{% endif %}. O cancelamento deve ser feito pelo documento de origem, após estornar liquidações.</div>{% endif %}
-<div class="card card-body mt-3"><h2 class="h5">Centros de custos</h2>{% if t.rateios.all %}<table class="table table-sm"><thead><tr><th>Centro</th><th>Valor</th></tr></thead><tbody>{% for r in t.rateios.all %}<tr><td>{{ r.centro }}</td><td>R$ {{ r.valor|floatformat:2 }}</td></tr>{% endfor %}</tbody></table>{% else %}<p>{{ t.centro|default:'Sem classificação por centro de custo' }}</p>{% endif %}{% if pode_ratear and not t.cancelado and not t.movimentos.exists %}<div><a class="btn btn-outline-success" href="{% url 'financeiro:titulo_ratear' t.pk %}">Distribuir por centros de custos</a></div>{% endif %}</div>
+{% if t.origem_comercial %}
+    <div class="alert alert-info d-flex align-items-start gap-2 mt-3" role="status">
+        <i class="bi bi-link-45deg" aria-hidden="true"></i>
+        <div>
+            <strong>Origem comercial:</strong> {{ t.origem_comercial.integracao.documento }}{% if t.origem_comercial.parcela %} — Parcela {{ t.origem_comercial.numero }}{% endif %}.
+            O cancelamento deve ser feito pelo documento de origem, após estornar liquidações.
+        </div>
+    </div>
+{% endif %}
+
+<section class="card mt-3" aria-labelledby="tituloCentrosRateio">
+    <h2 class="card-header h6 mb-0" id="tituloCentrosRateio">
+        <i class="bi bi-diagram-2" aria-hidden="true"></i> Centros de custos
+    </h2>
+    <div class="card-body">
+        {% if t.rateios.all %}
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Centro</th>
+                            <th scope="col" class="text-end">Valor (R$)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in t.rateios.all %}
+                            <tr>
+                                <td>{{ r.centro }}</td>
+                                <td class="text-end">{{ r.valor|floatformat:2 }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="mb-0">{{ t.centro|default:"Sem classificação por centro de custo" }}</p>
+        {% endif %}
+
+        {% if pode_ratear and not t.cancelado and not t.movimentos.exists %}
+            <div class="mt-3">
+                <a class="btn btn-outline-success" href="{% url 'financeiro:titulo_ratear' t.pk %}">
+                    <i class="bi bi-diagram-2" aria-hidden="true"></i> Distribuir por centros de custos
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>

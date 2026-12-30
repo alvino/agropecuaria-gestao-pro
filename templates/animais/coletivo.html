@@ -1,21 +1,14 @@
 
-{% extends "base.html" %}
+{% extends "animais/base.html" %}
 {% load static %}
 
 {% block title %}
     Cadastro coletivo
 {% endblock %}
 
-{% block extra_css %}
-
-<link rel="stylesheet"
-      href="{% static 'css/animais.css' %}">
-
-{% endblock %}
-
 {% block content %}
 
-<div class="pagina-modulo modulo-animais">
+<div class="pagina-modulo modulo-animais agro-operacional">
 
     <nav aria-label="breadcrumb">
 
@@ -60,6 +53,8 @@
         </p>
 
     </div>
+
+    {% include "includes/contexto_operacional_visual.html" %}
 
     <div class="alert alert-info">
 
@@ -159,7 +154,7 @@
                         <button type="submit"
                                 name="acao"
                                 value="previsualizar"
-                                class="btn btn-primary">
+                                class="btn btn-success">
 
                             <i class="bi bi-eye"></i>
 
@@ -292,7 +287,7 @@
                                 value="confirmar"
                                 class="btn btn-success w-100 mt-3">
 
-                            <i class="bi bi-check-circle"></i>
+                            <i class="bi bi-floppy"></i>
 
                             Cadastrar {{ previa.quantidade }} animais
 

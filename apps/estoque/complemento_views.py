@@ -58,7 +58,7 @@ def consumo(request):
     ctx=contexto(request); form=estilo(PeriodoForm(request.GET)); qs=consumo_qs(ctx,form.cleaned_data) if form.is_valid() else consumo_qs(ctx,{}).none()
     pagina=Paginator(qs,20).get_page(request.GET.get('page'))
     params=request.GET.copy(); params.pop('page',None)
-    return exibir(request,'consumo',form=form,pagina=pagina,linhas=[linha(x) for x in pagina],parametros=params.urlencode())
+    return exibir(request,'consumo',form=form,pagina=pagina,linhas=[linha(x) for x in pagina],parametros=params.urlencode(),parametros_filtro=params.urlencode())
 
 @login_required
 @require_GET

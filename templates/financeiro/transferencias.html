@@ -1,1 +1,118 @@
-{% extends 'base.html' %}{% block content %}<h1>Transferências financeiras</h1><p>Movimentação entre contas da mesma propriedade. Não altera receitas ou despesas.</p><a class="btn btn-outline-success mb-3" href="{% url 'financeiro:exportar_transferencias' %}">Exportar transferências CSV</a>{% if adicionar %}<form method="post" class="card card-body mb-4">{% csrf_token %}{{ form.as_p }}<button class="btn btn-success">Registrar transferência</button></form>{% endif %}<div class="table-responsive"><table class="table"><thead><tr><th>Data</th><th>Origem</th><th>Destino</th><th>Valor</th><th>Histórico</th><th>Ação</th></tr></thead><tbody>{% for x,pode,chave in linhas %}<tr><td>{{ x.data|date:'d/m/Y' }}</td><td>{{ x.origem.propriedade }} / {{ x.origem }}</td><td>{{ x.destino }}</td><td>R$ {{ x.valor|floatformat:2 }}</td><td> #{{ x.pk }} {% if x.estorno_de_id %}Estorno de #{{ x.estorno_de_id }}{% endif %} {{ x.observacoes }}</td><td>{% if pode %}<form method="post" action="{% url 'financeiro:transferencia_estornar' x.pk %}">{% csrf_token %}<input type="hidden" name="chave" value="{{ chave }}"><input class="form-control" name="motivo" required maxlength="1000" placeholder="Justificativa"><button class="btn btn-outline-danger btn-sm">Estornar</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="6">Nenhuma transferência.</td></tr>{% endfor %}</tbody></table></div><nav>{% if pagina.has_previous %}<a href="?page={{ pagina.previous_page_number }}">Anterior</a>{% endif %} Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} {% if pagina.has_next %}<a href="?page={{ pagina.next_page_number }}">Próxima</a>{% endif %}</nav>{% endblock %}
+{% extends "financeiro/base.html" %}
+
+{% block title %}Transferências financeiras{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Transferências</li>
+{% endblock %}
+
+{% block titulo_pagina %}Transferências financeiras{% endblock %}
+{% block descricao_pagina %}Movimentação entre contas da mesma propriedade. Não altera receitas ou despesas.{% endblock %}
+
+{% block acoes_pagina %}
+    <a class="btn btn-outline-success" href="{% url 'financeiro:exportar_transferencias' %}">
+        <i class="bi bi-download" aria-hidden="true"></i> Exportar transferências CSV
+    </a>
+{% endblock %}
+
+{% block conteudo_financeiro %}
+    {% if adicionar %}
+        <section class="card mb-4" aria-labelledby="tituloNovaTransferencia">
+            <h2 class="card-header h6 mb-0" id="tituloNovaTransferencia">
+                <i class="bi bi-arrow-left-right" aria-hidden="true"></i> Registrar transferência
+            </h2>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for campo in form.hidden_fields %}{{ campo }}{% endfor %}
+                    {% if form.errors %}
+                        <div class="alert alert-danger" role="alert">
+                            <strong>
+                                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                                Verifique os dados informados.
+                            </strong>
+                            {% if form.non_field_errors %}<div class="mt-1">{{ form.non_field_errors }}</div>{% endif %}
+                        </div>
+                    {% endif %}
+                    <div class="row g-3">
+                        {% for campo in form.visible_fields %}
+                            <div class="{% if campo.field.widget.input_type == 'textarea' %}col-12{% else %}col-12 col-md-6{% endif %}">
+                                {% include "financeiro/includes/campo.html" with campo=campo only %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-4">
+                        <button class="btn btn-success" type="submit">
+                            <i class="bi bi-floppy" aria-hidden="true"></i> Registrar transferência
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="card" aria-labelledby="tituloListaTransferencias">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloListaTransferencias">
+                <i class="bi bi-list-ul" aria-hidden="true"></i> Transferências registradas
+            </h2>
+            <span class="small text-muted">{{ pagina.paginator.count }} registro(s) encontrado(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Data</th>
+                        <th scope="col">Origem</th>
+                        <th scope="col">Destino</th>
+                        <th scope="col" class="text-end">Valor (R$)</th>
+                        <th scope="col">Histórico</th>
+                        <th scope="col" class="text-end">Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for x,pode,chave in linhas %}
+                        <tr>
+                            <td class="text-nowrap">{{ x.data|date:"d/m/Y" }}</td>
+                            <td>{{ x.origem.propriedade }} / {{ x.origem }}</td>
+                            <td>{{ x.destino }}</td>
+                            <td class="text-end text-nowrap">{{ x.valor|floatformat:2 }}</td>
+                            <td>
+                                #{{ x.pk }}
+                                {% if x.estorno_de_id %}
+                                    <span class="badge text-bg-warning">Estorno de #{{ x.estorno_de_id }}</span>
+                                {% endif %}
+                                {{ x.observacoes }}
+                            </td>
+                            <td class="text-end">
+                                {% if pode %}
+                                    <form method="post" action="{% url 'financeiro:transferencia_estornar' x.pk %}" class="d-flex flex-wrap justify-content-end gap-1">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="chave" value="{{ chave }}">
+                                        <input class="form-control form-control-sm" name="motivo" required maxlength="1000" placeholder="Justificativa" aria-label="Justificativa do estorno">
+                                        <button class="btn btn-outline-danger btn-sm" type="submit">
+                                            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Estornar
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-muted small">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhuma transferência" descricao="Registre uma transferência entre contas da mesma propriedade para visualizá-la aqui." icone="bi-arrow-left-right" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if pagina.paginator.count %}
+            <div class="card-footer bg-white">
+                {% include "financeiro/includes/paginacao.html" %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% if form %}
+    <section class="card agro-filtros mb-4" aria-labelledby="tituloFiltroRelatorio">
+        <h2 class="card-header h6 mb-0" id="tituloFiltroRelatorio">
+            <i class="bi bi-funnel" aria-hidden="true"></i> Filtros de pesquisa
+        </h2>
+        <div class="card-body">
+            <form method="get" action="{{ request.path }}">
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <div class="row g-3 align-items-end">
+                    {% for f in form.visible_fields %}
+                        <div class="col-12 col-sm-6 col-xl-4">
+                            {% include "relatorios/includes/campo.html" with campo=f only %}
+                        </div>
+                    {% endfor %}
+                    <div class="col-12 col-xl-auto">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-search" aria-hidden="true"></i> Pesquisar
+                            </button>
+                            <a href="{{ request.path }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpar filtros
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+{% endif %}

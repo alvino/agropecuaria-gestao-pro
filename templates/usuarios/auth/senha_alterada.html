@@ -1,42 +1,25 @@
-
-{% extends "base.html" %}
+{% extends "usuarios/base.html" %}
 
 {% block title %}Senha alterada{% endblock %}
 
-{% block content %}
+{% block breadcrumb_raiz %}{% endblock %}
 
-<div class="container py-4"
-     style="max-width: 650px;">
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Senha alterada</li>
+{% endblock %}
 
-    <div class="card">
+{% block titulo_pagina %}Senha alterada{% endblock %}
+{% block descricao_pagina %}Sua nova senha já está ativa. As outras sessões serão invalidadas.{% endblock %}
 
+{% block conteudo_usuarios %}
+    <section class="card" aria-labelledby="tituloSenhaAlterada">
         <div class="card-body text-center p-5">
-
-            <i class="bi bi-check-circle-fill text-success"
-               style="font-size: 3rem;"></i>
-
-            <h3 class="mt-3">
-                Senha alterada com sucesso
-            </h3>
-
-            <p class="text-muted">
-
-                Sua nova senha já está ativa.
-                As outras sessões serão invalidadas.
-
-            </p>
-
-            <a href="{% url 'dashboard' %}"
-               class="btn btn-success">
-
-                Voltar ao Dashboard
-
+            <i class="bi bi-check-circle-fill text-success display-4" aria-hidden="true"></i>
+            <h2 class="h4 mt-3" id="tituloSenhaAlterada">Senha alterada com sucesso</h2>
+            <p class="text-muted">Sua nova senha já está ativa. As outras sessões serão invalidadas.</p>
+            <a href="{% url 'dashboard' %}" class="btn btn-success">
+                <i class="bi bi-house" aria-hidden="true"></i> Voltar ao Dashboard
             </a>
-
         </div>
-
-    </div>
-
-</div>
-
+    </section>
 {% endblock %}

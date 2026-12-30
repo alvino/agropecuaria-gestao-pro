@@ -1,73 +1,78 @@
+{% extends "pesagens/base.html" %}
+{% load static %}
 
-{% extends "base.html" %}
+{% block title %}Histórico de pesagens | AgroPecuária Gestão Pro{% endblock %}
 
-{% block content %}
-<div class="container-fluid py-4">
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Histórico de pesagens</li>
+{% endblock %}
 
-    <h2>Histórico de Pesagens</h2>
+{% block icone_titulo %}<i class="bi bi-clock-history" aria-hidden="true"></i>{% endblock %}
+{% block titulo_pagina %}Histórico de pesagens{% endblock %}
+{% block descricao_pagina %}{{ animal.identificacao }} · {{ animal.propriedade.nome }}{% endblock %}
 
-    <div class="card mb-4">
-        <div class="card-body">
-            <h5>Animal: {{ animal.identificacao }}</h5>
-            <p>Propriedade: {{ animal.propriedade.nome }}</p>
+{% block acoes_pagina %}
+    {% if pode_cadastrar %}
+        <a href="{% url 'pesagens:nova' %}" class="btn btn-success">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Nova pesagem
+        </a>
+    {% endif %}
+    <a href="{% url 'pesagens:lista' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+    </a>
+{% endblock %}
 
-            <div class="row">
-                <div class="col-md-3">
-                    <strong>Peso atual:</strong>
-                    {{ resumo.peso_atual|default:"-" }} kg
-                </div>
-
-                <div class="col-md-3">
-                    <strong>Peso anterior:</strong>
-                    {{ resumo.peso_anterior|default:"-" }} kg
-                </div>
-
-                <div class="col-md-3">
-                    <strong>Variação:</strong>
-                    {{ resumo.variacao_kg|default:"-" }} kg
-                </div>
-
-                <div class="col-md-3">
-                    <strong>GMD:</strong>
-                    {{ resumo.gmd|default:"-" }} kg/dia
-                </div>
-            </div>
+{% block conteudo_pesagens %}
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            {% include "dashboard/includes/indicador.html" with titulo="Peso atual" valor=resumo.peso_atual unidade="kg" icone="bi-speedometer2" descricao="Última pesagem registrada" only %}
+        </div>
+        <div class="col-6 col-xl-3">
+            {% include "dashboard/includes/indicador.html" with titulo="Peso anterior" valor=resumo.peso_anterior unidade="kg" icone="bi-arrow-left-circle" descricao="Pesagem imediatamente anterior" only %}
+        </div>
+        <div class="col-6 col-xl-3">
+            {% include "dashboard/includes/indicador.html" with titulo="Variação" valor=resumo.variacao_kg unidade="kg" icone="bi-arrow-left-right" descricao="Diferença entre as duas últimas pesagens" only %}
+        </div>
+        <div class="col-6 col-xl-3">
+            {% include "dashboard/includes/indicador.html" with titulo="GMD" valor=resumo.gmd unidade="kg/dia" icone="bi-graph-up-arrow" descricao="Ganho médio diário" only %}
         </div>
     </div>
 
-    <div class="card">
-        <div class="card-body table-responsive">
-            <table class="table table-striped">
+    <section class="card" aria-labelledby="tituloHistoricoPesagens">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloHistoricoPesagens">
+                <i class="bi bi-list-ul" aria-hidden="true"></i> Pesagens do animal
+            </h2>
+            <span class="small text-muted">{{ historico|length }} registro(s)</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>Data</th>
-                        <th>Peso (kg)</th>
-                        <th>Responsável</th>
-                        <th>Observações</th>
+                        <th scope="col">Data</th>
+                        <th scope="col">Peso (kg)</th>
+                        <th scope="col">Responsável</th>
+                        <th scope="col">Observações</th>
                     </tr>
                 </thead>
-
                 <tbody>
                     {% for pesagem in historico %}
-                    <tr>
-                        <td>{{ pesagem.data|date:"d/m/Y" }}</td>
-                        <td>{{ pesagem.peso_kg }}</td>
-                        <td>{{ pesagem.responsavel }}</td>
-                        <td>{{ pesagem.observacoes|default:"-" }}</td>
-                    </tr>
+                        <tr>
+                            <td class="text-nowrap">{{ pesagem.data|date:"d/m/Y" }}</td>
+                            <td class="text-nowrap">{{ pesagem.peso_kg|floatformat:2 }} kg</td>
+                            <td>{{ pesagem.responsavel }}</td>
+                            <td>{{ pesagem.observacoes|default:"—"|linebreaksbr }}</td>
+                        </tr>
                     {% empty %}
-                    <tr>
-                        <td colspan="4">Nenhuma pesagem encontrada.</td>
-                    </tr>
+                        <tr>
+                            <td colspan="4">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhuma pesagem registrada" descricao="As pesagens deste animal aparecerão aqui." only %}
+                            </td>
+                        </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-    </div>
-
-    <a href="{% url 'pesagens:lista' %}" class="btn btn-secondary mt-3">
-        Voltar
-    </a>
-
-</div>
+    </section>
 {% endblock %}

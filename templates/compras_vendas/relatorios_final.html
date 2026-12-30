@@ -1,3 +1,110 @@
-{% extends 'compras_vendas/base.html' %}{% block comercial_content %}
-<h2 class="h4">Relatórios comerciais — operações confirmadas</h2><form method="get" class="card agro-filtros mb-4"><div class="card-header"><i class="bi bi-funnel me-1" aria-hidden="true"></i> Filtros de pesquisa</div><div class="card-body"><div class="row g-2">{% for f in form %}<div class="col-md-4">{{ f.label_tag }}{{ f }}{{ f.errors }}</div>{% endfor %}</div>{{ form.non_field_errors }}<div class="mt-2"><button type="submit" class="btn btn-success"><i class="bi bi-search" aria-hidden="true"></i> Pesquisar</button> <a class="btn btn-outline-secondary" href="{{ request.path }}">Limpar filtros</a>{% if valido %} <a class="btn btn-outline-success" href="{% url 'compras_vendas:exportar_comercial' %}?{{ params }}">Exportar CSV completo</a>{% endif %}</div></div></form>
-{% if limitado %}<p>Exibindo os primeiros 500 registros; exporte CSV para obter todos os resultados.</p>{% endif %}<div class="card table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Documento</th><th>Data</th><th>Propriedade</th><th>Parceiro</th><th>Item</th><th>Quantidade</th><th>Valor (R$)</th><th>Despesas (R$)</th></tr></thead><tbody>{% for l in linhas %}<tr><td>{{ l.id }}</td><td>{{ l.data|date:'d/m/Y' }}</td><td>{{ l.propriedade }}</td><td>{{ l.pessoa }}</td><td>{{ l.item }}</td><td>{{ l.quantidade }}</td><td>{{ l.valor|floatformat:2 }}</td><td>{{ l.despesas }}</td></tr>{% empty %}<tr><td colspan="8">Nenhum resultado.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}
+{% extends "compras_vendas/base.html" %}
+
+{% block title %}Relatórios comerciais{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Relatórios comerciais</li>
+{% endblock %}
+
+{% block titulo_pagina %}Relatórios comerciais{% endblock %}
+{% block descricao_pagina %}
+    Operações confirmadas e exportação CSV do contexto ativo.
+{% endblock %}
+
+{% block acoes_pagina %}
+    {% if valido %}
+        <a class="btn btn-success" href="{% url 'compras_vendas:exportar_comercial' %}?{{ params }}">
+            <i class="bi bi-download" aria-hidden="true"></i> Exportar CSV completo
+        </a>
+    {% endif %}
+{% endblock %}
+
+{% block comercial_content %}
+    <section class="card agro-filtros mb-4" aria-labelledby="tituloFiltroRelatoriosComerciais">
+        <h2 class="card-header h6 mb-0" id="tituloFiltroRelatoriosComerciais">
+            <i class="bi bi-funnel" aria-hidden="true"></i> Filtros de pesquisa
+        </h2>
+        <div class="card-body">
+            <form method="get" action="{% url 'compras_vendas:relatorios_comerciais' %}" novalidate>
+                {% if form.errors or form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                        Verifique os filtros informados.
+                        {% if form.non_field_errors %}
+                            <div class="mt-1">{{ form.non_field_errors }}</div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+                <div class="row g-3 align-items-end">
+                    {% for f in form %}
+                        <div class="col-12 col-md-4">
+                            {% include "compras_vendas/includes/campo.html" with campo=f only %}
+                        </div>
+                    {% endfor %}
+                    <div class="col-12">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-search" aria-hidden="true"></i> Pesquisar
+                            </button>
+                            <a class="btn btn-outline-secondary" href="{{ request.path }}">
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpar filtros
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    {% if limitado %}
+        <div class="alert alert-warning d-flex align-items-start gap-2 mb-4" role="status">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            <div>Exibindo os primeiros 500 registros; exporte CSV para obter todos os resultados.</div>
+        </div>
+    {% endif %}
+
+    <section class="card" aria-labelledby="tituloResultadosComerciais">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloResultadosComerciais">
+                <i class="bi bi-table" aria-hidden="true"></i> Resultados
+            </h2>
+            <span class="small text-muted">{{ linhas|length }} registro(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Documento</th>
+                        <th scope="col">Data</th>
+                        <th scope="col">Propriedade</th>
+                        <th scope="col">Parceiro</th>
+                        <th scope="col">Item</th>
+                        <th scope="col" class="text-end">Quantidade</th>
+                        <th scope="col" class="text-end">Valor (R$)</th>
+                        <th scope="col" class="text-end">Despesas (R$)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for l in linhas %}
+                        <tr>
+                            <td>{{ l.id }}</td>
+                            <td class="text-nowrap">{{ l.data|date:"d/m/Y" }}</td>
+                            <td>{{ l.propriedade }}</td>
+                            <td>{{ l.pessoa }}</td>
+                            <td>{{ l.item }}</td>
+                            <td class="text-end">{{ l.quantidade }}</td>
+                            <td class="text-end">{{ l.valor|floatformat:2 }}</td>
+                            <td class="text-end">{{ l.despesas }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhum resultado encontrado" descricao="Ajuste os filtros de pesquisa para consultar operações comerciais confirmadas." icone="bi-file-earmark-bar-graph" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

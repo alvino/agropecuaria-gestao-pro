@@ -1,1 +1,121 @@
-{% extends 'estoque/base.html' %}{% block estoque_content %}{% if pode_movimentar %}<a class="btn btn-success mb-3" href="{% url 'estoque:movimentar' %}">Registrar movimentação</a>{% endif %}<div class="table-responsive"><table class="table"><thead><tr><th>Data</th><th>Tipo</th><th>Origem</th><th>Destino</th><th>Quantidade</th><th>Valor</th><th>Lote / animais / dias</th></tr></thead><tbody>{% for x in pagina %}<tr><td>{{ x.criado_em|date:'d/m/Y H:i' }}</td><td>{{ x.get_tipo_display }} {% if pode_movimentar and x.tipo != "estorno" %}<a class="btn btn-sm btn-outline-danger" href="{% url 'estoque:estorno' x.pk %}">Estornar</a>{% endif %}</td><td>{{ x.origem|default_if_none:'—' }}</td><td>{{ x.destino|default_if_none:'—' }}</td><td>{{ x.quantidade }}</td><td>{{ x.valor|floatformat:2 }}</td><td>{{ x.lote|default_if_none:'—' }} / {{ x.animais|default_if_none:'—' }} / {{ x.dias|default_if_none:'—' }}</td></tr>{% empty %}<tr><td colspan="7">Sem movimentos.</td></tr>{% endfor %}</tbody></table></div>{% include 'estoque/paginacao.html' %}{% endblock %}
+{% extends "estoque/base.html" %}
+
+{% block title %}Histórico de movimentações{% endblock %}
+
+{% block breadcrumb_atual %}
+    <li class="breadcrumb-item active" aria-current="page">Histórico</li>
+{% endblock %}
+
+{% block titulo_pagina %}Histórico de movimentações{% endblock %}
+{% block descricao_pagina %}Registro cronológico das movimentações de estoque e seus estornos.{% endblock %}
+
+{% block acoes_pagina %}
+    {% if pode_movimentar %}
+        <a href="{% url 'estoque:movimentar' %}" class="btn btn-success">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Registrar movimentação
+        </a>
+    {% endif %}
+{% endblock %}
+
+{% block conteudo_estoque %}
+    <section class="card agro-filtros mb-4" aria-labelledby="tituloFiltroHistorico">
+        <h2 class="card-header h6 mb-0" id="tituloFiltroHistorico">
+            <i class="bi bi-funnel" aria-hidden="true"></i> Filtros de pesquisa
+        </h2>
+        <div class="card-body">
+            <form method="get" action="{% url 'estoque:historico' %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="id_tipo">Tipo de movimentação</label>
+                        <select name="tipo" id="id_tipo" class="form-select">
+                            <option value="">Todos os tipos</option>
+                            <option value="entrada" {% if tipo == 'entrada' %}selected{% endif %}>Entrada</option>
+                            <option value="saida" {% if tipo == 'saida' %}selected{% endif %}>Saída</option>
+                            <option value="transferencia" {% if tipo == 'transferencia' %}selected{% endif %}>Transferência</option>
+                            <option value="inventario" {% if tipo == 'inventario' %}selected{% endif %}>Inventário</option>
+                            <option value="consumo" {% if tipo == 'consumo' %}selected{% endif %}>Consumo</option>
+                            <option value="estorno" {% if tipo == 'estorno' %}selected{% endif %}>Estorno</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-search" aria-hidden="true"></i> Pesquisar
+                            </button>
+                            <a href="{% url 'estoque:historico' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpar filtros
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="tituloListaHistorico">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloListaHistorico">
+                <i class="bi bi-clock-history" aria-hidden="true"></i> Movimentações registradas
+            </h2>
+            <span class="small text-muted">{{ pagina.paginator.count }} registro(s) encontrado(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Data</th>
+                        <th scope="col">Tipo</th>
+                        <th scope="col">Origem</th>
+                        <th scope="col">Destino</th>
+                        <th scope="col">Quantidade</th>
+                        <th scope="col" class="text-end">Valor (R$)</th>
+                        <th scope="col">Lote / animais / dias</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for x in pagina %}
+                        <tr>
+                            <td class="text-nowrap">{{ x.criado_em|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <span class="badge {% if x.tipo == 'entrada' %}text-bg-success{% elif x.tipo == 'saida' or x.tipo == 'consumo' %}text-bg-danger{% elif x.tipo == 'estorno' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">
+                                    {{ x.get_tipo_display }}
+                                </span>
+                            </td>
+                            <td>{{ x.origem|default_if_none:"—" }}</td>
+                            <td>{{ x.destino|default_if_none:"—" }}</td>
+                            <td class="text-nowrap">{{ x.quantidade }}</td>
+                            <td class="text-end text-nowrap">{{ x.valor|floatformat:2 }}</td>
+                            <td class="small text-muted">
+                                {{ x.lote|default_if_none:"—" }} / {{ x.animais|default_if_none:"—" }} / {{ x.dias|default_if_none:"—" }}
+                            </td>
+                            <td class="text-end">
+                                {% if pode_movimentar and x.tipo != "estorno" %}
+                                    <a class="btn btn-sm btn-outline-danger"
+                                       href="{% url 'estoque:estorno' x.pk %}"
+                                       title="Estornar movimento"
+                                       aria-label="Estornar movimento {{ x.pk }}">
+                                        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Estornar
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted small">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhuma movimentação encontrada" descricao="Registre uma movimentação ou ajuste o filtro de tipo para visualizar o histórico." icone="bi-clock-history" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if pagina.paginator.count %}
+            <div class="card-footer bg-white">
+                {% include "estoque/includes/paginacao.html" %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

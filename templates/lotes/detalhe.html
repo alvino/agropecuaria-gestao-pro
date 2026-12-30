@@ -1,10 +1,9 @@
-{% extends "base.html" %}
+{% extends "lotes/base.html" %}
 {% load static %}
 {% block title %}{{ lote.nome }}{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/lotes.css' %}">{% endblock %}
 {% block extra_js %}<script src="{% static 'js/lotes.js' %}" defer></script>{% endblock %}
 {% block content %}
-<div class="pagina-modulo modulo-lotes">
+<div class="pagina-modulo modulo-lotes agro-operacional">
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb small">
         <li class="breadcrumb-item">

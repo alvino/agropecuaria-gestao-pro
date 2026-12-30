@@ -16,6 +16,7 @@ from .selectors import (
 from apps.usuarios.decorators import (
     permissao_necessaria,
 )
+from apps.usuarios.permissions import possui_permissao
 
 
 from django.core.exceptions import PermissionDenied
@@ -30,6 +31,37 @@ from apps.propriedades.selectors import (
     obter_registro_autorizado,
 
 )
+
+
+def _permissoes_pesagem(request):
+    contexto = getattr(request, "contexto_ativo", None)
+    cliente = getattr(contexto, "cliente", None)
+
+    if cliente is None:
+        return {
+            "pode_cadastrar": False,
+            "pode_editar": False,
+            "pode_excluir": False,
+        }
+
+    return {
+        "pode_cadastrar": possui_permissao(
+            request.user,
+            "pesagens.add_pesagem",
+            cliente_id=cliente.pk,
+        ),
+        "pode_editar": possui_permissao(
+            request.user,
+            "pesagens.change_pesagem",
+            cliente_id=cliente.pk,
+        ),
+        "pode_excluir": possui_permissao(
+            request.user,
+            "pesagens.delete_pesagem",
+            cliente_id=cliente.pk,
+        ),
+    }
+
 
 @login_required
 @permissao_necessaria("pesagens.view_pesagem")
@@ -50,6 +82,7 @@ def lista_pesagens(request):
         "pesagens/lista.html",
         {
             "pesagens": pesagens,
+            **_permissoes_pesagem(request),
         },
     )
 
@@ -137,6 +170,7 @@ def historico_animal(request, animal_id):
             "animal": animal,
             "historico": historico,
             "resumo": resumo,
+            **_permissoes_pesagem(request),
         },
     )
 
@@ -155,6 +189,7 @@ def painel_pesagens(request):
     propriedades = propriedades_do_contexto(
     request
     )
+    permissoes = _permissoes_pesagem(request)
 
     propriedade_id = request.GET.get("propriedade")
 
@@ -170,6 +205,7 @@ def painel_pesagens(request):
                 {
                     "propriedades": propriedades,
                     "erro": "Propriedade não encontrada ou sem acesso.",
+                    **permissoes,
                 },
             )
 
@@ -200,6 +236,7 @@ def painel_pesagens(request):
             "propriedade_selecionada": propriedade,
             "resumos": resumos,
             "pesagens": pesagens,
+            **permissoes,
         },
     )
 

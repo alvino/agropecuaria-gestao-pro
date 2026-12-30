@@ -1,5 +1,5 @@
 
-{% extends "base.html" %}
+{% extends "animais/base.html" %}
 {% load static %}
 
 {% block title %}
@@ -7,18 +7,13 @@
 {% endblock %}
 
 {% block extra_css %}
-
-<link rel="stylesheet"
-      href="{% static 'css/animais.css' %}">
-
-<link rel="stylesheet"
-      href="{% static 'css/animais-painel.css' %}">
-
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/animais-painel.css' %}">
 {% endblock %}
 
 {% block content %}
 
-<div class="pagina-modulo modulo-animais painel-rebanho">
+<div class="pagina-modulo modulo-animais painel-rebanho agro-operacional">
 
     <!-- NAVEGAÇÃO -->
 
@@ -83,9 +78,18 @@
 
     </div>
 
+    {% include "includes/contexto_operacional_visual.html" %}
+
     <!-- FILTROS -->
 
-    <div class="card animal-form-card mb-4">
+    <div class="card animal-form-card agro-filtros mb-4">
+
+        <div class="card-header">
+
+            <i class="bi bi-funnel me-1" aria-hidden="true"></i>
+            Filtros de pesquisa
+
+        </div>
 
         <div class="card-body">
 
@@ -134,9 +138,9 @@
                         <button type="submit"
                                 class="btn btn-success w-100">
 
-                            <i class="bi bi-funnel"></i>
+                            <i class="bi bi-search" aria-hidden="true"></i>
 
-                            Filtrar
+                            Pesquisar
 
                         </button>
 
@@ -147,7 +151,8 @@
                         <a href="{% url 'animais:painel' %}"
                            class="btn btn-outline-secondary w-100">
 
-                            Limpar filtro
+                            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                            Limpar filtros
 
                         </a>
 

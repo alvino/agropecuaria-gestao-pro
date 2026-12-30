@@ -28,7 +28,8 @@ def erro(e): return '; '.join(e.messages) if isinstance(e,ValidationError) else 
 def lista(request):
     ctx=contexto(request); qs=s.vendas(**ctx); situacao=request.GET.get('situacao','')
     if situacao in ('rascunho','confirmada','cancelada'): qs=qs.filter(situacao=situacao)
-    return renderizar(request,'vendas_lista',ctx,pagina=Paginator(qs,20).get_page(request.GET.get('page')),situacao=situacao)
+    params=request.GET.copy(); params.pop('page',None)
+    return renderizar(request,'vendas_lista',ctx,pagina=Paginator(qs,20).get_page(request.GET.get('page')),situacao=situacao,params=params.urlencode())
 @login_required
 @require_http_methods(['GET','POST'])
 def nova(request):
