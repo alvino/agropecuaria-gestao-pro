@@ -1,15 +1,218 @@
-{% extends 'reproducao/base.html' %}{% load static %}
+{% extends "reproducao/base.html" %}
+{% load static %}
+
 {% block title %}Painel de diagnóstico | IATF{% endblock %}
-{% block content %}<div class="pagina-modulo modulo-reproducao agro-operacional">
-{% include 'reproducao/includes/contexto.html' %}
-<header class="pagina-cabecalho"><div><h1 class="pagina-titulo">Painel de diagnóstico</h1><p>{{ protocolo.nome }}</p></div></header>
-<div class="iatf-acoes mb-3"><a class="btn btn-outline-secondary" href="{% url 'reproducao:detalhe' protocolo.pk %}">Voltar</a><a class="btn btn-outline-success" href="{% url 'reproducao:diagnosticos' protocolo.pk %}">Histórico de diagnósticos</a>{% if pode_registrar and protocolo.situacao == 'aguardando_diagnostico' %}<a class="btn btn-success" href="{% url 'reproducao:diagnostico_coletivo' protocolo.pk %}">Diagnóstico coletivo</a>{% endif %}</div>
-<div class="row g-3 mb-3">
-<div class="col-6 col-xl-3">{% include 'reproducao/includes/indicador.html' with titulo='Inseminadas' valor=resumo.total icone='bi-clipboard-data' only %}</div>
-<div class="col-6 col-xl-3">{% include 'reproducao/includes/indicador.html' with titulo='Positivas' valor=resumo.positivas icone='bi-check-circle' only %}</div>
-<div class="col-6 col-xl-3">{% include 'reproducao/includes/indicador.html' with titulo='Negativas' valor=resumo.negativas icone='bi-x-circle' only %}</div>
-<div class="col-6 col-xl-3">{% include 'reproducao/includes/indicador.html' with titulo='Pendentes' valor=resumo.pendentes icone='bi-clock' only %}</div></div>
-<div class="card iatf-card mb-3"><div class="card-body"><p>Inconclusivas: {{ resumo.inconclusivas }} | Sem diagnóstico: {{ resumo.sem_diagnostico }}</p><p>Cobertura: {{ resumo.cobertura|default_if_none:'—' }}{% if resumo.cobertura != None %}%{% endif %} | Prenhez entre conclusivas: {{ resumo.taxa_prenhez|default_if_none:'—' }}{% if resumo.taxa_prenhez != None %}%{% endif %}</p><p class="mb-0">Prenhez confirmada sobre inseminadas: {{ resumo.taxa_prenhez_inseminadas|default_if_none:'—' }}{% if resumo.taxa_prenhez_inseminadas != None %}%{% endif %}</p></div></div>
-<section class="card iatf-card agro-filtros mb-3"><div class="card-header"><i class="bi bi-funnel" aria-hidden="true"></i> Filtros e agenda</div><div class="card-body"><form method="get">{{ form.non_field_errors }}<div class="row g-3">{% for campo in form %}<div class="col-md-6">{% include 'reproducao/includes/campo.html' with campo=campo only %}</div>{% endfor %}</div><p class="form-text">Informe o intervalo definido pelo responsável técnico. A previsão não é gravada no banco e se aplica à primeira avaliação. Resultados inconclusivos exigem reavaliação.</p><button class="btn btn-success" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Pesquisar</button> <a class="btn btn-outline-secondary" href="{% url 'reproducao:painel_diagnostico' protocolo.pk %}"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpar filtros</a></form></div></section>
-<section class="card iatf-card"><div class="card-header">Inseminações e resultados</div><div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Animal</th><th>Inseminação</th><th>Último diagnóstico</th><th>Resultado</th><th>Previsão</th><th>Prazo</th><th>Ações</th></tr></thead><tbody>
-{% for i in pagina %}<tr><td>{{ i.participante.animal.identificacao }}</td><td>{{ i.data_inseminacao|date:'d/m/Y' }}</td><td>{{ i.ultimo_diagnostico_em|date:'d/m/Y'|default:'—' }}</td><td>{% if i.ultimo_resultado == 'positivo' %}<span class="badge text-bg-success">Positivo</span>{% elif i.ultimo_resultado == 'negativo' %}<span class="badge text-bg-danger">Negativo</span>{% elif i.ultimo_resultado == 'inconclusivo' %}<span class="badge text-bg-warning">Inconclusivo</span>{% else %}Sem diagnóstico{% endif %}</td><td>{{ i.data_prevista|date:'d/m/Y'|default:'—' }}</td><td>{{ i.prazo_agenda }}</td><td>{% if pode_registrar and protocolo.situacao == 'aguardando_diagnostico' and i.participante.situacao == 'inseminada' %}<a class="btn btn-sm btn-outline-success" href="{% url 'reproducao:diagnostico_individual' protocolo.pk i.pk %}">{% if i.ultimo_resultado %}Nova avaliação{% else %}Registrar{% endif %}</a>{% endif %}</td></tr>{% empty %}<tr><td colspan="7">Nenhuma inseminação encontrada.</td></tr>{% endfor %}</tbody></table></div><div class="card-footer">{% include 'reproducao/paginacao.html' %}</div></section></div>{% endblock %}
+
+{% block content %}
+<div class="pagina-modulo modulo-reproducao agro-operacional">
+
+    {% include "reproducao/includes/contexto.html" with atual="Painel de diagnóstico" %}
+
+    <header class="pagina-cabecalho">
+        <div>
+            <h1 class="pagina-titulo">
+                <i class="bi bi-clipboard2-pulse" aria-hidden="true"></i>
+                Painel de diagnóstico
+            </h1>
+            <p class="pagina-descricao">
+                {{ protocolo.nome }} · {{ protocolo.propriedade.nome }}
+            </p>
+        </div>
+
+        <div class="pagina-acoes">
+            <a class="btn btn-outline-secondary" href="{% url 'reproducao:detalhe' protocolo.pk %}">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                Voltar
+            </a>
+            <a class="btn btn-outline-success" href="{% url 'reproducao:diagnosticos' protocolo.pk %}">
+                <i class="bi bi-clock-history" aria-hidden="true"></i>
+                Histórico de diagnósticos
+            </a>
+            {% if pode_registrar and protocolo.situacao == 'aguardando_diagnostico' %}
+                <a class="btn btn-success" href="{% url 'reproducao:diagnostico_coletivo' protocolo.pk %}">
+                    <i class="bi bi-collection" aria-hidden="true"></i>
+                    Diagnóstico coletivo
+                </a>
+            {% endif %}
+        </div>
+    </header>
+
+    {% include "includes/contexto_operacional_visual.html" %}
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            {% include "reproducao/includes/indicador.html" with titulo="Inseminadas" valor=resumo.total icone="bi-clipboard-data" classe="icone-azul" only %}
+        </div>
+        <div class="col-6 col-xl-3">
+            {% include "reproducao/includes/indicador.html" with titulo="Positivas" valor=resumo.positivas icone="bi-check-circle" classe="icone-verde" only %}
+        </div>
+        <div class="col-6 col-xl-3">
+            {% include "reproducao/includes/indicador.html" with titulo="Negativas" valor=resumo.negativas icone="bi-x-circle" classe="icone-vermelho" only %}
+        </div>
+        <div class="col-6 col-xl-3">
+            {% include "reproducao/includes/indicador.html" with titulo="Pendentes" valor=resumo.pendentes icone="bi-clock" classe="icone-amarelo" only %}
+        </div>
+    </div>
+
+    <section class="card iatf-card mb-4" aria-labelledby="tituloResumoDiagnostico">
+        <h2 class="card-header h6 mb-0" id="tituloResumoDiagnostico">
+            <i class="bi bi-speedometer2" aria-hidden="true"></i>
+            Resumo do diagnóstico
+        </h2>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6 col-xl-3">
+                    <div class="iatf-metrica">
+                        <span class="iatf-metrica-label">Inconclusivas</span>
+                        <div class="iatf-metrica-valor">{{ resumo.inconclusivas }}</div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="iatf-metrica">
+                        <span class="iatf-metrica-label">Sem diagnóstico</span>
+                        <div class="iatf-metrica-valor">{{ resumo.sem_diagnostico }}</div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="iatf-metrica">
+                        <span class="iatf-metrica-label">Cobertura</span>
+                        <div class="iatf-metrica-valor">
+                            {{ resumo.cobertura|default_if_none:'—' }}{% if resumo.cobertura != None %}%{% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="iatf-metrica">
+                        <span class="iatf-metrica-label">Prenhez entre conclusivas</span>
+                        <div class="iatf-metrica-valor">
+                            {{ resumo.taxa_prenhez|default_if_none:'—' }}{% if resumo.taxa_prenhez != None %}%{% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="iatf-metrica">
+                        <span class="iatf-metrica-label">Prenhez confirmada sobre inseminadas</span>
+                        <div class="iatf-metrica-valor">
+                            {{ resumo.taxa_prenhez_inseminadas|default_if_none:'—' }}{% if resumo.taxa_prenhez_inseminadas != None %}%{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card iatf-card agro-filtros mb-4" aria-labelledby="tituloFiltroDiagnostico">
+        <h2 class="card-header h6 mb-0" id="tituloFiltroDiagnostico">
+            <i class="bi bi-funnel" aria-hidden="true"></i>
+            Filtros e agenda
+        </h2>
+        <div class="card-body">
+            <form method="get" action="{% url 'reproducao:painel_diagnostico' protocolo.pk %}">
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+                    {% for campo in form %}
+                        <div class="col-md-6">
+                            {% include "reproducao/includes/campo.html" with campo=campo only %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <p class="form-text mt-3">
+                    Informe o intervalo definido pelo responsável técnico.
+                    A previsão não é gravada no banco e se aplica à primeira avaliação.
+                    Resultados inconclusivos exigem reavaliação.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-success" type="submit">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        Pesquisar
+                    </button>
+                    <a class="btn btn-outline-secondary"
+                       href="{% url 'reproducao:painel_diagnostico' protocolo.pk %}">
+                        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                        Limpar filtros
+                    </a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card iatf-card" aria-labelledby="tituloInseminacoesDiagnostico">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="h6 mb-0" id="tituloInseminacoesDiagnostico">
+                <i class="bi bi-list-ul me-1" aria-hidden="true"></i>
+                Inseminações e resultados
+            </h2>
+            <span class="small text-muted">{{ pagina.paginator.count }} registro(s) encontrado(s)</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Animal</th>
+                        <th scope="col">Inseminação</th>
+                        <th scope="col">Último diagnóstico</th>
+                        <th scope="col">Resultado</th>
+                        <th scope="col">Previsão</th>
+                        <th scope="col">Prazo</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in pagina %}
+                        <tr>
+                            <td>{{ i.participante.animal.identificacao }}</td>
+                            <td class="text-nowrap">{{ i.data_inseminacao|date:'d/m/Y' }}</td>
+                            <td class="text-nowrap">{{ i.ultimo_diagnostico_em|date:'d/m/Y'|default:'—' }}</td>
+                            <td>
+                                {% if i.ultimo_resultado == 'positivo' %}
+                                    <span class="iatf-status iatf-status-positivo">Positivo</span>
+                                {% elif i.ultimo_resultado == 'negativo' %}
+                                    <span class="iatf-status iatf-status-negativo">Negativo</span>
+                                {% elif i.ultimo_resultado == 'inconclusivo' %}
+                                    <span class="iatf-status iatf-status-inconclusivo">Inconclusivo</span>
+                                {% else %}
+                                    <span class="text-muted">Sem diagnóstico</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-nowrap">{{ i.data_prevista|date:'d/m/Y'|default:'—' }}</td>
+                            <td>{{ i.prazo_agenda }}</td>
+                            <td>
+                                <div class="iatf-acoes justify-content-end">
+                                    {% if pode_registrar and protocolo.situacao == 'aguardando_diagnostico' and i.participante.situacao == 'inseminada' %}
+                                        <a class="btn btn-sm btn-outline-success"
+                                           href="{% url 'reproducao:diagnostico_individual' protocolo.pk i.pk %}">
+                                            <i class="bi bi-clipboard2-pulse" aria-hidden="true"></i>
+                                            {% if i.ultimo_resultado %}Nova avaliação{% else %}Registrar{% endif %}
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhuma inseminação encontrada." descricao="Ajuste os filtros da agenda ou registre as inseminações do protocolo." icone="bi-inbox" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pagina.paginator.count %}
+            <div class="card-footer bg-white">
+                {% include "reproducao/paginacao.html" %}
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

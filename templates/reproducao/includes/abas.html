@@ -1,0 +1,36 @@
+<nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Opções do módulo de reprodução">
+    <a class="btn btn-sm {% if aba == 'painel' %}btn-success{% else %}btn-outline-success{% endif %}"
+       href="{% url 'reproducao:painel' %}"
+       {% if aba == 'painel' %}aria-current="page"{% endif %}>
+        <i class="bi bi-speedometer2" aria-hidden="true"></i>
+        Painel IATF
+    </a>
+    <a class="btn btn-sm {% if aba == 'historico' %}btn-success{% else %}btn-outline-success{% endif %}"
+       href="{% url 'reproducao:historico' %}"
+       {% if aba == 'historico' %}aria-current="page"{% endif %}>
+        <i class="bi bi-clock-history" aria-hidden="true"></i>
+        Histórico
+    </a>
+    {% if pode_execucoes %}
+        <a class="btn btn-sm {% if aba == 'acompanhamento' %}btn-success{% else %}btn-outline-success{% endif %}"
+           href="{% url 'reproducao:acompanhamento_geral' %}"
+           {% if aba == 'acompanhamento' %}aria-current="page"{% endif %}>
+            <i class="bi bi-activity" aria-hidden="true"></i>
+            Acompanhamento
+        </a>
+    {% endif %}
+    {% if pode_diagnosticos %}
+        <a class="btn btn-sm {% if aba == 'diagnostico' %}btn-success{% else %}btn-outline-success{% endif %}"
+           href="{% url 'reproducao:diagnostico_geral' %}"
+           {% if aba == 'diagnostico' %}aria-current="page"{% endif %}>
+            <i class="bi bi-clipboard2-pulse" aria-hidden="true"></i>
+            Diagnóstico
+        </a>
+        <a class="btn btn-sm {% if aba == 'indicadores' %}btn-success{% else %}btn-outline-success{% endif %}"
+           href="{% url 'reproducao:indicadores' %}"
+           {% if aba == 'indicadores' %}aria-current="page"{% endif %}>
+            <i class="bi bi-bar-chart" aria-hidden="true"></i>
+            Indicadores
+        </a>
+    {% endif %}
+</nav>

@@ -1,2 +1,22 @@
-<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li><li class="breadcrumb-item"><a href="{% url 'reproducao:painel' %}">Reprodução / IATF</a></li>{% if protocolo %}<li class="breadcrumb-item"><a href="{% url 'reproducao:detalhe' protocolo.pk %}">{{ protocolo.nome }}</a></li>{% endif %}</ol></nav>
-{% include "includes/contexto_operacional_visual.html" %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="{% url 'reproducao:painel' %}">Reprodução / IATF</a>
+        </li>
+        {% if protocolo %}
+            {% if atual %}
+                <li class="breadcrumb-item">
+                    <a href="{% url 'reproducao:detalhe' protocolo.pk %}">{{ protocolo.nome }}</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">{{ atual }}</li>
+            {% else %}
+                <li class="breadcrumb-item active" aria-current="page">{{ protocolo.nome }}</li>
+            {% endif %}
+        {% elif atual %}
+            <li class="breadcrumb-item active" aria-current="page">{{ atual }}</li>
+        {% endif %}
+    </ol>
+</nav>

@@ -1,10 +1,198 @@
-{% extends 'reproducao/base.html' %}{% load static %}
+{% extends "reproducao/base.html" %}
+{% load static %}
+
 {% block title %}Acompanhamento IATF{% endblock %}
-{% block content %}<div class="pagina-modulo modulo-reproducao agro-operacional">
-{% include 'reproducao/includes/contexto.html' %}
-<header class="pagina-cabecalho"><div><h1 class="pagina-titulo">Acompanhamento IATF</h1><p>{{ protocolo.nome }}</p></div><a class="btn btn-outline-secondary" href="{% url 'reproducao:detalhe' protocolo.pk %}">Voltar</a></header>
-<div class="row g-3 mb-4"><div class="col-6 col-xl-3">{% include 'reproducao/includes/indicador.html' with titulo='Realizadas' valor=resumo.realizadas icone='bi-check-circle' only %}</div><div class="col-6 col-xl-3">{% include 'reproducao/includes/indicador.html' with titulo='Pendentes' valor=resumo.pendentes icone='bi-clock' only %}</div><div class="col-6 col-xl-3">{% include 'reproducao/includes/indicador.html' with titulo='Atrasadas' valor=resumo.atrasadas icone='bi-exclamation-triangle' only %}</div><div class="col-6 col-xl-3">{% include 'reproducao/includes/indicador.html' with titulo='Hoje' valor=resumo.hoje icone='bi-calendar-check' only %}</div></div>
-<section class="card iatf-card mb-3"><div class="card-body">Progresso das etapas: {{ resumo.progresso|default_if_none:'—' }}{% if resumo.progresso is not None %}%{% endif %}</div></section>
-{% if protocolo.situacao == 'em_andamento' %}<div class="iatf-acoes mb-3">{% if pode_coletivo_execucao %}<a class="btn btn-success" href="{% url 'reproducao:coletivo' protocolo.pk 'execucao' %}">Execução coletiva</a><a class="btn btn-outline-success" href="{% url 'reproducao:executar' protocolo.pk %}">Execução individual</a>{% endif %}{% if pode_coletivo_inseminacao %}<a class="btn btn-success" href="{% url 'reproducao:coletivo' protocolo.pk 'inseminacao' %}">Inseminação coletiva</a><a class="btn btn-outline-success" href="{% url 'reproducao:inseminacao' protocolo.pk %}">Inseminação individual</a>{% endif %}</div>{% endif %}
-<section class="card iatf-card"><div class="card-header">Procedimentos pendentes</div><div class="card-body"><form method="get" class="d-flex flex-wrap gap-2"><select class="form-select" name="periodo" aria-label="Período"><option value="">Todas</option><option value="hoje" {% if periodo == 'hoje' %}selected{% endif %}>Hoje</option><option value="atrasadas" {% if periodo == 'atrasadas' %}selected{% endif %}>Atrasadas</option><option value="futuras" {% if periodo == 'futuras' %}selected{% endif %}>Futuras</option></select><button class="btn btn-outline-success"><i class="bi bi-search" aria-hidden="true"></i> Pesquisar</button></form></div>
-<div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Animal</th><th>Etapa</th><th>Data prevista</th><th>Prazo</th><th>Ações</th></tr></thead><tbody>{% for item in pagina %}<tr><td>{{ item.participante.animal.identificacao }}</td><td>{{ item.etapa.nome }}</td><td>{{ item.etapa.data_prevista|date:'d/m/Y' }}</td><td>{% if item.etapa.data_prevista < hoje %}<span class="text-danger">Atrasada</span>{% elif item.etapa.data_prevista == hoje %}Hoje{% else %}Futura{% endif %}</td><td>{% if pode_editar and protocolo.situacao == 'em_andamento' %}<a class="btn btn-sm btn-outline-danger" href="{% url 'reproducao:retirada' protocolo.pk item.participante.pk %}">Retirar participante</a>{% endif %}</td></tr>{% empty %}<tr><td colspan="5">Nenhum procedimento pendente.</td></tr>{% endfor %}</tbody></table></div><div class="card-footer">{% include 'reproducao/paginacao.html' %}</div></section></div>{% endblock %}
+
+{% block content %}
+<div class="pagina-modulo modulo-reproducao agro-operacional">
+
+    {% include "reproducao/includes/contexto.html" with atual="Acompanhamento" %}
+
+    <header class="pagina-cabecalho">
+        <div>
+            <h1 class="pagina-titulo">
+                <i class="bi bi-activity" aria-hidden="true"></i>
+                Acompanhamento IATF
+            </h1>
+            <p class="pagina-descricao">
+                {{ protocolo.nome }} · {{ protocolo.propriedade.nome }}
+            </p>
+        </div>
+
+        <div class="pagina-acoes">
+            {% include "reproducao/includes/situacao.html" with protocolo=protocolo only %}
+            <a class="btn btn-outline-secondary" href="{% url 'reproducao:detalhe' protocolo.pk %}">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                Voltar
+            </a>
+        </div>
+    </header>
+
+    {% include "includes/contexto_operacional_visual.html" %}
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            {% include "reproducao/includes/indicador.html" with titulo="Realizadas" valor=resumo.realizadas icone="bi-check-circle" classe="icone-verde" only %}
+        </div>
+        <div class="col-6 col-xl-3">
+            {% include "reproducao/includes/indicador.html" with titulo="Pendentes" valor=resumo.pendentes icone="bi-clock" classe="icone-amarelo" only %}
+        </div>
+        <div class="col-6 col-xl-3">
+            {% include "reproducao/includes/indicador.html" with titulo="Atrasadas" valor=resumo.atrasadas icone="bi-exclamation-triangle" classe="icone-vermelho" only %}
+        </div>
+        <div class="col-6 col-xl-3">
+            {% include "reproducao/includes/indicador.html" with titulo="Hoje" valor=resumo.hoje icone="bi-calendar-check" classe="icone-azul" only %}
+        </div>
+    </div>
+
+    <section class="card iatf-card mb-4" aria-labelledby="tituloProgressoIATF">
+        <h2 class="card-header h6 mb-0" id="tituloProgressoIATF">
+            <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+            Progresso das etapas
+        </h2>
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <span class="text-muted small">Progresso das etapas</span>
+                <strong>
+                    {% if resumo.progresso is not None %}
+                        {{ resumo.progresso|floatformat:2 }}%
+                    {% else %}
+                        —
+                    {% endif %}
+                </strong>
+            </div>
+            {% if resumo.progresso is not None %}
+                <div class="progress"
+                     role="progressbar"
+                     aria-label="Progresso das etapas"
+                     aria-valuenow="{{ resumo.progresso|floatformat:'2u' }}"
+                     aria-valuemin="0"
+                     aria-valuemax="100"
+                     style="height: .6rem;">
+                    <div class="progress-bar bg-success"
+                         style="width: {{ resumo.progresso|floatformat:'2u' }}%;"></div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    {% if protocolo.situacao == 'em_andamento' %}
+        <section class="card iatf-card mb-4" aria-labelledby="tituloOperacoesIATF">
+            <h2 class="card-header h6 mb-0" id="tituloOperacoesIATF">
+                <i class="bi bi-lightning-charge" aria-hidden="true"></i>
+                Registrar operações
+            </h2>
+            <div class="card-body">
+                <div class="iatf-acoes">
+                    {% if pode_coletivo_execucao %}
+                        <a class="btn btn-success" href="{% url 'reproducao:coletivo' protocolo.pk 'execucao' %}">
+                            <i class="bi bi-collection" aria-hidden="true"></i>
+                            Execução coletiva
+                        </a>
+                        <a class="btn btn-outline-success" href="{% url 'reproducao:executar' protocolo.pk %}">
+                            <i class="bi bi-check2-square" aria-hidden="true"></i>
+                            Execução individual
+                        </a>
+                    {% endif %}
+                    {% if pode_coletivo_inseminacao %}
+                        <a class="btn btn-success" href="{% url 'reproducao:coletivo' protocolo.pk 'inseminacao' %}">
+                            <i class="bi bi-clipboard2-plus" aria-hidden="true"></i>
+                            Inseminação coletiva
+                        </a>
+                        <a class="btn btn-outline-success" href="{% url 'reproducao:inseminacao' protocolo.pk %}">
+                            <i class="bi bi-clipboard-plus" aria-hidden="true"></i>
+                            Inseminação individual
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="card iatf-card" aria-labelledby="tituloPendentesIATF">
+        <h2 class="card-header h6 mb-0" id="tituloPendentesIATF">
+            <i class="bi bi-list-check" aria-hidden="true"></i>
+            Procedimentos pendentes
+        </h2>
+        <div class="card-body border-bottom">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-sm-6 col-md-4 col-xl-3">
+                    <label for="periodo" class="form-label">Período</label>
+                    <select id="periodo" name="periodo" class="form-select">
+                        <option value="" {% if not periodo %}selected{% endif %}>Todas</option>
+                        <option value="hoje" {% if periodo == 'hoje' %}selected{% endif %}>Hoje</option>
+                        <option value="atrasadas" {% if periodo == 'atrasadas' %}selected{% endif %}>Atrasadas</option>
+                        <option value="futuras" {% if periodo == 'futuras' %}selected{% endif %}>Futuras</option>
+                    </select>
+                </div>
+                <div class="col-auto d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        Pesquisar
+                    </button>
+                    <a class="btn btn-outline-secondary" href="{% url 'reproducao:acompanhamento' protocolo.pk %}">
+                        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                        Limpar filtros
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Animal</th>
+                        <th scope="col">Etapa</th>
+                        <th scope="col">Data prevista</th>
+                        <th scope="col">Prazo</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in pagina %}
+                        <tr>
+                            <td>{{ item.participante.animal.identificacao }}</td>
+                            <td>{{ item.etapa.nome }}</td>
+                            <td class="text-nowrap">{{ item.etapa.data_prevista|date:'d/m/Y' }}</td>
+                            <td>
+                                {% if item.etapa.data_prevista < hoje %}
+                                    <span class="iatf-status iatf-status-negativo">Atrasada</span>
+                                {% elif item.etapa.data_prevista == hoje %}
+                                    <span class="iatf-status iatf-status-aguardando_diagnostico">Hoje</span>
+                                {% else %}
+                                    <span class="iatf-status iatf-status-em_andamento">Futura</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="iatf-acoes justify-content-end">
+                                    {% if pode_editar and protocolo.situacao == 'em_andamento' %}
+                                        <a class="btn btn-sm btn-outline-danger"
+                                           href="{% url 'reproducao:retirada' protocolo.pk item.participante.pk %}">
+                                            <i class="bi bi-person-dash" aria-hidden="true"></i>
+                                            Retirar participante
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5">
+                                {% include "includes/estado_vazio.html" with titulo="Nenhum procedimento pendente." descricao="Ajuste o período ou registre as execuções no protocolo." icone="bi-clipboard-check" only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pagina.paginator.count %}
+            <div class="card-footer bg-white">
+                {% include "reproducao/paginacao.html" %}
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}
