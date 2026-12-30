@@ -110,3 +110,30 @@ class Interface199Tests(SimpleTestCase):
             get_template("animais/lista.html")
         )
 
+    def test_13_breadcrumb_usa_cores_do_tema(self):
+
+        arquivo = (
+            Path(settings.BASE_DIR)
+            / "static"
+            / "css"
+            / "sistema.css"
+        )
+
+        texto = arquivo.read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn(
+            ".breadcrumb-item a,\n.breadcrumb-item.active {",
+            texto,
+        )
+        self.assertIn(
+            "color: var(--cor-primaria);",
+            texto,
+        )
+        self.assertIn(
+            "color: var(--cor-hover);",
+            texto,
+        )
+        self.assertNotIn("--bs-link-color:", texto)
+

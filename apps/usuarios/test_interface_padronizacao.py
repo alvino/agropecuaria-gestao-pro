@@ -67,4 +67,6 @@ class UsuariosInterfacePadronizacaoTests(TestCase):
         self.assertTemplateUsed(resposta, "usuarios/auth/base.html")
         self.assertTemplateNotUsed(resposta, "usuarios/base.html")
         self.assertContains(resposta, "Acesso seguro ao sistema")
+        self.assertContains(resposta, 'name="theme-color"')
+        self.assertContains(resposta, "#173e30")
         self.assertNotContains(resposta, "pagina-modulo")

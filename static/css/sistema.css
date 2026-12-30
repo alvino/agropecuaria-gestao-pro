@@ -7,6 +7,15 @@
     --altura-navbar: 64px;
 }
 
+.breadcrumb-item a,
+.breadcrumb-item.active {
+    color: var(--cor-primaria);
+}
+
+.breadcrumb-item a:hover {
+    color: var(--cor-hover);
+}
+
 body {
     margin: 0;
     background-color: var(--cor-fundo);
