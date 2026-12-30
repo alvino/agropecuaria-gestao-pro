@@ -303,12 +303,12 @@ class IntegracaoMenuAnimaisTests(TestCase):
             atalhos,
         )
 
-        self.assertIn(
+        self.assertNotIn(
             "animais:novo",
             atalhos,
         )
 
-        self.assertIn(
+        self.assertNotIn(
             "animais:coletivo",
             atalhos,
         )

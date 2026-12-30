@@ -31,7 +31,6 @@ MENU_PRINCIPAL = [
                 "url": "propriedades:nova",
                 "permissao": "propriedades.add_propriedade",
                 "somente_admin": True,
-                "atalho": True,
             },
         ],
     },
@@ -64,14 +63,12 @@ MENU_PRINCIPAL = [
                 "icone": "bi-plus-circle",
                 "url": "animais:novo",
                 "permissao": "animais.add_animal",
-                "atalho": True,
             },
             {
                 "titulo": "Cadastro coletivo",
                 "icone": "bi-collection",
                 "url": "animais:coletivo",
                 "permissao": "animais.add_animal",
-                "atalho": True,
             },
         ],
     },
@@ -141,8 +138,6 @@ MENU_PRINCIPAL = [
 
                 "permissao": "lotes.add_lote",
 
-                "atalho": True,
-
             },
 
             {
@@ -200,7 +195,6 @@ MENU_PRINCIPAL = [
                 "icone": "bi-plus-circle",
                 "url": "pesagens:nova",
                 "permissao": "pesagens.add_pesagem",
-                "atalho": True,
             },
         ],
     },
@@ -235,7 +229,6 @@ MENU_PRINCIPAL = [
                 "icone": "bi-plus-circle",
                 "url": "reproducao:novo",
                 "permissao": "reproducao.add_protocoloiatf",
-                "atalho": True,
             },
             {
                 "titulo": "Acompanhamento",
@@ -290,7 +283,8 @@ MENU_PRINCIPAL = [
                                 'sanidade.view_agendamentosanitario'),
                  'rotas_ativas': (),
                  'titulo': 'Painel sanitário',
-                 'url': 'sanidade:painel'},
+                 'url': 'sanidade:painel',
+                 'atalho': True},
                 {'icone': 'bi-box-seam',
                  'permissoes': ('sanidade.view_produtosanitario',),
                  'rotas_ativas': ('sanidade:produto_novo',
@@ -540,7 +534,8 @@ MENU_PRINCIPAL = [
                                 'estoque.view_saldo',
                                 'estoque.view_movimento'),
                  'titulo': 'Painel de estoque',
-                 'url': 'estoque:painel'},
+                 'url': 'estoque:painel',
+                 'atalho': True},
                 {'icone': 'bi-list-ul',
                  'permissoes': ('estoque.view_categoria',
                                 'estoque.view_unidade',
@@ -726,7 +721,7 @@ for _grupo_fin3 in MENU_PRINCIPAL:
 for _grupo_fin4 in MENU_PRINCIPAL:
     if _grupo_fin4.get('id')=='menuFinanceiro':
         _grupo_fin4['filhos'] += [
-            {'titulo':'Dashboard financeiro','icone':'bi-speedometer2','url':'financeiro:dashboard_financeiro','permissoes':('financeiro.view_titulofinanceiro','financeiro.view_liquidacaofinanceira','financeiro.view_transferenciafinanceira')},
+            {'titulo':'Dashboard financeiro','icone':'bi-speedometer2','url':'financeiro:dashboard_financeiro','permissoes':('financeiro.view_titulofinanceiro','financeiro.view_liquidacaofinanceira','financeiro.view_transferenciafinanceira'),'atalho':True},
             {'titulo':'Transferências','icone':'bi-arrow-left-right','url':'financeiro:transferencias','permissoes':('financeiro.view_transferenciafinanceira','financeiro.add_transferenciafinanceira')},
             {'titulo':'Relatórios financeiros','icone':'bi-file-earmark-bar-graph','url':'financeiro:relatorios_financeiros','permissoes':('financeiro.view_titulofinanceiro','financeiro.view_liquidacaofinanceira','financeiro.view_transferenciafinanceira'),'rotas_ativas':('financeiro:exportar_financeiro',)},
         ]

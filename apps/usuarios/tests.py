@@ -3155,9 +3155,47 @@ class NavegacaoSistemaTests(TestCase):
 
         self.assertIn("pesagens:painel", urls)
 
+        self.assertIn("sanidade:painel", urls)
+
+        self.assertIn("estoque:painel", urls)
+
+        self.assertNotIn("financeiro:dashboard_financeiro", urls)
+
         self.assertNotIn("pesagens:nova", urls)
 
         self.assertNotIn("usuarios:lista", urls)
+
+    def test_atalhos_dashboard_administrador(self):
+
+        menu = self.criar_menu()
+
+        urls = self.obter_urls(
+            menu["atalhos_dashboard"]
+        )
+
+        for url in (
+            "propriedades:lista",
+            "animais:painel",
+            "lotes:lista",
+            "chuvas:painel",
+            "pesagens:painel",
+            "reproducao:painel",
+            "usuarios:lista",
+            "estoque:painel",
+            "sanidade:painel",
+            "financeiro:dashboard_financeiro",
+        ):
+            self.assertIn(url, urls)
+
+        for url in (
+            "propriedades:nova",
+            "animais:novo",
+            "animais:coletivo",
+            "lotes:novo",
+            "pesagens:nova",
+            "reproducao:novo",
+        ):
+            self.assertNotIn(url, urls)
 
     
     def test_modulos_desabilitados_nao_aparecem(self):
